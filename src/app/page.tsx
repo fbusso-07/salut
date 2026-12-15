@@ -1,8 +1,9 @@
+import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
 // Home page (step 1). Content mirrors the approved prototype.
-// For now the catalog below is fixed text; in step 2 it will come from the Supabase database.
+// The tier cards below are showcase examples; the full live catalog is at /gifts (from Supabase).
 
 type Tier = {
   name: string;
@@ -64,9 +65,9 @@ export default function Home() {
             Bring the group together, everyone chips in, Salut books it. No chasing friends for money.
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            <a href="#tiers" className="rounded-full bg-forest px-[30px] py-[18px] text-base font-medium text-ivory no-underline hover:bg-ink">
+            <Link href="/gifts" className="rounded-full bg-forest px-[30px] py-[18px] text-base font-medium text-ivory no-underline hover:bg-ink">
               Start my group gift
-            </a>
+            </Link>
             <div className="flex max-w-[250px] items-center gap-2.5 text-[13px] leading-[1.4] text-muted">
               <ShieldIcon />
               <span>

@@ -7,8 +7,8 @@ export default function SiteHeader() {
         SALUT
       </Link>
       <nav className="flex flex-wrap items-center gap-7 text-sm">
-        <Link href="/#tiers" className="text-ink no-underline hover:text-forest">Experiences</Link>
-        <Link href="/#products" className="text-ink no-underline hover:text-forest">Gifts to keep</Link>
+        <Link href="/gifts?kind=experience" className="text-ink no-underline hover:text-forest">Experiences</Link>
+        <Link href="/gifts?kind=product" className="text-ink no-underline hover:text-forest">Gifts to keep</Link>
         <Link href="/#how" className="text-ink no-underline hover:text-forest">How it works</Link>
         <Link href="/#venues" className="text-ink no-underline hover:text-forest">For venues</Link>
         {/* Google sign-in arrives in step 3 */}
