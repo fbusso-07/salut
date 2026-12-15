@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* Salut palette: ivory, black, deep green, gold accent */
+@theme inline {
+  --color-ivory: #FAF7F0;
+  --color-sand: #F3EEE3;
+  --color-line: #E6DFD0;
+  --color-ink: #141414;
+  --color-muted: #4A4843;
+  --color-forest: #1F3D2F;
+  --color-forest-2: #2B4A3B;
+  --color-gold: #7A5C2E;
+  --color-gold-light: #D8B677;
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-cormorant);
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
