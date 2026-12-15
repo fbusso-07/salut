@@ -45,3 +45,12 @@ export function perPerson(cents: number, friends = 10) {
 }
 
 export const ITEM_SELECT = "id, slug, kind, tier, title, description, includes, city, country, price_cents, guests, photo_url, venues(name, verified)";
+
+// How high each tier is (4 = highest) and a short phrase, so anyone can tell the order at a glance
+export const TIER_LEVEL: Record<Tier, number> = { prestige: 4, grand_cru: 3, reserve: 2, brut: 1 };
+export const TIER_TAGLINE: Record<Tier, string> = {
+  prestige: "Our most exclusive",
+  grand_cru: "Once in a lifetime",
+  reserve: "A true treat",
+  brut: "Classic luxury",
+};

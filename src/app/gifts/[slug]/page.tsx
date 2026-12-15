@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PhotoBox from "@/components/PhotoBox";
+import TierBadge from "@/components/TierBadge";
 import { createClient } from "@/lib/supabase/server";
-import { COUNTRY_LABEL, ITEM_SELECT, TIER_LABEL, formatUSD, perPerson, type CatalogItem } from "@/lib/catalog";
+import { COUNTRY_LABEL, ITEM_SELECT, formatUSD, perPerson, type CatalogItem } from "@/lib/catalog";
 
 // Detail page of one gift: photo, what's included, all-inclusive price and price per person.
 
@@ -47,8 +48,9 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
             <PhotoBox src={item.photo_url} label={item.title} className="h-[420px] md:h-[520px]" />
           </div>
           <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-5">
-            <div className="text-xs font-semibold tracking-[0.2em] text-gold">
-              {TIER_LABEL[item.tier].toUpperCase()} · {item.city.toUpperCase()}, {COUNTRY_LABEL[item.country].toUpperCase()}
+            <div className="flex flex-col gap-1.5 text-xs font-semibold text-gold">
+              <TierBadge tier={item.tier} />
+              <span className="tracking-[0.2em] text-muted">{item.city.toUpperCase()}, {COUNTRY_LABEL[item.country].toUpperCase()}</span>
             </div>
             <h1 className="m-0 font-serif text-[44px] leading-[1.05] font-medium md:text-[56px]">{item.title}</h1>
             <p className="m-0 text-[17px] leading-[1.55] text-muted">{item.description}</p>

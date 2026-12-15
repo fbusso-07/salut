@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ItemCard from "@/components/ItemCard";
+import { TierDots } from "@/components/TierBadge";
 import { createClient } from "@/lib/supabase/server";
 import { COUNTRY_LABEL, ITEM_SELECT, TIERS, TIER_LABEL, type CatalogItem, type Country, type Tier } from "@/lib/catalog";
 
@@ -84,7 +85,9 @@ async function Catalog({ searchParams }: { searchParams: PageProps<"/gifts">["se
           <div className="flex flex-wrap gap-2">
             <Chip href={filterLink(filters, { tier: undefined })} active={!filters.tier}>All levels</Chip>
             {TIERS.map((t) => (
-              <Chip key={t} href={filterLink(filters, { tier: t })} active={filters.tier === t}>{TIER_LABEL[t]}</Chip>
+              <Chip key={t} href={filterLink(filters, { tier: t })} active={filters.tier === t}>
+                <span className="inline-flex items-center gap-2">{TIER_LABEL[t]} <TierDots tier={t} /></span>
+              </Chip>
             ))}
           </div>
         </div>

@@ -1,12 +1,14 @@
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import TierBadge from "@/components/TierBadge";
+import type { Tier } from "@/lib/catalog";
 
 // Home page (step 1). Content mirrors the approved prototype.
 // The tier cards below are showcase examples; the full live catalog is at /gifts (from Supabase).
 
-type Tier = {
-  name: string;
+type TierCard = {
+  tier: Tier;
   title: string;
   text: string;
   total: string;
@@ -14,18 +16,18 @@ type Tier = {
   style: "black" | "green" | "light";
 };
 
-const experiences: Tier[] = [
-  { name: "PRESTIGE", title: "Private chef dinner at home", text: "Menu designed for her, wine pairing, service included.", total: "From US$1,500", each: "US$150 each", style: "black" },
-  { name: "GRAND CRU", title: "Sunrise hot-air balloon flight", text: "For two, with champagne breakfast after landing.", total: "US$600–1,500", each: "US$60–150 each", style: "green" },
-  { name: "RÉSERVE", title: "Spa day for two", text: "Massages, thermal circuit and lunch, on a booked date.", total: "US$300–600", each: "US$30–60 each", style: "light" },
-  { name: "BRUT", title: "Tasting menu for two", text: "Seven courses at a chef's table, drinks included.", total: "US$150–300", each: "US$15–30 each", style: "light" },
+const experiences: TierCard[] = [
+  { tier: "prestige", title: "Private chef dinner at home", text: "Menu designed for her, wine pairing, service included.", total: "From US$1,500", each: "US$150 each", style: "black" },
+  { tier: "grand_cru", title: "Sunrise hot-air balloon flight", text: "For two, with champagne breakfast after landing.", total: "US$600–1,500", each: "US$60–150 each", style: "green" },
+  { tier: "reserve", title: "Spa day for two", text: "Massages, thermal circuit and lunch, on a booked date.", total: "US$300–600", each: "US$30–60 each", style: "light" },
+  { tier: "brut", title: "Tasting menu for two", text: "Seven courses at a chef's table, drinks included.", total: "US$150–300", each: "US$15–30 each", style: "light" },
 ];
 
 const products = [
-  { tier: "PRESTIGE", title: "Fine Swiss watch", text: "Engraved on the back with a line from the group.", total: "From US$1,500", each: "US$150 each" },
-  { tier: "GRAND CRU", title: "Leather weekender bag", text: "Full-grain leather, her initials stamped in gold.", total: "US$600–1,500", each: "US$60–150 each" },
-  { tier: "RÉSERVE", title: "Cashmere robe", text: "Pure cashmere in ivory, made to last for years.", total: "US$300–600", each: "US$30–60 each" },
-  { tier: "BRUT", title: "Champagne and crystal set", text: "A vintage bottle and two hand-cut flutes.", total: "US$150–300", each: "US$15–30 each" },
+  { tier: "prestige" as Tier, title: "Fine Swiss watch", text: "Engraved on the back with a line from the group.", total: "From US$1,500", each: "US$150 each" },
+  { tier: "grand_cru" as Tier, title: "Leather weekender bag", text: "Full-grain leather, her initials stamped in gold.", total: "US$600–1,500", each: "US$60–150 each" },
+  { tier: "reserve" as Tier, title: "Cashmere robe", text: "Pure cashmere in ivory, made to last for years.", total: "US$300–600", each: "US$30–60 each" },
+  { tier: "brut" as Tier, title: "Champagne and crystal set", text: "A vintage bottle and two hand-cut flutes.", total: "US$150–300", each: "US$15–30 each" },
 ];
 
 const steps = [
@@ -114,15 +116,17 @@ export default function Home() {
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <h2 className="m-0 font-serif text-[40px] leading-[1.05] font-medium md:text-[52px]">Four levels of luxury</h2>
           <p className="m-0 max-w-[380px] leading-normal text-muted">
-            Real experiences with a booked date. Every level is premium. Price per person for 10 friends.
+            Real experiences with a booked date. Four gold dots is our highest level, one is classic luxury. Price per person for 10 friends.
           </p>
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-5">
           {experiences.map((t) => {
             const st = tierStyles[t.style];
             return (
-              <div key={t.name} className={`flex min-h-[320px] flex-col gap-3.5 p-7 ${st.box}`}>
-                <div className={`text-xs tracking-[0.2em] ${st.label}`}>{t.name}</div>
+              <div key={t.tier} className={`flex min-h-[320px] flex-col gap-3.5 p-7 ${st.box}`}>
+                <div className={`text-xs ${st.label}`}>
+                  <TierBadge tier={t.tier} />
+                </div>
                 <div className="font-serif text-[30px] leading-[1.1]">{t.title}</div>
                 <div className={`grow text-sm leading-normal ${st.body}`}>{t.text}</div>
                 <div className={`flex justify-between border-t pt-3.5 text-sm ${st.rule}`}>
@@ -151,7 +155,9 @@ export default function Home() {
                   <span className="text-[11px] tracking-[0.14em] text-[#5C574D]">PHOTO · {p.title.toUpperCase()}</span>
                 </div>
                 <div className="flex grow flex-col gap-2 p-5">
-                  <div className="text-xs font-semibold tracking-[0.2em] text-gold">{p.tier}</div>
+                  <div className="text-xs font-semibold text-gold">
+                    <TierBadge tier={p.tier} />
+                  </div>
                   <div className="font-serif text-[26px] leading-[1.1]">{p.title}</div>
                   <div className="grow text-sm leading-normal text-muted">{p.text}</div>
                   <div className="flex justify-between border-t border-line pt-3 text-sm">

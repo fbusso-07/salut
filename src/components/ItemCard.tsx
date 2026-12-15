@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { type CatalogItem, TIER_LABEL, formatUSD, perPerson } from "@/lib/catalog";
+import { type CatalogItem, formatUSD, perPerson } from "@/lib/catalog";
+import TierBadge from "@/components/TierBadge";
 import PhotoBox from "@/components/PhotoBox";
 
 export default function ItemCard({ item }: { item: CatalogItem }) {
@@ -10,10 +11,10 @@ export default function ItemCard({ item }: { item: CatalogItem }) {
     >
       <PhotoBox src={item.photo_url} label={item.title} className="h-[200px]" />
       <div className="flex grow flex-col gap-2 p-5">
-        <div className="flex justify-between text-xs font-semibold tracking-[0.2em] text-gold">
-          <span>{TIER_LABEL[item.tier].toUpperCase()}</span>
-          <span className="font-normal tracking-normal text-muted">{item.city}</span>
+        <div className="text-xs font-semibold text-gold">
+          <TierBadge tier={item.tier} />
         </div>
+        <div className="text-xs text-muted">{item.city}</div>
         <div className="font-serif text-[26px] leading-[1.1] group-hover:text-forest">{item.title}</div>
         <div className="grow text-sm leading-normal text-muted">{item.description}</div>
         <div className="flex justify-between border-t border-line pt-3 text-sm">
