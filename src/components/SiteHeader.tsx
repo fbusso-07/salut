@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import UserMenu from "@/components/UserMenu";
 
 export default function SiteHeader() {
   return (
@@ -11,8 +13,9 @@ export default function SiteHeader() {
         <Link href="/gifts?kind=product" className="text-ink no-underline hover:text-forest">Gifts to keep</Link>
         <Link href="/#how" className="text-ink no-underline hover:text-forest">How it works</Link>
         <Link href="/#venues" className="text-ink no-underline hover:text-forest">For venues</Link>
-        {/* Google sign-in arrives in step 3 */}
-        <span className="rounded-full border border-ink px-[18px] py-[11px] text-ink">Sign in with Google</span>
+        <Suspense fallback={<span className="w-[150px]" />}>
+          <UserMenu />
+        </Suspense>
       </nav>
     </header>
   );

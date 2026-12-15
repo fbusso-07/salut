@@ -1,0 +1,26 @@
+/* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import SignInButton from "@/components/SignInButton";
+
+// Right side of the header: Google button, or the signed-in person with their links
+export default async function UserMenu() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return <SignInButton />;
+
+  const name = (user.user_metadata?.full_name as string | undefined) ?? user.email ?? "You";
+  const avatar = user.user_metadata?.avatar_url as string | undefined;
+  return (
+    <div className="flex items-center gap-4 text-sm">
+      <Link href="/venue" className="text-ink no-underline hover:text-forest">Venue panel</Link>
+      <span className="flex items-center gap-2">
+        {avatar && <img src={avatar} alt="" className="h-8 w-8 rounded-full" referrerPolicy="no-referrer" />}
+        <span>{name.split(" ")[0]}</span>
+      </span>
+      <form action="/auth/signout" method="post">
+        <button type="submit" className="cursor-pointer border-0 bg-transparent p-0 text-sm text-muted underline hover:text-ink">Sign out</button>
+      </form>
+    </div>
+  );
+}
