@@ -15,6 +15,7 @@ export default function StartForm({ main, alternatives, defaultDeadline }: { mai
   const [mode, setMode] = useState<"for_recipient" | "all_together">("for_recipient");
   const [people, setPeople] = useState(10);
   const [extra, setExtra] = useState<string[]>([]);
+  const [occasion, setOccasion] = useState("Birthday");
 
   const name = recipient.trim() || "them";
   const each = Math.ceil(main.price_cents / Math.max(people, 1) / 100) * 100;
@@ -35,14 +36,18 @@ export default function StartForm({ main, alternatives, defaultDeadline }: { mai
 
       <label className={labelCls}>
         Occasion
-        <select name="occasion" className={inputCls} defaultValue="Birthday">
+        <select name={occasion === "other" ? undefined : "occasion"} className={inputCls} value={occasion} onChange={(e) => setOccasion(e.target.value)}>
           <option>Birthday</option>
           <option>Anniversary</option>
           <option>Graduation</option>
           <option>Wedding</option>
           <option>Farewell</option>
           <option>Just because</option>
+          <option value="other">Other (write your own)</option>
         </select>
+        {occasion === "other" && (
+          <input name="occasion" required maxLength={40} placeholder="e.g. New job, Baby shower, Retirement" className={inputCls} autoFocus />
+        )}
       </label>
 
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
