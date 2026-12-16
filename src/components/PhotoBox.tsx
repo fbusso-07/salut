@@ -7,9 +7,11 @@ import { getImageProps } from "next/image";
 // getImageProps so the existing CSS (h-full, aspect-*) keeps controlling the layout.
 // `loading="lazy"` is for photos far down a page; `priority` is for the one big photo at the top.
 const STORAGE = "https://gdskslttxcxjptcrkadw.supabase.co/storage/v1/object/public/";
+// Home mood photos come from Pexels (free license, no attribution required); allowed in next.config.ts
+const PEXELS = "https://images.pexels.com/photos/";
 
 export function optimizedSrc(src: string, sizes: string) {
-  if (!src.startsWith(STORAGE)) return { src };
+  if (!src.startsWith(STORAGE) && !src.startsWith(PEXELS)) return { src };
   const { props } = getImageProps({ src, alt: "", width: 1600, height: 1200, sizes, quality: 75 });
   return { src: props.src, srcSet: props.srcSet, sizes: props.sizes };
 }
