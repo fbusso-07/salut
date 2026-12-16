@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatUSD, type Tier } from "@/lib/catalog";
 import { AddItemForm, EditItemForm, VenueContactForm } from "./VenueForms";
 import { markRedeemed } from "./actions";
+import CheckCode from "./CheckCode";
 
 // Venue panel: a spa, restaurant or shop manages its gifts (publish, edit, pause, photos in Supabase Storage)
 // and sees its bookings and vouchers.
@@ -80,6 +81,8 @@ async function Venues() {
 
   return (
     <div className="mt-10 flex flex-col gap-12">
+      <CheckCode />
+
       <section>
         <h2 className="m-0 font-serif text-[32px] font-medium">Bookings and vouchers</h2>
         {!vouchers?.length ? (

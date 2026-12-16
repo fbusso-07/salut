@@ -74,3 +74,30 @@ export async function updateVenueContact(_prev: VenueState, form: FormData): Pro
   revalidatePath("/venue");
   return { ok: "Saved" };
 }
+
+// "Check a code": the venue types the code from the ticket (or the QR text) and sees who it is for.
+// Security rules only return vouchers of this venue's own gifts.
+export type CheckResult = {
+  error?: string;
+  voucher?: { id: string; code: string; status: string; booking_at: string | null; booking_ref: string | null; guests: number | null; extra_credit_cents: number; title: string; recipient: string };
+};
+
+export async function checkCode(_prev: CheckResult, form: FormData): Promise<CheckResult> {
+  const raw = String(form.get("code") ?? "").toUpperCase();
+  const code = raw.match(/SALUT-[A-Z0-9]{4}/)?.[0];
+  if (!code) return { error: "Type the code from the ticket, like SALUT-A834." };
+  const supabase = await createClient();
+  const { data: v } = await supabase
+    .from("vouchers")
+    .select("id, code, status, booking_at, booking_ref, guests, extra_credit_cents, catalog_items!vouchers_item_id_fkey(title), group_gifts(recipient_name)")
+    .eq("code", code)
+    .maybeSingle();
+  if (!v) return { error: `${code} is not a voucher for your venue.` };
+  return {
+    voucher: {
+      id: v.id, code: v.code, status: v.status, booking_at: v.booking_at, booking_ref: v.booking_ref, guests: v.guests, extra_credit_cents: v.extra_credit_cents,
+      title: (v.catalog_items as unknown as { title: string } | null)?.title ?? "",
+      recipient: (v.group_gifts as unknown as { recipient_name: string } | null)?.recipient_name ?? "",
+    },
+  };
+}
