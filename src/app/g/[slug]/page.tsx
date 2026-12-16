@@ -109,7 +109,7 @@ function CheckIcon({ className = "" }: { className?: string }) {
 function WhoIsIn({ paidCount, people, you, collecting }: { paidCount: number; people: number; you: string | null; collecting: boolean }) {
   const shownPaid = Math.min(paidCount, 6);
   const extraPaid = paidCount - shownPaid;
-  const open = Math.max(0, Math.min(people - paidCount, 6 - shownPaid));
+  const open = collecting ? Math.max(0, Math.min(people - paidCount, 6 - shownPaid)) : 0;
   const tints = ["bg-forest text-ivory", "bg-gold-light text-ink", "bg-sand text-ink", "bg-forest-2 text-ivory"];
   return (
     <div className="flex flex-wrap items-center gap-4">
