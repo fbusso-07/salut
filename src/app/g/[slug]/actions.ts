@@ -91,8 +91,9 @@ export async function flagContact(slug: string) {
   if (!g) return;
   await db.from("group_gifts").update({ contact_flags: g.contact_flags + 1 }).eq("id", g.id);
   if (g.contact_flags === 0) {
-    const { data } = await db.auth.admin.getUserById(g.organizer_id);
-    const to = data.user?.email;
+    // Respect the organizer's "Email me about my gifts" setting
+    const { data: profile } = await db.from("profiles").select("notify_emails").eq("id", g.organizer_id).maybeSingle();
+    const to = profile?.notify_emails === false ? null : (await db.auth.admin.getUserById(g.organizer_id)).data.user?.email;
     if (to) {
       await sendEmail(to, `Please check ${g.recipient_name}'s email`, emailLayout(`Is ${g.recipient_name}'s email right?`, [`A friend who chipped in thinks the email where Salut will send the surprise may be wrong.`, "Check it in your gift panel and fix it if needed."], { label: "Check it", url: `${siteUrl()}/g/${g.slug}/manage` }));
     }

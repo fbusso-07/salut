@@ -20,7 +20,7 @@ export async function updateItem(_prev: VenueState, form: FormData): Promise<Ven
   const { data: cur } = await supabase.from("catalog_items").select("guests").eq("id", id).single();
   const { error, count } = await supabase.from("catalog_items").update({ price_cents: price, description, active, ...sizeFields(form, cur?.guests ?? 1) }, { count: "exact" }).eq("id", id);
   if (error || !count) return { error: "Couldn't save. Is this your item?" };
-  revalidatePath("/venue");
+  revalidatePath("/venue", "layout");
   return { ok: "Saved" };
 }
 
@@ -47,14 +47,14 @@ export async function addItem(_prev: VenueState, form: FormData): Promise<VenueS
     slug, venue_id: venueId, kind, tier, title, description, includes, city: venue.city, country: venue.country, price_cents: price, guests, ...sizeFields(form, guests),
   });
   if (error) return { error: "Couldn't publish. Is this your venue?" };
-  revalidatePath("/venue");
+  revalidatePath("/venue", "layout");
   return { ok: "Published! Now add a photo to it below." };
 }
 
 export async function markRedeemed(form: FormData) {
   const supabase = await createClient();
   await supabase.from("vouchers").update({ status: "redeemed" }).eq("id", String(form.get("id")));
-  revalidatePath("/venue");
+  revalidatePath("/venue", "layout");
 }
 
 // Price per extra person + max people, for the "how many people" selector. Empty = fixed size.
@@ -71,7 +71,7 @@ export async function updateVenueContact(_prev: VenueState, form: FormData): Pro
   const phone = String(form.get("phone") ?? "").trim().slice(0, 40) || null;
   const { error, count } = await supabase.from("venues").update({ address, phone }, { count: "exact" }).eq("id", String(form.get("id")));
   if (error || !count) return { error: "Couldn't save. Is this your venue?" };
-  revalidatePath("/venue");
+  revalidatePath("/venue", "layout");
   return { ok: "Saved" };
 }
 

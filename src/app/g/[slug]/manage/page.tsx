@@ -85,6 +85,15 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
 
   return (
     <div className="flex flex-col gap-8">
+      <nav aria-label="Breadcrumb" className="pt-2 text-sm text-muted">
+        <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+          <li><Link href="/account" className="text-muted no-underline hover:text-ink">My account</Link></li>
+          <li aria-hidden="true">/</li>
+          <li><Link href="/account/gifts" className="text-muted no-underline hover:text-ink">My gifts</Link></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="text-ink">{gift.recipient_name}</li>
+        </ol>
+      </nav>
       <header className="flex flex-col gap-2">
         <div className="text-xs font-semibold tracking-[0.24em] text-gold">{isNew ? "YOUR GROUP GIFT IS READY" : "YOUR GROUP GIFT"}</div>
         <h1 className="m-0 font-serif text-[40px] leading-[1.05] font-medium md:text-[48px]">

@@ -1,16 +1,78 @@
 import Link from "next/link";
 
+type FooterLink = { href: string; label: string; external?: boolean };
+
+const COLUMNS: { title: string; links: FooterLink[] }[] = [
+  {
+    title: "Salut",
+    links: [
+      { href: "/how-it-works", label: "How it works" },
+      { href: "/how-it-works#guarantee", label: "Salut Guarantee" },
+      { href: "/quiz", label: "Concierge" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { href: "/how-it-works#faq", label: "FAQ" },
+      { href: "mailto:hello@maisonsalut.com", label: "Contact", external: true },
+    ],
+  },
+  {
+    title: "Venues",
+    links: [
+      { href: "/venues", label: "List your experience" },
+      { href: "/venue", label: "Venue login" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+    ],
+  },
+];
+
+const linkClass = "text-[15px] text-muted no-underline transition-colors hover:text-ink";
+
 export default function SiteFooter() {
   return (
-    <footer id="venues" className="mx-auto flex w-full max-w-[1240px] flex-wrap justify-between gap-6 px-8 py-12 text-sm text-muted">
-      <div className="font-serif text-[22px] tracking-[0.28em] text-ink">SALUT</div>
-      <div className="flex flex-wrap gap-6">
-        <Link href="/venue" className="text-muted">For venues: list your experience for free</Link>
-        <span>Help</span>
-        <Link href="/privacy" className="text-muted">Privacy</Link>
-        <Link href="/terms" className="text-muted">Terms</Link>
+    <footer className="mt-auto border-t border-line bg-sand">
+      <div className="section-wrap pt-16 pb-10 md:pt-24">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.2fr_2fr]">
+          <div className="flex flex-col gap-4">
+            <Link href="/" className="pl-[0.3em] font-serif text-[44px] leading-none font-semibold tracking-[0.3em] text-ink no-underline md:text-[64px]">
+              SALUT
+            </Link>
+            <p className="m-0 max-w-[320px] text-[15px] leading-relaxed text-muted">
+              Group gifts of real experiences and pieces to keep. Everyone chips in, Salut takes care of the rest.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+            {COLUMNS.map((col) => (
+              <div key={col.title} className="flex flex-col gap-4">
+                <div className="label-caps text-ink">{col.title}</div>
+                <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      {l.external ? (
+                        <a href={l.href} className={linkClass}>{l.label}</a>
+                      ) : (
+                        <Link href={l.href} className={linkClass}>{l.label}</Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[13px] text-muted sm:flex-row sm:justify-between">
+          <span>© 2026 Maison Salut · Gifted together</span>
+          <span>Prices in US$</span>
+        </div>
       </div>
-      <div>© 2026 Maison Salut</div>
     </footer>
   );
 }

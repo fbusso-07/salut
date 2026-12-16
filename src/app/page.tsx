@@ -60,36 +60,36 @@ export default function Home() {
       <SiteHeader />
 
       {/* Hero: emotional headline + practical subtitle + guarantee next to the button */}
-      <section className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-14 px-8 pt-12 pb-20">
-        <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-6">
-          <div className="text-xs font-semibold tracking-[0.24em] text-gold">GIFTED TOGETHER</div>
-          <h1 className="m-0 font-serif text-[52px] leading-[1.02] font-medium md:text-[72px]">
+      <section className="section-wrap flex flex-wrap items-center gap-14 pt-12 pb-20 md:pt-20 md:pb-28">
+        <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-7">
+          <div className="label-caps text-gold">Gifted together</div>
+          <h1 className="m-0 font-serif text-[52px] leading-[1.02] font-medium md:text-[76px]">
             The gift no one could give alone.
           </h1>
-          <p className="m-0 max-w-[480px] text-[19px] leading-[1.55] text-muted">
+          <p className="m-0 max-w-[480px] text-[18px] leading-[1.6] text-muted md:text-[19px]">
             Bring the group together, everyone chips in, Salut books it. No chasing friends for money.
           </p>
-          <div className="flex flex-wrap items-center gap-5">
-            <Link href="/gifts" className="rounded-full bg-forest px-[30px] py-[18px] text-base font-medium text-ivory no-underline hover:bg-ink">
+          <div className="flex flex-wrap items-center gap-6 pt-1">
+            <Link href="/gifts" className="btn-primary">
               Start my group gift
             </Link>
-            <div className="flex max-w-[250px] items-center gap-2.5 text-[13px] leading-[1.4] text-muted">
+            <Link href="/how-it-works#guarantee" className="flex max-w-[260px] items-center gap-2.5 text-[13px] leading-[1.45] text-muted no-underline hover:text-ink">
               <ShieldIcon />
               <span>
-                <b className="text-ink">Salut Guarantee.</b> If the gift doesn&apos;t happen, everyone gets their money back.
+                <b className="font-semibold text-ink">Salut Guarantee.</b> If the gift doesn&apos;t happen, everyone gets their money back.
               </span>
-            </div>
+            </Link>
           </div>
         </div>
 
         <div className="relative min-w-0 flex-[1_1_440px]">
-          <ItemPhoto slug="spa-day-for-two-nyc" label="Spa suite, soft light" className="h-[440px] rounded md:h-[520px]" />
+          <ItemPhoto slug="spa-day-for-two-nyc" label="Spa suite, soft light" className="h-[440px] md:h-[580px]" />
           {/* Example group gift card with progress bar */}
           <div className="absolute bottom-12 left-4 flex w-[280px] flex-col gap-2.5 border border-line bg-white p-[22px] shadow-[0_12px_32px_rgba(20,20,20,0.08)] md:-left-7">
-            <div className="text-xs font-semibold tracking-[0.12em] text-gold">FOR SOFÍA · RÉSERVE</div>
+            <div className="label-caps text-gold">For Sofía · Réserve</div>
             <div className="font-serif text-[26px]">Spa day for two</div>
-            <div className="h-1.5 rounded bg-[#EDE7DA]">
-              <div className="h-1.5 w-[72%] rounded bg-forest" />
+            <div className="h-1 bg-line">
+              <div className="h-1 w-[72%] bg-forest" />
             </div>
             <div className="flex justify-between text-[13px] text-muted">
               <span>US$216 of 300</span>
@@ -101,22 +101,31 @@ export default function Home() {
 
       {/* How it works */}
       <section id="how" className="border-y border-line bg-sand">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-10 px-8 py-14">
-          {steps.map((s) => (
-            <div key={s.n} className="flex flex-col gap-2.5">
-              <div className="font-serif text-[40px] text-gold">{s.n}</div>
-              <div className="font-semibold">{s.title}</div>
-              <div className="text-[15px] leading-normal text-muted">{s.text}</div>
-            </div>
-          ))}
+        <div className="section-wrap py-16 md:py-20">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div className="label-caps text-gold">How it works</div>
+            <Link href="/how-it-works" className="label-caps text-ink underline-offset-4 hover:text-gold">Learn more</Link>
+          </div>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-10">
+            {steps.map((s) => (
+              <div key={s.n} className="flex flex-col gap-3 border-t border-ink pt-6">
+                <div className="font-serif text-[40px] leading-none text-gold">{s.n}</div>
+                <div className="font-serif text-[26px] leading-[1.1]">{s.title}</div>
+                <div className="text-[15px] leading-relaxed text-muted">{s.text}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Experiences by tier, from Prestige down to Brut */}
-      <section id="tiers" className="mx-auto max-w-[1240px] px-8 py-22">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
-          <h2 className="m-0 font-serif text-[40px] leading-[1.05] font-medium md:text-[52px]">Four levels of luxury</h2>
-          <p className="m-0 max-w-[380px] leading-normal text-muted">
+      <section id="tiers" className="section-wrap section-pad">
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-5">
+          <div className="flex flex-col gap-4">
+            <div className="label-caps text-gold">Experiences</div>
+            <h2 className="m-0 font-serif text-[40px] leading-[1.05] font-medium md:text-[56px]">Four levels of luxury</h2>
+          </div>
+          <p className="m-0 max-w-[380px] text-[15px] leading-relaxed text-muted">
             Real experiences with a booked date. Four gold dots is our highest level, one is classic luxury. Price per person for 10 friends.
           </p>
         </div>
@@ -125,43 +134,49 @@ export default function Home() {
             const st = tierStyles[t.style];
             return (
               <div key={t.tier} className={`flex flex-col ${st.box}`}>
-                <ItemPhoto slug={t.slug} label={t.title} className="h-[190px]" />
+                <ItemPhoto slug={t.slug} label={t.title} className="h-[220px]" />
                 <div className="flex grow flex-col gap-3.5 p-7">
-                <div className={`text-xs ${st.label}`}>
-                  <TierBadge tier={t.tier} />
-                </div>
-                <div className="font-serif text-[30px] leading-[1.1]">{t.title}</div>
-                <div className={`grow text-sm leading-normal ${st.body}`}>{t.text}</div>
-                <div className={`flex justify-between border-t pt-3.5 text-sm ${st.rule}`}>
-                  <span>{t.total}</span>
-                  <span className={st.each}>{t.each}</span>
-                </div>
+                  <div className={`text-xs ${st.label}`}>
+                    <TierBadge tier={t.tier} />
+                  </div>
+                  <div className="font-serif text-[30px] leading-[1.1]">{t.title}</div>
+                  <div className={`grow text-sm leading-relaxed ${st.body}`}>{t.text}</div>
+                  <div className={`flex justify-between border-t pt-3.5 text-sm ${st.rule}`}>
+                    <span>{t.total}</span>
+                    <span className={st.each}>{t.each}</span>
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
+        <div className="mt-12 flex justify-center">
+          <Link href="/gifts?kind=experience" className="btn-outline">All experiences</Link>
+        </div>
       </section>
 
       {/* Premium products */}
       <section id="products" className="border-t border-line">
-        <div className="mx-auto max-w-[1240px] px-8 py-22">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
-            <h2 className="m-0 font-serif text-[40px] leading-[1.05] font-medium md:text-[52px]">Gifts to keep</h2>
-            <p className="m-0 max-w-[380px] leading-normal text-muted">
+        <div className="section-wrap section-pad">
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-5">
+            <div className="flex flex-col gap-4">
+              <div className="label-caps text-gold">Gifts</div>
+              <h2 className="m-0 font-serif text-[40px] leading-[1.05] font-medium md:text-[56px]">Gifts to keep</h2>
+            </div>
+            <p className="m-0 max-w-[380px] text-[15px] leading-relaxed text-muted">
               Premium pieces from trusted houses. Delivered wrapped, with every friend&apos;s name on the card. Price per person for 10 friends.
             </p>
           </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-5">
             {products.map((p) => (
               <div key={p.title} className="flex flex-col border border-line bg-white">
-                <ItemPhoto slug={p.slug} label={p.title} className="h-[190px]" />
-                <div className="flex grow flex-col gap-2 p-5">
+                <ItemPhoto slug={p.slug} label={p.title} className="h-[220px]" />
+                <div className="flex grow flex-col gap-2.5 p-6">
                   <div className="text-xs font-semibold text-gold">
                     <TierBadge tier={p.tier} />
                   </div>
                   <div className="font-serif text-[26px] leading-[1.1]">{p.title}</div>
-                  <div className="grow text-sm leading-normal text-muted">{p.text}</div>
+                  <div className="grow text-sm leading-relaxed text-muted">{p.text}</div>
                   <div className="flex justify-between border-t border-line pt-3 text-sm">
                     <span>{p.total}</span>
                     <span className="font-semibold text-forest">{p.each}</span>
@@ -170,19 +185,34 @@ export default function Home() {
               </div>
             ))}
           </div>
+          <div className="mt-12 flex justify-center">
+            <Link href="/gifts?kind=product" className="btn-outline">All gifts</Link>
+          </div>
         </div>
       </section>
 
       {/* AI quiz (OpenAI) */}
       <section className="bg-forest text-ivory">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-10 px-8 py-18">
-          <div className="flex flex-[1_1_420px] flex-col gap-3.5">
-            <h2 className="m-0 font-serif text-[44px] font-medium">Not sure what to give?</h2>
-            <p className="m-0 text-[17px] leading-[1.55] text-[#D3DDD6]">
+        <div className="section-wrap flex flex-wrap items-center justify-between gap-10 py-18 md:py-24">
+          <div className="flex flex-[1_1_420px] flex-col gap-4">
+            <div className="label-caps text-gold-light">The Salut concierge</div>
+            <h2 className="m-0 font-serif text-[40px] leading-[1.05] font-medium md:text-[52px]">Not sure what to give?</h2>
+            <p className="m-0 text-[17px] leading-[1.6] text-[#D3DDD6]">
               Answer a few questions about the birthday person. Our AI suggests the gift that fits the group&apos;s budget.
             </p>
           </div>
-          <Link href="/quiz" className="rounded-full bg-ivory px-[30px] py-[18px] font-medium text-forest no-underline hover:bg-white">Take the 1-minute quiz</Link>
+          <Link href="/quiz" className="inline-flex items-center justify-center rounded-full bg-ivory px-[30px] py-4 text-[15px] font-medium tracking-[0.02em] text-forest no-underline transition-colors hover:bg-white">Take the 1-minute quiz</Link>
+        </div>
+      </section>
+
+      {/* For venues */}
+      <section id="venues" className="section-wrap py-16 md:py-20">
+        <div className="flex flex-wrap items-center justify-between gap-8">
+          <div className="flex max-w-[620px] flex-col gap-3">
+            <div className="label-caps text-gold">For venues</div>
+            <p className="m-0 font-serif text-[30px] leading-[1.15] md:text-[36px]">Be the gift everyone chips in for. List your experience for free.</p>
+          </div>
+          <Link href="/venues" className="btn-outline">Discover Salut for venues</Link>
         </div>
       </section>
 

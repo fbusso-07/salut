@@ -74,9 +74,9 @@ export function AddItemForm({ venueId }: { venueId: string }) {
 export function VenueContactForm({ id, address, phone }: { id: string; address: string | null; phone: string | null }) {
   const [state, action, pending] = useActionState<VenueState, FormData>(updateVenueContact, {});
   return (
-    <form action={action} className="mb-5 flex flex-wrap items-end gap-2">
+    <form action={action} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="id" value={id} />
-      <label className="min-w-[260px] grow text-xs text-muted">Address (shown on tickets)<input name="address" defaultValue={address ?? ""} className={inputCls} /></label>
+      <label className="min-w-[240px] grow text-xs text-muted">Address (shown on tickets)<input name="address" defaultValue={address ?? ""} className={inputCls} /></label>
       <label className="w-[200px] text-xs text-muted">Phone<input name="phone" defaultValue={phone ?? ""} className={inputCls} /></label>
       <button type="submit" disabled={pending} className="cursor-pointer rounded-full border border-forest bg-transparent px-4 py-2 text-sm text-forest disabled:opacity-60">{pending ? "Saving…" : "Save"}</button>
       {state.error && <span className="w-full text-xs text-red-800">{state.error}</span>}

@@ -8,7 +8,10 @@ type Admin = ReturnType<typeof createAdminClient>;
 const today = () => new Date().toISOString().slice(0, 10);
 const prettyDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 
+// The organizer's email, or null if they turned off Salut's emails in Settings (profiles.notify_emails).
 async function organizerEmail(db: Admin, organizerId: string) {
+  const { data: profile } = await db.from("profiles").select("notify_emails").eq("id", organizerId).maybeSingle();
+  if (profile?.notify_emails === false) return null;
   const { data } = await db.auth.admin.getUserById(organizerId);
   return data.user?.email ?? null;
 }
