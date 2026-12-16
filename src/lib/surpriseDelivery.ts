@@ -33,14 +33,14 @@ export async function onGiftFunded(db: Admin, giftId: string) {
 export async function deliverDueSurprises(db: Admin, onlyGiftId?: string) {
   let q = db
     .from("vouchers")
-    .select("id, reveal_token, gift_id, group_gifts!inner(recipient_name, recipient_email, reveal_on, occasion)")
+    .select("id, reveal_token, gift_id, group_gifts!inner(slug, organizer_id, recipient_name, recipient_email, reveal_on, occasion)")
     .is("surprise_sent_at", null)
     .not("group_gifts.recipient_email", "is", null);
   if (onlyGiftId) q = q.eq("gift_id", onlyGiftId);
   const { data } = await q;
   let sent = 0;
   for (const v of data ?? []) {
-    const g = v.group_gifts as unknown as { recipient_name: string; recipient_email: string; reveal_on: string | null; occasion: string | null };
+    const g = v.group_gifts as unknown as { slug: string; organizer_id: string; recipient_name: string; recipient_email: string; reveal_on: string | null; occasion: string | null };
     if (g.reveal_on && g.reveal_on > today()) continue; // not yet
     const r = await sendEmail(
       g.recipient_email,
@@ -50,6 +50,10 @@ export async function deliverDueSurprises(db: Admin, onlyGiftId?: string) {
     if (r.ok) {
       await db.from("vouchers").update({ surprise_sent_at: new Date().toISOString() }).eq("id", v.id);
       sent++;
+    } else if (r.reason !== "no key") {
+      // The email service refused it (bad address, blocked...): tell the organizer so they can fix it
+      const to = await organizerEmail(db, g.organizer_id);
+      if (to) await sendEmail(to, `We couldn't send ${g.recipient_name}'s surprise`, emailLayout(`We couldn't email ${g.recipient_name}`, [`The email service refused ${g.recipient_email}.`, "Check the address in your gift panel, or send the surprise on WhatsApp."], { label: "Open my gift panel", url: `${siteUrl()}/g/${g.slug}/manage` }));
     }
   }
   return sent;

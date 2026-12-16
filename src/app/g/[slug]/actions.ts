@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
-import { minContributionCents } from "@/lib/gifts";
+import { minContributionCents, siteUrl } from "@/lib/gifts";
+import { emailLayout, sendEmail } from "@/lib/email";
 
 export type PayState = { error?: string };
 
@@ -81,4 +82,19 @@ export async function startPayment(_prev: PayState, form: FormData): Promise<Pay
 
   await db.from("contributions").update({ stripe_session_id: session.id }).eq("id", contribution.id);
   redirect(session.url!);
+}
+
+// A friend says the recipient's email looks wrong: count it and tell the organizer (first time only).
+export async function flagContact(slug: string) {
+  const db = createAdminClient();
+  const { data: g } = await db.from("group_gifts").select("id, slug, organizer_id, recipient_name, contact_flags").eq("slug", slug).maybeSingle();
+  if (!g) return;
+  await db.from("group_gifts").update({ contact_flags: g.contact_flags + 1 }).eq("id", g.id);
+  if (g.contact_flags === 0) {
+    const { data } = await db.auth.admin.getUserById(g.organizer_id);
+    const to = data.user?.email;
+    if (to) {
+      await sendEmail(to, `Please check ${g.recipient_name}'s email`, emailLayout(`Is ${g.recipient_name}'s email right?`, [`A friend who chipped in thinks the email where Salut will send the surprise may be wrong.`, "Check it in your gift panel and fix it if needed."], { label: "Check it", url: `${siteUrl()}/g/${g.slug}/manage` }));
+    }
+  }
 }

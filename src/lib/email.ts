@@ -5,14 +5,14 @@ import "server-only";
 // Without a verified domain, Resend only delivers to the email of the Resend account owner.
 export async function sendEmail(to: string, subject: string, html: string) {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return { ok: false, reason: "no key" };
+  if (!key) return { ok: false, reason: "no key" as string | undefined };
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "Salut <onboarding@resend.dev>", to: [to], subject, html }),
   });
   if (!res.ok) console.error("Resend error", res.status, await res.text());
-  return { ok: res.ok };
+  return { ok: res.ok, reason: res.ok ? undefined : `status ${res.status}` };
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

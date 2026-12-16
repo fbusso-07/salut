@@ -38,7 +38,12 @@ The organizer can give the recipient's email and a day. When the gift is funded,
 
 ## Only the recipient can use it
 
-The first phone that opens the surprise and taps "This is me" claims it (a secret in an httpOnly cookie; the database stores only its SHA-256 hash). Booking, changing the gift and downloading the ticket require that phone. The organizer can unlock it if the recipient changes phones. At the venue, the name on the ticket is checked against an ID, and the code works only once ("Check a code" in the venue panel).
+1. The organizer types the recipient's email twice. Friends who pay see it masked (s•••a@gmail.com) and can tap "That's not their email" to warn the organizer.
+2. Salut emails the surprise straight to the recipient on the chosen day, and tells the organizer if it couldn't be sent.
+3. To claim it, the recipient asks for a 6-digit code sent to that email (expires in 10 minutes, 5 tries). The phone that confirms it gets a secret in an httpOnly cookie; the database keeps only hashes. Booking, changing the gift and the ticket require that phone.
+4. The organizer can "Send a new link": the old link stops working.
+5. At the venue, the name on the ticket is checked against an ID, and the code works only once ("Check a code").
+The recipient's email is hidden from the public API with column privileges (`0021_hide_recipient_email.sql`).
 
 ## Money rules
 

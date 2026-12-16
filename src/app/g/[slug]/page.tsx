@@ -7,10 +7,11 @@ import SiteFooter from "@/components/SiteFooter";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
 import ProgressBar from "@/components/ProgressBar";
-import { amountChips, minContributionCents } from "@/lib/gifts";
+import { amountChips, maskEmail, minContributionCents } from "@/lib/gifts";
 import { formatUSD } from "@/lib/catalog";
 import PayForm from "./PayForm";
 import PayGate from "./PayGate";
+import ContactCheck from "./ContactCheck";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formatDeadline, getGiftBySlug } from "@/lib/giftData";
@@ -58,6 +59,7 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
 
   // Back from Stripe with ?paid=<payment id>: show that person their own confirmation.
   // Only someone who has that long id (the payer) sees their name and amount.
+  const { data: contact } = await createAdminClient().from("group_gifts").select("recipient_email").eq("id", gift.id).single();
   let justPaid: { name: string; amount_cents: number } | null = null;
   if (typeof paidParam === "string" && /^[0-9a-f-]{36}$/.test(paidParam)) {
     const { data: c } = await createAdminClient().from("contributions").select("contributor_name, amount_cents").eq("id", paidParam).eq("gift_id", gift.id).maybeSingle();
@@ -136,6 +138,7 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
               options={gift.gift_options.map((o) => ({ id: o.id, title: o.catalog_items.title }))}
             />
           </PayGate>
+          {contact?.recipient_email && <ContactCheck slug={gift.slug} masked={maskEmail(contact.recipient_email)} name={gift.recipient_name} />}
           <p className="m-0 text-center text-xs text-muted">
             Secure payment by Stripe (test mode: use card 4242 4242 4242 4242). Your amount is private: only the organizer sees who gave what.{" "}
             <b className="text-ink">Salut Guarantee:</b> if the gift doesn&apos;t happen, everyone gets their money back.

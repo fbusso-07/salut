@@ -32,3 +32,10 @@ export function siteUrl() {
 export function whatsappShareUrl(text: string) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
+
+// Shows an email without revealing it: sofia.lopez@gmail.com -> s•••z@gmail.com
+export function maskEmail(email: string) {
+  const [user, domain] = email.split("@");
+  if (!domain) return "•••";
+  return `${user[0]}•••${user.length > 1 ? user[user.length - 1] : ""}@${domain}`;
+}

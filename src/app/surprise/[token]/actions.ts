@@ -5,8 +5,9 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
-import { getSameVenueOptions, getSurprise, giftPeople } from "@/lib/surprise";
-import { claimState, newClaimSecret } from "@/lib/claim";
+import { getSameVenueOptions, getSurprise, giftPeople, recipientEmail } from "@/lib/surprise";
+import { claimState, hashCode, newClaimCode, newClaimSecret } from "@/lib/claim";
+import { emailLayout, sendEmail } from "@/lib/email";
 import { newBookingRef, wallTimeToIso } from "@/lib/booking";
 import { clampGuests, peopleLabel, priceForGuests } from "@/lib/catalog";
 
@@ -69,12 +70,40 @@ export async function changeGift(_prev: ActionState, form: FormData): Promise<Ac
   redirect(session.url!);
 }
 
-// "This is me": the first phone to tap it keeps the gift. If two phones tap at the same time, only one wins.
-export async function claimGift(form: FormData) {
-  const token = String(form.get("token") ?? "");
+// "This is me": Salut emails a 6-digit code to the recipient's own email.
+// Whoever has the link but not that inbox can't claim the gift.
+export async function sendClaimCode(token: string): Promise<ActionState> {
   const s = await getSurprise(token);
-  if (!s || s.voucher.claim_hash) redirect(`/surprise/${token}`);
+  if (!s) return { error: "This gift link is not valid." };
+  const email = await recipientEmail(s.gift.id);
+  if (!email) return { error: "The organizer hasn't added your email yet. Ask them to add it in their Salut panel." };
+  // At most one code per minute
+  if (s.voucher.claim_code_expires_at && new Date(s.voucher.claim_code_expires_at).getTime() - 9 * 60 * 1000 > Date.now()) return { ok: "sent" };
+  const code = newClaimCode();
+  await createAdminClient()
+    .from("vouchers")
+    .update({ claim_code_hash: hashCode(s.voucher.id, code), claim_code_expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(), claim_attempts: 0 })
+    .eq("id", s.voucher.id);
+  const r = await sendEmail(email, `Your Salut code: ${code}`, emailLayout(`Your code is ${code}`, [`Type it on your surprise page to claim your gift from ${s.friends.map((f) => f.name).slice(0, 3).join(", ") || "your friends"}.`, "It expires in 10 minutes. If you didn't ask for it, you can ignore this email."]));
+  if (!r.ok) return { error: "We couldn't send the code right now. Please try again in a minute." };
+  return { ok: "sent" };
+}
+
+export async function verifyClaimCode(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const token = String(form.get("token") ?? "");
+  const code = String(form.get("code") ?? "").replace(/\D/g, "");
+  const s = await getSurprise(token);
+  if (!s) return { error: "This gift link is not valid." };
+  const v = s.voucher;
+  const db = createAdminClient();
+  if (!v.claim_code_hash || !v.claim_code_expires_at || new Date(v.claim_code_expires_at) < new Date()) return { error: "The code expired. Ask for a new one." };
+  if (v.claim_attempts >= 5) return { error: "Too many tries. Ask for a new code." };
+  if (hashCode(v.id, code) !== v.claim_code_hash) {
+    await db.from("vouchers").update({ claim_attempts: v.claim_attempts + 1 }).eq("id", v.id);
+    return { error: `That code isn't right. ${4 - v.claim_attempts} tries left.` };
+  }
+  // Right code: this phone becomes the gift's owner (moves it if it was claimed on another phone)
   const hash = await newClaimSecret(token);
-  await createAdminClient().from("vouchers").update({ claim_hash: hash, claimed_at: new Date().toISOString() }).eq("id", s!.voucher.id).is("claim_hash", null);
+  await db.from("vouchers").update({ claim_hash: hash, claimed_at: new Date().toISOString(), claim_code_hash: null, claim_code_expires_at: null, claim_attempts: 0 }).eq("id", v.id);
   redirect(`/surprise/${token}`);
 }

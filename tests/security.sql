@@ -12,6 +12,15 @@ do $$ begin
   if (select count(*) from public.unmet_wishes) > 0 then raise exception 'FAIL 3: anon can read the AI demand data'; end if;
 end $$;
 
+-- 13) A visitor cannot read the recipient's email (gift pages are public, the email is not)
+do $$ begin
+  begin
+    perform recipient_email from public.group_gifts limit 1;
+    raise exception 'FAIL 13: anon can read recipient emails';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
 -- 4) A visitor cannot create a payment directly (only the server can, after checking the amount)
 do $$ begin
   begin

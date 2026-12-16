@@ -23,3 +23,9 @@ export async function newClaimSecret(token: string) {
   (await cookies()).set(cookieName(token), secret, { httpOnly: true, secure: true, sameSite: "lax", path: `/surprise/${token}`, maxAge: 60 * 60 * 24 * 400 });
   return hashSecret(secret);
 }
+
+// 6-digit code sent to the recipient's email. We keep only its hash (mixed with the voucher id).
+export function newClaimCode() {
+  return String(100000 + (randomBytes(4).readUInt32BE(0) % 900000));
+}
+export const hashCode = (voucherId: string, code: string) => createHash("sha256").update(`${voucherId}:${code}`).digest("hex");

@@ -6,10 +6,11 @@ import { notFound } from "next/navigation";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
 import BookForm from "./BookForm";
-import { getSameVenueOptions, getSurprise, giftPeople } from "@/lib/surprise";
+import { getSameVenueOptions, getSurprise, giftPeople, recipientEmail } from "@/lib/surprise";
 import { formatBooking } from "@/lib/booking";
 import { claimState } from "@/lib/claim";
-import { claimGift } from "./actions";
+import ClaimBox from "./ClaimBox";
+import { maskEmail } from "@/lib/gifts";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canChoosePeople, formatUSD, peopleLabel } from "@/lib/catalog";
 
@@ -36,6 +37,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
   if (!s) notFound();
   const { gift, item, voucher, friends } = s;
   const claim = await claimState(token, voucher.claim_hash);
+  const email = claim === "mine" ? null : await recipientEmail(gift.id);
   // First real visit (not the organizer's preview): remember it was opened, so the organizer sees "Opened ✓"
   if (!preview && !s.voucher.surprise_opened_at) {
     await createAdminClient().from("vouchers").update({ surprise_opened_at: new Date().toISOString() }).eq("id", voucher.id).is("surprise_opened_at", null);
@@ -128,20 +130,8 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
             <p className="m-0 border-t border-line pt-4 text-sm text-muted">
               Preview: this is what {gift.recipient_name} sees. The code, booking and ticket appear only on the phone that claims the gift.
             </p>
-          ) : claim === "unclaimed" ? (
-            <form action={claimGift} className="flex flex-col gap-3 border-t border-line pt-4">
-              <input type="hidden" name="token" value={token} />
-              <p className="m-0 text-sm text-muted">
-                Are you {gift.recipient_name}? Claim your gift on this phone to see your code, book your date and download your ticket. Only one phone can claim it.
-              </p>
-              <button type="submit" className="w-fit cursor-pointer rounded-full border-0 bg-forest px-6 py-3 text-ivory hover:bg-ink">
-                This is me, {gift.recipient_name.split(" ")[0]} · Claim my gift
-              </button>
-            </form>
           ) : (
-            <p className="m-0 border-t border-line pt-4 text-sm text-muted">
-              🔒 This gift was already claimed on another phone. If that was you on a different phone, ask the person who organized it to unlock it from their Salut panel.
-            </p>
+            <ClaimBox token={token} name={gift.recipient_name} masked={email ? maskEmail(email) : null} claimedElsewhere={claim === "other"} />
           )}
         </div>
       </section>
