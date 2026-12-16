@@ -13,6 +13,7 @@ export default function PayForm({ slug, chips, minCents, options }: { slug: stri
   const [state, action, pending] = useActionState<PayState, FormData>(startPayment, {});
   const [amount, setAmount] = useState(chips[0] / 100);
   const [other, setOther] = useState(false);
+  const [otherText, setOtherText] = useState("");
   const [option, setOption] = useState(options.length > 1 ? "" : options[0]?.id ?? "");
 
   return (
@@ -44,7 +45,7 @@ export default function PayForm({ slug, chips, minCents, options }: { slug: stri
               {formatUSD(c)}{i === 0 && " · suggested"}
             </button>
           ))}
-          <button type="button" onClick={() => setOther(true)} aria-pressed={other}
+          <button type="button" onClick={() => { setOther(true); setOtherText(""); setAmount(0); }} aria-pressed={other}
             className={`cursor-pointer rounded-full border px-5 py-3 text-sm ${other ? "border-forest bg-forest text-ivory" : "border-line bg-white text-ink"}`}>
             Other amount
           </button>
@@ -52,7 +53,9 @@ export default function PayForm({ slug, chips, minCents, options }: { slug: stri
         {other && (
           <label className="flex items-center gap-2 text-sm">
             US$
-            <input type="number" min={minCents / 100} step="1" className={`${inputCls} max-w-[160px]`} value={amount} onChange={(e) => setAmount(Number(e.target.value))} aria-label="Your amount in US dollars" />
+            <input type="text" inputMode="numeric" autoFocus placeholder={String(minCents / 100)} className={`${inputCls} max-w-[160px]`} value={otherText}
+              onChange={(e) => { const digits = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 6); setOtherText(digits); setAmount(Number(digits || 0)); }}
+              aria-label="Your amount in US dollars" />
             <span className="text-muted">minimum {formatUSD(minCents)}</span>
           </label>
         )}
@@ -72,7 +75,7 @@ export default function PayForm({ slug, chips, minCents, options }: { slug: stri
 
       {state.error && <p className="m-0 text-red-800" role="alert">{state.error}</p>}
 
-      <button type="submit" disabled={pending || (options.length > 1 && !option)}
+      <button type="submit" disabled={pending || (options.length > 1 && !option) || amount * 100 < minCents}
         className="cursor-pointer rounded-full border-0 bg-forest px-[30px] py-[18px] text-base font-medium text-ivory hover:bg-ink disabled:opacity-60">
         {pending ? "Opening secure payment…" : `Pay ${formatUSD(Math.round(amount * 100))}${options.length > 1 ? " and vote" : ""}`}
       </button>

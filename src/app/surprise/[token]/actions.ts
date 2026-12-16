@@ -49,7 +49,7 @@ export async function changeGift(_prev: ActionState, form: FormData): Promise<Ac
   const db = createAdminClient();
 
   if (newPrice <= value) {
-    await db.from("vouchers").update({ item_id: target.id, guests: people, extra_credit_cents: value - newPrice, booking_at: null, status: "changed" }).eq("id", s.voucher.id);
+    await db.from("vouchers").update({ item_id: target.id, guests: people, extra_credit_cents: value - newPrice, status: s.voucher.booking_at ? "booked" : "changed" }) // keeps the date already booked.eq("id", s.voucher.id);
     redirect(`/surprise/${token}?changed=1`);
   }
 

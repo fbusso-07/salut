@@ -7,8 +7,11 @@ import SiteFooter from "@/components/SiteFooter";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
 import ProgressBar from "@/components/ProgressBar";
-import { amountChips, suggestedCents } from "@/lib/gifts";
+import { amountChips, minContributionCents } from "@/lib/gifts";
+import { formatUSD } from "@/lib/catalog";
 import PayForm from "./PayForm";
+import PayGate from "./PayGate";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formatDeadline, getGiftBySlug } from "@/lib/giftData";
 
@@ -45,13 +48,21 @@ export default function GiftPage(props: PageProps<"/g/[slug]">) {
 
 async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]">["params"]; searchParams: PageProps<"/g/[slug]">["searchParams"] }) {
   const data = await getGiftBySlug((await params).slug);
-  const justPaid = (await searchParams).paid === "1";
+  const paidParam = (await searchParams).paid;
   if (!data) notFound();
   const { gift, raised, paidCount } = data;
   const voting = gift.gift_options.length > 1;
   const chips = amountChips(gift.goal_cents, gift.expected_people);
   const main = gift.gift_options[0]?.catalog_items;
-  const minCents = Math.max(500, Math.ceil(suggestedCents(gift.goal_cents, gift.expected_people) / 2 / 100) * 100);
+  const minCents = minContributionCents(gift.goal_cents, gift.expected_people);
+
+  // Back from Stripe with ?paid=<payment id>: show that person their own confirmation.
+  // Only someone who has that long id (the payer) sees their name and amount.
+  let justPaid: { name: string; amount_cents: number } | null = null;
+  if (typeof paidParam === "string" && /^[0-9a-f-]{36}$/.test(paidParam)) {
+    const { data: c } = await createAdminClient().from("contributions").select("contributor_name, amount_cents").eq("id", paidParam).eq("gift_id", gift.id).maybeSingle();
+    if (c) justPaid = { name: c.contributor_name, amount_cents: c.amount_cents };
+  }
 
   // Public vote count per option (who voted stays private)
   const votes = new Map<string, number>();
@@ -63,6 +74,16 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
 
   return (
     <div className="flex flex-col gap-7">
+      {justPaid && (
+        <section className="flex flex-col items-center gap-3 border-2 border-forest bg-forest p-8 text-center text-ivory" role="status">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-ivory text-[28px] text-forest" aria-hidden>✓</div>
+          <div className="font-serif text-[38px] leading-tight">Thank you, {justPaid.name.split(" ")[0]}! You&apos;re in 🥂</div>
+          <p className="m-0 text-[17px] text-[#D3DDD6]">
+            Your payment of <b className="text-ivory">{formatUSD(justPaid.amount_cents)}</b> is confirmed. You don&apos;t need to do anything else.
+          </p>
+          <p className="m-0 text-sm text-[#D3DDD6]">Stripe sent you a receipt by email. The bar below updates in a few seconds.</p>
+        </section>
+      )}
       <header className="flex flex-col gap-3 text-center">
         <div className="text-xs font-semibold tracking-[0.24em] text-gold">
           {(gift.occasion ?? "A GIFT").toUpperCase()} · {gift.mode === "all_together" ? "WE ALL GO TOGETHER" : `FOR ${gift.recipient_name.toUpperCase()}`}
@@ -104,21 +125,17 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
 
       <ProgressBar raised={raised} goal={gift.goal_cents} paidCount={paidCount} people={gift.expected_people} />
 
-      {justPaid && (
-        <div className="border border-forest bg-forest/5 p-5 text-center" role="status">
-          <div className="font-serif text-[26px]">Thank you, you&apos;re in! 🥂</div>
-          <p className="m-0 text-sm text-muted">Your payment is confirmed. The bar updates in a few seconds.</p>
-        </div>
-      )}
 
       {gift.status === "collecting" ? (
         <section className="flex flex-col gap-4 border border-line bg-white p-5">
-          <PayForm
-            slug={gift.slug}
-            chips={chips}
-            minCents={minCents}
-            options={gift.gift_options.map((o) => ({ id: o.id, title: o.catalog_items.title }))}
-          />
+          <PayGate slug={gift.slug} justPaid={justPaid}>
+            <PayForm
+              slug={gift.slug}
+              chips={chips}
+              minCents={minCents}
+              options={gift.gift_options.map((o) => ({ id: o.id, title: o.catalog_items.title }))}
+            />
+          </PayGate>
           <p className="m-0 text-center text-xs text-muted">
             Secure payment by Stripe (test mode: use card 4242 4242 4242 4242). Your amount is private: only the organizer sees who gave what.{" "}
             <b className="text-ink">Salut Guarantee:</b> if the gift doesn&apos;t happen, everyone gets their money back.

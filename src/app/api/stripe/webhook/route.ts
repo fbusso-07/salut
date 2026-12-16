@@ -61,8 +61,9 @@ async function closeGiftIfFunded(db: ReturnType<typeof createAdminClient>, giftI
 async function applyUpgrade(meta: Record<string, string>, paymentStatus: string) {
   if (paymentStatus !== "paid" || !meta.voucher_id || !meta.item_id) return;
   const db = createAdminClient();
+  const { data: v } = await db.from("vouchers").select("booking_at").eq("id", meta.voucher_id).single();
   await db
     .from("vouchers")
-    .update({ item_id: meta.item_id, guests: Number(meta.guests) || null, extra_credit_cents: 0, booking_at: null, status: "changed" })
+    .update({ item_id: meta.item_id, guests: Number(meta.guests) || null, extra_credit_cents: 0, status: v?.booking_at ? "booked" : "changed" }) // keeps the date already booked
     .eq("id", meta.voucher_id);
 }

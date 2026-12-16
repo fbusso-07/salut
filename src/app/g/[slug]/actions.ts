@@ -75,7 +75,7 @@ export async function startPayment(_prev: PayState, form: FormData): Promise<Pay
     mode: "payment",
     line_items,
     metadata: { contribution_id: contribution.id, gift_id: gift.id },
-    success_url: `${origin}/g/${gift.slug}?paid=1`,
+    success_url: `${origin}/g/${gift.slug}?paid=${contribution.id}`,
     cancel_url: `${origin}/g/${gift.slug}`,
   });
 

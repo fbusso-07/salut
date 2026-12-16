@@ -106,9 +106,19 @@ export default function StartForm({ main, alternatives, defaultDeadline }: { mai
 
       {priced.length > 0 && (
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-          <legend className="mb-1 text-sm font-medium">Let friends vote? <span className="font-normal text-muted">(optional, up to 2 more options at a similar price)</span></legend>
+          <legend className="mb-1 text-sm font-medium">Let friends vote? <span className="font-normal text-muted">(optional: your pick + up to 2 more at a similar price, 3 in total)</span></legend>
           <p className="m-0 mb-2 text-sm text-muted">Friends vote with the same tap they pay. The most voted option wins; a tie goes to you.</p>
           <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-3 rounded border border-forest bg-forest/5 px-4 py-3">
+              <span className="flex items-center gap-3">
+                <input type="checkbox" checked disabled aria-label="Your main gift is always an option" />
+                <span>
+                  {main.title} <span className="text-sm text-muted">· {main.city} · {TIER_LABEL[main.tier]}</span>
+                  <span className="ml-2 rounded-full bg-forest px-2 py-0.5 text-xs text-ivory">Your pick · option 1</span>
+                </span>
+              </span>
+              <span className="text-sm">{formatUSD(total)}</span>
+            </div>
             {priced.map((a) => (
               <label key={a.id} className={`flex cursor-pointer items-center justify-between gap-3 rounded border px-4 py-3 ${extra.includes(a.id) ? "border-forest bg-forest/5" : "border-line bg-white"}`}>
                 <span className="flex items-center gap-3">

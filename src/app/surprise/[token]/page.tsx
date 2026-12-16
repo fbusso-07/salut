@@ -49,7 +49,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
         <p className="m-0 text-[#D3DDD6]">From {namesText}, with love.</p>
       </header>
 
-      {changed && <div className="rounded border border-gold-light p-4 text-center" role="status">Your gift was updated. Enjoy!</div>}
+      {changed && <div className="rounded border border-gold-light p-4 text-center" role="status">Your gift was updated. {voucher.booking_at ? "Your date and booking number stay the same. Download your updated ticket below." : "Now choose your date below."}</div>}
 
       <section className="flex flex-col bg-ivory text-ink">
         <PhotoBox src={item.photo_url} label={item.title} className="h-[260px]" />
@@ -76,7 +76,10 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
           </div>
 
           {voucher.status === "redeemed" ? (
-            <p className="m-0 font-medium text-forest">Enjoyed ✓ We hope it was unforgettable.</p>
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
+              <p className="m-0 font-medium text-forest">Enjoyed ✓ We hope it was unforgettable.</p>
+              <a href={`/surprise/${token}/ticket`} className="w-fit text-sm text-muted underline">Download your ticket as a keepsake (marked as used)</a>
+            </div>
           ) : isExperience ? (
             <div className="flex flex-col gap-2 border-t border-line pt-4">
               {voucher.booking_at && (

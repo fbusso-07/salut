@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFString, StandardFonts, rgb, type PDFPage } from "pdf-lib";
+import { PDFDocument, PDFName, PDFString, StandardFonts, degrees, rgb, type PDFPage } from "pdf-lib";
 import QRCode from "qrcode";
 import { getSurprise, giftPeople } from "@/lib/surprise";
 import { formatUSD, peopleLabel } from "@/lib/catalog";
@@ -70,15 +70,27 @@ export async function GET(_req: Request, ctx: RouteContext<"/surprise/[token]/ti
   page.drawImage(qrImg, { x: W - M - 130, y: 520, width: 130, height: 130 });
   page.drawText(voucher.code, { x: W - M - 130 + (130 - bold.widthOfTextAtSize(voucher.code, 12)) / 2, y: 504, size: 12, font: bold, color: INK });
 
+  // A used ticket says so clearly, so it can't be used twice
+  if (voucher.status === "redeemed") {
+    const red = rgb(0.6, 0.1, 0.1);
+    const angle = -12;
+    const ox = W - M - 165, oy = 585; // stamp over the QR code
+    const rad = (angle * Math.PI) / 180;
+    const at = (dx: number, dy: number) => ({ x: ox + dx * Math.cos(rad) - dy * Math.sin(rad), y: oy + dx * Math.sin(rad) + dy * Math.cos(rad) });
+    page.drawRectangle({ x: ox, y: oy, width: 170, height: 44, borderColor: red, borderWidth: 3, color: rgb(1, 1, 1), opacity: 0.9, rotate: degrees(angle) });
+    const tw = bold.widthOfTextAtSize("USED", 28);
+    page.drawText("USED", { ...at((170 - tw) / 2, 12), size: 28, font: bold, color: red, rotate: degrees(angle) });
+  }
+
   // Details
   const rows: [string, string][] = [];
   if (isExperience) {
-    rows.push(["Status", voucher.booking_at ? "Booking confirmed" : "Not booked yet: choose a date on your Salut page"]);
+    rows.push(["Status", voucher.status === "redeemed" ? "Used - enjoyed at the venue" : voucher.booking_at ? "Booking confirmed" : "Not booked yet: choose a date on your Salut page"]);
     rows.push(["Date and time", voucher.booking_at ? `${formatBooking(voucher.booking_at)} (local time)` : "-"]);
     rows.push(["Booking number", voucher.booking_ref ?? "-"]);
     rows.push(["Guests", peopleLabel(giftPeople(s))]);
   } else {
-    rows.push(["Status", "Ready to deliver"]);
+    rows.push(["Status", voucher.status === "redeemed" ? "Delivered" : "Ready to deliver"]);
   }
   rows.push(["Name", gift.recipient_name]);
   rows.push(["Voucher code", voucher.code]);
