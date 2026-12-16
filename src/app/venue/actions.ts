@@ -1,0 +1,57 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { TIERS, type Tier } from "@/lib/catalog";
+
+export type VenueState = { error?: string; ok?: string };
+
+// All these run with the signed-in venue's own session: Row Level Security only lets
+// a venue change its own items and its own vouchers.
+
+export async function updateItem(_prev: VenueState, form: FormData): Promise<VenueState> {
+  const supabase = await createClient();
+  const id = String(form.get("id"));
+  const price = Math.round(Number(form.get("price")) * 100);
+  const description = String(form.get("description") ?? "").trim().slice(0, 400);
+  const active = form.get("active") === "on";
+  if (!Number.isFinite(price) || price < 1000) return { error: "Price must be at least US$10." };
+  if (!description) return { error: "Add a description." };
+  const { error, count } = await supabase.from("catalog_items").update({ price_cents: price, description, active }, { count: "exact" }).eq("id", id);
+  if (error || !count) return { error: "Couldn't save. Is this your item?" };
+  revalidatePath("/venue");
+  return { ok: "Saved" };
+}
+
+export async function addItem(_prev: VenueState, form: FormData): Promise<VenueState> {
+  const supabase = await createClient();
+  const venueId = String(form.get("venue_id"));
+  const title = String(form.get("title") ?? "").trim().slice(0, 80);
+  const description = String(form.get("description") ?? "").trim().slice(0, 400);
+  const includes = String(form.get("includes") ?? "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 8);
+  const kind = form.get("kind") === "product" ? "product" : "experience";
+  const tier = String(form.get("tier")) as Tier;
+  const price = Math.round(Number(form.get("price")) * 100);
+  const guests = Math.max(1, Math.min(20, Number(form.get("guests") ?? 2)));
+
+  if (!title || !description) return { error: "Add a title and a description." };
+  if (!TIERS.includes(tier)) return { error: "Choose a level." };
+  if (!Number.isFinite(price) || price < 1000) return { error: "Price must be at least US$10." };
+
+  const { data: venue } = await supabase.from("venues").select("city, country").eq("id", venueId).single();
+  if (!venue) return { error: "Venue not found." };
+  const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-${Math.random().toString(36).slice(2, 6)}`;
+
+  const { error } = await supabase.from("catalog_items").insert({
+    slug, venue_id: venueId, kind, tier, title, description, includes, city: venue.city, country: venue.country, price_cents: price, guests,
+  });
+  if (error) return { error: "Couldn't publish. Is this your venue?" };
+  revalidatePath("/venue");
+  return { ok: "Published! Now add a photo to it below." };
+}
+
+export async function markRedeemed(form: FormData) {
+  const supabase = await createClient();
+  await supabase.from("vouchers").update({ status: "redeemed" }).eq("id", String(form.get("id")));
+  revalidatePath("/venue");
+}

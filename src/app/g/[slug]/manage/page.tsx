@@ -6,6 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import ProgressBar from "@/components/ProgressBar";
 import CopyButton from "@/components/CopyButton";
 import SignInButton from "@/components/SignInButton";
+import RecipientPhotoUploader from "@/components/RecipientPhotoUploader";
 import { createClient } from "@/lib/supabase/server";
 import { formatUSD } from "@/lib/catalog";
 import { siteUrl, suggestedCents, whatsappShareUrl } from "@/lib/gifts";
@@ -61,6 +62,15 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
     .order("created_at", { ascending: false });
   const contributions = (rows ?? []) as Contribution[];
 
+  // Voucher (exists once the gift is fully funded). Security rules let the organizer read it.
+  const { data: voucher } = await supabase
+    .from("vouchers")
+    .select("code, status, booking_at, extra_credit_cents, reveal_token, catalog_items!vouchers_item_id_fkey(title)")
+    .eq("gift_id", gift.id)
+    .maybeSingle();
+  const { data: photoRow } = await supabase.from("group_gifts").select("recipient_photo_url").eq("id", gift.id).single();
+  const recipientPhoto = photoRow?.recipient_photo_url as string | null;
+
   const link = `${siteUrl()}/g/${gift.slug}`;
   const each = formatUSD(suggestedCents(gift.goal_cents, gift.expected_people));
   const title = gift.gift_options[0]?.catalog_items.title ?? "a gift";
@@ -80,6 +90,40 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
       </header>
 
       <ProgressBar raised={raised} goal={gift.goal_cents} paidCount={paidCount} people={gift.expected_people} />
+
+      {voucher && (
+        <section className="flex flex-col gap-4 bg-forest p-6 text-ivory">
+          <div className="text-xs font-semibold tracking-[0.24em] text-gold-light">FULLY FUNDED 🎉</div>
+          <h2 className="m-0 font-serif text-[30px] font-medium">Send {gift.recipient_name} the surprise</h2>
+          <p className="m-0 text-[#D3DDD6]">
+            {(voucher.catalog_items as unknown as { title: string } | null)?.title} · code <b className="font-mono text-ivory">{voucher.code}</b>
+            {voucher.extra_credit_cents > 0 && <> · + {formatUSD(voucher.extra_credit_cents)} extra credit</>}
+            {voucher.booking_at && <> · booked for {new Date(voucher.booking_at).toLocaleDateString("en-US", { dateStyle: "medium" })}</>}
+          </p>
+          <div className="flex flex-wrap items-center gap-4 rounded bg-ivory p-4 text-ink">
+            {recipientPhoto ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={recipientPhoto} alt={gift.recipient_name} className="h-16 w-16 rounded-full object-cover" />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sand font-serif text-[28px]">{gift.recipient_name.charAt(0)}</div>
+            )}
+            <div className="flex flex-col gap-1">
+              <span className="text-sm">Add a photo of {gift.recipient_name}: it opens the surprise page.</span>
+              <RecipientPhotoUploader giftId={gift.id} hasPhoto={!!recipientPhoto} />
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={whatsappShareUrl(`${gift.recipient_name}, we have a surprise for you 🥂 Open it here: ${siteUrl()}/surprise/${voucher.reveal_token}`)}
+              target="_blank" rel="noopener noreferrer"
+              className="rounded-full bg-ivory px-5 py-3 text-sm text-forest no-underline hover:bg-white"
+            >
+              Send the surprise on WhatsApp
+            </a>
+            <Link href={`/surprise/${voucher.reveal_token}`} className="rounded-full border border-ivory px-5 py-3 text-sm text-ivory no-underline">Preview it</Link>
+          </div>
+        </section>
+      )}
 
       <section className="flex flex-col gap-4 border border-line bg-white p-6">
         <h2 className="m-0 font-serif text-[28px] font-medium">Share one link</h2>

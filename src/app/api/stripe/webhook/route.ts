@@ -1,5 +1,6 @@
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { issueVoucher } from "@/lib/vouchers";
 
 // Stripe calls this URL ("webhook") when a payment finishes. We check the signature so
 // nobody can fake a payment, mark the contribution as paid, and close the gift when the goal is reached.
@@ -17,6 +18,10 @@ export async function POST(request: Request) {
 
   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
+    if (session.metadata?.type === "upgrade") {
+      await applyUpgrade(session.metadata, session.payment_status);
+      return Response.json({ received: true });
+    }
     const contributionId = session.metadata?.contribution_id;
     const giftId = session.metadata?.gift_id;
     if (contributionId && giftId && session.payment_status === "paid") {
@@ -31,7 +36,11 @@ export async function POST(request: Request) {
 
 async function closeGiftIfFunded(db: ReturnType<typeof createAdminClient>, giftId: string) {
   const { data: gift } = await db.from("group_gifts").select("id, goal_cents, status, gift_options(id, item_id, position)").eq("id", giftId).single();
-  if (!gift || gift.status !== "collecting") return;
+  if (!gift) return;
+  if (gift.status !== "collecting") {
+    if (gift.status === "funded") await issueVoucher(db, giftId); // make sure the voucher exists
+    return;
+  }
 
   const { data: paid } = await db.from("contributions").select("amount_cents, voted_option_id").eq("gift_id", giftId).eq("status", "paid");
   const raised = (paid ?? []).reduce((sum, c) => sum + c.amount_cents, 0);
@@ -45,4 +54,16 @@ async function closeGiftIfFunded(db: ReturnType<typeof createAdminClient>, giftI
   for (const o of options) if ((votes.get(o.id) ?? 0) > (votes.get(winner.id) ?? 0)) winner = o;
 
   await db.from("group_gifts").update({ status: "funded", winning_item_id: winner.item_id }).eq("id", giftId).eq("status", "collecting");
+  await issueVoucher(db, giftId);
+}
+
+// The recipient paid the difference to upgrade their gift at the same venue
+async function applyUpgrade(meta: Record<string, string>, paymentStatus: string) {
+  if (paymentStatus !== "paid" || !meta.voucher_id || !meta.item_id) return;
+  const db = createAdminClient();
+  await db
+    .from("vouchers")
+    .update({ item_id: meta.item_id, extra_credit_cents: 0, booking_at: null, status: "changed" })
+    .eq("id", meta.voucher_id)
+    .neq("item_id", meta.item_id);
 }

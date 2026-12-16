@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import PhotoBox from "@/components/PhotoBox";
+import TierBadge from "@/components/TierBadge";
+import ChangeOption from "./ChangeOption";
+import { getSameVenueOptions, getSurprise } from "@/lib/surprise";
+import { formatUSD } from "@/lib/catalog";
+
+// Screen 10: "Change my gift". Other formats at the SAME venue (keeps venues protected).
+
+export const metadata = { title: "Change my gift — Salut", robots: { index: false } };
+
+export default function ChangePage(props: PageProps<"/surprise/[token]/change">) {
+  return (
+    <div className="min-h-screen bg-ivory text-ink">
+      <main className="mx-auto flex w-full max-w-[820px] flex-col gap-6 px-6 py-12">
+        <Suspense fallback={<p>Loading…</p>}>
+          <Change params={props.params} />
+        </Suspense>
+      </main>
+    </div>
+  );
+}
+
+async function Change({ params }: { params: PageProps<"/surprise/[token]/change">["params"] }) {
+  const { token } = await params;
+  const s = await getSurprise(token);
+  if (!s) notFound();
+  const options = await getSameVenueOptions(s.item);
+  const value = s.item.price_cents + s.voucher.extra_credit_cents;
+
+  return (
+    <>
+      <Link href={`/surprise/${token}`} className="text-sm text-muted">← Back to my gift</Link>
+      <div>
+        <div className="text-xs font-semibold tracking-[0.24em] text-gold">CHANGE MY GIFT</div>
+        <h1 className="mt-2 mb-1 font-serif text-[44px] leading-tight font-medium">Other ways to enjoy {s.item.venues?.name ?? "this venue"}</h1>
+        <p className="m-0 text-muted">
+          Your gift is worth <b className="text-ink">{formatUSD(value)}</b>. If you choose something cheaper, the difference stays as credit here. If you choose something bigger, you only pay the difference.
+        </p>
+      </div>
+      {options.length === 0 ? (
+        <p className="text-muted">This venue has no other formats right now.</p>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2">
+          {options.map((o) => {
+            const diff = o.price_cents - value;
+            return (
+              <div key={o.id} className="flex flex-col border border-line bg-white">
+                <PhotoBox src={o.photo_url} label={o.title} className="h-[160px]" />
+                <div className="flex grow flex-col gap-2 p-5">
+                  <div className="text-xs font-semibold text-gold"><TierBadge tier={o.tier} withTagline={false} /></div>
+                  <div className="font-serif text-[24px] leading-tight">{o.title}</div>
+                  <p className="m-0 grow text-sm text-muted">{o.description}</p>
+                  <div className="text-sm">{diff > 0 ? `Pay ${formatUSD(diff)} more` : diff < 0 ? `${formatUSD(-diff)} stays as credit` : "Same value"}</div>
+                  <ChangeOption token={token} itemId={o.id} label={diff > 0 ? `Upgrade for ${formatUSD(diff)}` : "Switch to this"} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}

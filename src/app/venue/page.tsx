@@ -7,9 +7,11 @@ import SignInButton from "@/components/SignInButton";
 import TierBadge from "@/components/TierBadge";
 import { createClient } from "@/lib/supabase/server";
 import { formatUSD, type Tier } from "@/lib/catalog";
+import { AddItemForm, EditItemForm } from "./VenueForms";
+import { markRedeemed } from "./actions";
 
-// Venue panel: a spa, restaurant or shop manages its items. Step 3: upload photos (Supabase Storage).
-// Step 7 adds bookings and vouchers here.
+// Venue panel: a spa, restaurant or shop manages its gifts (publish, edit, pause, photos in Supabase Storage)
+// and sees its bookings and vouchers.
 
 export const metadata = { title: "Venue panel — Salut" };
 
@@ -17,7 +19,7 @@ type VenueRow = {
   id: string;
   name: string;
   city: string;
-  catalog_items: { id: string; title: string; tier: Tier; price_cents: number; photo_url: string | null }[];
+  catalog_items: { id: string; title: string; description: string; active: boolean; tier: Tier; price_cents: number; photo_url: string | null }[];
 };
 
 export default function VenuePage() {
@@ -53,7 +55,7 @@ async function Venues() {
 
   const { data } = await supabase
     .from("venues")
-    .select("id, name, city, catalog_items(id, title, tier, price_cents, photo_url)")
+    .select("id, name, city, catalog_items(id, title, description, active, tier, price_cents, photo_url)")
     .eq("owner_id", user.id)
     .order("name");
   const venues = (data ?? []) as VenueRow[];
@@ -62,11 +64,54 @@ async function Venues() {
     return <p className="mt-10 text-muted">Your account doesn&apos;t manage a venue yet. Write to us to list your experience.</p>;
   }
 
+  // Bookings: vouchers for this venue's items (security rules only return this venue's)
+  const { data: vouchers } = await supabase
+    .from("vouchers")
+    .select("id, code, status, booking_at, extra_credit_cents, catalog_items!vouchers_item_id_fkey(title), group_gifts(recipient_name)")
+    .in("item_id", (venues ?? []).flatMap((v) => v.catalog_items.map((i) => i.id)))
+    .order("booking_at", { ascending: true, nullsFirst: false });
+
   // Demand data from the AI concierge: what people asked for that Salut doesn't offer yet
   const { data: wishes } = await supabase.from("unmet_wishes").select("wish, country, created_at").order("created_at", { ascending: false }).limit(20);
 
   return (
     <div className="mt-10 flex flex-col gap-12">
+      <section>
+        <h2 className="m-0 font-serif text-[32px] font-medium">Bookings and vouchers</h2>
+        {!vouchers?.length ? (
+          <p className="text-muted">No vouchers yet. They appear here as soon as a group completes a gift.</p>
+        ) : (
+          <div className="mt-4 overflow-x-auto border border-line bg-white">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead className="bg-sand text-xs tracking-[0.12em] text-muted">
+                <tr><th className="px-4 py-3">CODE</th><th className="px-4 py-3">GIFT</th><th className="px-4 py-3">FOR</th><th className="px-4 py-3">DATE</th><th className="px-4 py-3">CREDIT</th><th className="px-4 py-3">STATUS</th></tr>
+              </thead>
+              <tbody>
+                {vouchers.map((v) => (
+                  <tr key={v.id} className="border-t border-line">
+                    <td className="px-4 py-3 font-mono">{v.code}</td>
+                    <td className="px-4 py-3">{(v.catalog_items as unknown as { title: string } | null)?.title}</td>
+                    <td className="px-4 py-3">{(v.group_gifts as unknown as { recipient_name: string } | null)?.recipient_name}</td>
+                    <td className="px-4 py-3">{v.booking_at ? new Date(v.booking_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : <span className="text-muted">Not booked yet</span>}</td>
+                    <td className="px-4 py-3">{v.extra_credit_cents > 0 ? formatUSD(v.extra_credit_cents) : "—"}</td>
+                    <td className="px-4 py-3">
+                      {v.status === "redeemed" ? (
+                        <span className="text-forest">Redeemed ✓</span>
+                      ) : (
+                        <form action={markRedeemed}>
+                          <input type="hidden" name="id" value={v.id} />
+                          <button type="submit" className="cursor-pointer rounded-full border border-ink bg-transparent px-3 py-1 text-xs hover:bg-ink hover:text-ivory">Mark as used</button>
+                        </form>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       {!!wishes?.length && (
         <section className="border border-line bg-sand p-6">
           <h2 className="m-0 font-serif text-[28px] font-medium">What people are asking for</h2>
@@ -89,11 +134,16 @@ async function Venues() {
                 <div className="flex flex-col gap-2 p-4">
                   <div className="text-xs font-semibold text-gold"><TierBadge tier={item.tier} withTagline={false} /></div>
                   <div className="font-serif text-[22px] leading-tight">{item.title}</div>
-                  <div className="text-sm text-muted">{formatUSD(item.price_cents)}</div>
+                  <div className="text-sm text-muted">
+                    {formatUSD(item.price_cents)}
+                    {!item.active && <span className="ml-2 rounded-full bg-sand px-2 py-0.5 text-xs">Paused</span>}
+                  </div>
                   <PhotoUploader itemId={item.id} />
+                  <EditItemForm id={item.id} price={item.price_cents} description={item.description} active={item.active} />
                 </div>
               </div>
             ))}
+            <AddItemForm venueId={v.id} />
           </div>
         </section>
       ))}
