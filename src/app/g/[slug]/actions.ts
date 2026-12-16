@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
-import { suggestedCents } from "@/lib/gifts";
+import { minContributionCents } from "@/lib/gifts";
 
 export type PayState = { error?: string };
 
@@ -30,7 +30,7 @@ export async function startPayment(_prev: PayState, form: FormData): Promise<Pay
   if (gift.status !== "collecting") return { error: "This gift is already complete. Thank you!" };
 
   // Flexible amount: at least half the suggestion (and US$5), at most the whole gift
-  const minCents = Math.max(500, Math.ceil(suggestedCents(gift.goal_cents, gift.expected_people) / 2 / 100) * 100);
+  const minCents = minContributionCents(gift.goal_cents, gift.expected_people);
   if (!Number.isFinite(amountCents) || amountCents < minCents) return { error: `The minimum is US$${minCents / 100}.` };
   if (amountCents > gift.goal_cents) return { error: "That's more than the whole gift!" };
 

@@ -20,6 +20,11 @@ export function amountChips(goalCents: number, people: number) {
   return [s, Math.ceil((s * 1.5) / 500) * 500, s * 2];
 }
 
+// Flexible amount: at least half the suggestion (and never under US$5)
+export function minContributionCents(goalCents: number, people: number) {
+  return Math.max(500, Math.ceil(suggestedCents(goalCents, people) / 2 / 100) * 100);
+}
+
 export function siteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL ?? "https://salut-beta.vercel.app";
 }
