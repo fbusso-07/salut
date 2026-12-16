@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { getOpenAI, OPENAI_MODEL } from "@/lib/openai";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { Tier } from "@/lib/catalog";
 
 export type Pick = {
@@ -55,7 +56,7 @@ export async function recommend(_prev: QuizState, form: FormData): Promise<QuizS
   }));
 
   // 2. Ask OpenAI for exactly 3 picks, as structured JSON
-  let parsed: { intro: string; picks: { slug: string; reason: string }[] };
+  let parsed: { intro: string; unmet_wish: string; picks: { slug: string; reason: string }[] };
   try {
     const openai = getOpenAI();
     const response = await openai.responses.create({
@@ -64,7 +65,10 @@ export async function recommend(_prev: QuizState, form: FormData): Promise<QuizS
         "You are Salut's gift concierge. Salut sells accessible-luxury experiences and premium gifts that a group of friends pays for together. " +
         "Choose the 3 best gifts ONLY from the catalog provided, using the exact slug. Respect the group's budget per person when possible " +
         "(if nothing fits, choose the closest). Write each reason in one warm, specific sentence (max 25 words) addressed to the organizer, " +
-        "mentioning the recipient's name and why it fits what they love. No prices in the text. English only.",
+        "mentioning the recipient's name and why it fits what they love. No prices in the text. English only. " +
+        "If the organizer asks for something Salut does not offer (for example a specific activity not in the catalog), be honest: " +
+        "say so briefly in the intro (e.g. \"We don't offer skydiving yet, but these share the same thrill\") and put that wish, in 2-5 words, in unmet_wish. " +
+        "Otherwise unmet_wish is an empty string.",
       input: JSON.stringify({
         recipient: { name, relation_to_organizer: relation, loves, details },
         group: { people_chipping_in: people, budget_per_person_usd: { min: budget[0] / 100, max: budget[1] >= 1e9 ? null : budget[1] / 100 } },
@@ -78,9 +82,10 @@ export async function recommend(_prev: QuizState, form: FormData): Promise<QuizS
           schema: {
             type: "object",
             additionalProperties: false,
-            required: ["intro", "picks"],
+            required: ["intro", "unmet_wish", "picks"],
             properties: {
               intro: { type: "string", description: "One short sentence introducing the picks" },
+              unmet_wish: { type: "string", description: "What they asked for that the catalog lacks, or empty" },
               picks: {
                 type: "array",
                 minItems: 3,
@@ -101,6 +106,16 @@ export async function recommend(_prev: QuizState, form: FormData): Promise<QuizS
   } catch (e) {
     console.error("OpenAI error", e);
     return { error: "Our gift concierge is busy right now. Please try again in a moment." };
+  }
+
+  // Save wishes we can't serve yet: real demand data to decide which venues to add next
+  const wish = parsed.unmet_wish?.trim().slice(0, 80);
+  if (wish) {
+    try {
+      await createAdminClient().from("unmet_wishes").insert({ wish, country });
+    } catch (e) {
+      console.error("Could not save unmet wish", e);
+    }
   }
 
   // 3. Safety check: keep only real catalog items, no duplicates

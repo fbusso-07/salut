@@ -62,8 +62,22 @@ async function Venues() {
     return <p className="mt-10 text-muted">Your account doesn&apos;t manage a venue yet. Write to us to list your experience.</p>;
   }
 
+  // Demand data from the AI concierge: what people asked for that Salut doesn't offer yet
+  const { data: wishes } = await supabase.from("unmet_wishes").select("wish, country, created_at").order("created_at", { ascending: false }).limit(20);
+
   return (
     <div className="mt-10 flex flex-col gap-12">
+      {!!wishes?.length && (
+        <section className="border border-line bg-sand p-6">
+          <h2 className="m-0 font-serif text-[28px] font-medium">What people are asking for</h2>
+          <p className="mt-1 mb-4 text-sm text-muted">Gifts the AI concierge was asked for that Salut doesn&apos;t offer yet. A good list of venues to add next.</p>
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {wishes.map((w, i) => (
+              <li key={i} className="rounded-full border border-line bg-white px-4 py-2 text-sm">{w.wish} <span className="text-muted">· {w.country}</span></li>
+            ))}
+          </ul>
+        </section>
+      )}
       {venues.map((v) => (
         <section key={v.id}>
           <h2 className="m-0 font-serif text-[32px] font-medium">{v.name}</h2>
