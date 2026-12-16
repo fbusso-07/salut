@@ -20,7 +20,10 @@ export async function createGift(_prev: StartState, form: FormData): Promise<Sta
   const people = Number(form.get("people") ?? 10);
   const optionIds = form.getAll("options").map(String).filter(Boolean).slice(0, 3);
 
+  const recipientEmail = String(form.get("recipient_email") ?? "").trim().toLowerCase() || null;
+  const revealOn = String(form.get("reveal_on") ?? "") || null;
   if (!recipient) return { error: "Who is the gift for?" };
+  if (recipientEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recipientEmail)) return { error: "That email doesn't look right." };
   if (!deadline || new Date(deadline) < new Date(new Date().toDateString())) return { error: "Pick a date in the future." };
   if (!Number.isInteger(people) || people < 2 || people > 100) return { error: "Friends must be between 2 and 100." };
   if (optionIds.length === 0) return { error: "Choose at least one gift." };
@@ -36,7 +39,7 @@ export async function createGift(_prev: StartState, form: FormData): Promise<Sta
   const slug = newGiftSlug();
   const { data: gift, error } = await supabase
     .from("group_gifts")
-    .insert({ slug, organizer_id: user.id, recipient_name: recipient, occasion, mode, deadline, goal_cents: goal, expected_people: people, guests })
+    .insert({ slug, organizer_id: user.id, recipient_name: recipient, occasion, mode, deadline, goal_cents: goal, expected_people: people, guests, recipient_email: recipientEmail, reveal_on: recipientEmail ? revealOn : null })
     .select("id")
     .single();
   if (error || !gift) return { error: "We couldn't create the gift. Please try again." };

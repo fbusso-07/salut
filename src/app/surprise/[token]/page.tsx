@@ -8,6 +8,7 @@ import TierBadge from "@/components/TierBadge";
 import BookForm from "./BookForm";
 import { getSameVenueOptions, getSurprise, giftPeople } from "@/lib/surprise";
 import { formatBooking } from "@/lib/booking";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { canChoosePeople, formatUSD, peopleLabel } from "@/lib/catalog";
 
 // Screen 9: the surprise. The link the organizer sends to the birthday person.
@@ -26,10 +27,15 @@ export default function SurprisePage(props: PageProps<"/surprise/[token]">) {
 
 async function SurpriseView({ params, searchParams }: { params: PageProps<"/surprise/[token]">["params"]; searchParams: PageProps<"/surprise/[token]">["searchParams"] }) {
   const { token } = await params;
-  const changed = (await searchParams).changed === "1";
+  const sp = await searchParams;
+  const changed = sp.changed === "1";
   const s = await getSurprise(token);
   if (!s) notFound();
   const { gift, item, voucher, friends } = s;
+  // First real visit (not the organizer's preview): remember it was opened, so the organizer sees "Opened ✓"
+  if (sp.preview !== "1" && !s.voucher.surprise_opened_at) {
+    await createAdminClient().from("vouchers").update({ surprise_opened_at: new Date().toISOString() }).eq("id", voucher.id).is("surprise_opened_at", null);
+  }
   const names = friends.map((f) => f.name);
   const namesText = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "Your friends";
   const notes = friends.filter((f) => f.note);

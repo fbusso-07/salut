@@ -104,6 +104,23 @@ export default function StartForm({ main, alternatives, defaultDeadline }: { mai
         </label>
       </div>
 
+      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+        <legend className="mb-1 text-sm font-medium">Let Salut deliver the surprise <span className="font-normal text-muted">(optional)</span></legend>
+        <p className="m-0 mb-1 text-sm text-muted">When everyone has paid, Salut emails {name} the surprise on the day you choose, so it never depends on someone remembering.</p>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label className={labelCls}>
+            {name === "them" ? "Their" : `${name}'s`} email
+            <input name="recipient_email" type="email" maxLength={120} placeholder="sofia@email.com" className={inputCls} />
+            <span className="text-xs font-normal text-muted">Only used to send the surprise.</span>
+          </label>
+          <label className={labelCls}>
+            Send it on
+            <input name="reveal_on" type="date" className={inputCls} />
+            <span className="text-xs font-normal text-muted">Empty = as soon as the gift is complete.</span>
+          </label>
+        </div>
+      </fieldset>
+
       {priced.length > 0 && (
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
           <legend className="mb-1 text-sm font-medium">Let friends vote? <span className="font-normal text-muted">(optional: your pick + up to 2 more at a similar price, 3 in total)</span></legend>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DeliveryForm from "./DeliveryForm";
 import { formatBookingDate } from "@/lib/booking";
 import { Suspense } from "react";
 import Loading from "@/components/Loading";
@@ -67,10 +68,10 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
   // Voucher (exists once the gift is fully funded). Security rules let the organizer read it.
   const { data: voucher } = await supabase
     .from("vouchers")
-    .select("code, status, booking_at, extra_credit_cents, reveal_token, catalog_items!vouchers_item_id_fkey(title)")
+    .select("code, status, booking_at, extra_credit_cents, reveal_token, surprise_sent_at, surprise_opened_at, catalog_items!vouchers_item_id_fkey(title)")
     .eq("gift_id", gift.id)
     .maybeSingle();
-  const { data: photoRow } = await supabase.from("group_gifts").select("recipient_photo_url").eq("id", gift.id).single();
+  const { data: photoRow } = await supabase.from("group_gifts").select("recipient_photo_url, recipient_email, reveal_on").eq("id", gift.id).single();
   const recipientPhoto = photoRow?.recipient_photo_url as string | null;
 
   const link = `${siteUrl()}/g/${gift.slug}`;
@@ -122,7 +123,23 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
             >
               Send the surprise on WhatsApp
             </a>
-            <Link href={`/surprise/${voucher.reveal_token}`} className="rounded-full border border-ivory px-5 py-3 text-sm text-ivory no-underline">Preview it</Link>
+            <Link href={`/surprise/${voucher.reveal_token}?preview=1`} className="rounded-full border border-ivory px-5 py-3 text-sm text-ivory no-underline">Preview it</Link>
+          </div>
+          <div className="flex flex-col gap-2 rounded border border-ivory/30 p-4">
+            <div className="text-sm">
+              {voucher.surprise_opened_at ? (
+                <b>Opened ✓ {gift.recipient_name} has seen the surprise.</b>
+              ) : voucher.surprise_sent_at ? (
+                <>Emailed to {photoRow?.recipient_email} · <b>not opened yet</b>. If it stays like this, we&apos;ll remind you.</>
+              ) : photoRow?.recipient_email ? (
+                <>Salut will email it to {photoRow.recipient_email}{photoRow.reveal_on ? ` on ${formatDeadline(photoRow.reveal_on)}` : " now"}.</>
+              ) : (
+                <>Not opened yet. Send it on WhatsApp, or let Salut email it:</>
+              )}
+            </div>
+            {!voucher.surprise_sent_at && !voucher.surprise_opened_at && (
+              <DeliveryForm giftId={gift.id} email={photoRow?.recipient_email ?? ""} revealOn={photoRow?.reveal_on ?? ""} />
+            )}
           </div>
         </section>
       )}

@@ -1,6 +1,7 @@
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { issueVoucher } from "@/lib/vouchers";
+import { onGiftFunded } from "@/lib/surpriseDelivery";
 
 // Stripe calls this URL ("webhook") when a payment finishes. We check the signature so
 // nobody can fake a payment, mark the contribution as paid, and close the gift when the goal is reached.
@@ -53,8 +54,10 @@ async function closeGiftIfFunded(db: ReturnType<typeof createAdminClient>, giftI
   let winner = options[0];
   for (const o of options) if ((votes.get(o.id) ?? 0) > (votes.get(winner.id) ?? 0)) winner = o;
 
-  await db.from("group_gifts").update({ status: "funded", winning_item_id: winner.item_id }).eq("id", giftId).eq("status", "collecting");
+  const { count } = await db.from("group_gifts").update({ status: "funded", winning_item_id: winner.item_id }, { count: "exact" }).eq("id", giftId).eq("status", "collecting");
   await issueVoucher(db, giftId);
+  // Only the call that actually closed the gift sends the emails (webhooks can arrive twice)
+  if (count) await onGiftFunded(db, giftId);
 }
 
 // The recipient paid the difference to upgrade their gift at the same venue

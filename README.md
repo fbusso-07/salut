@@ -32,6 +32,10 @@ Final project for my AI class (HW6), by **Franco Busso**.
 | `/surprise/[token]` | Recipient's surprise page: book a date, change the gift, PDF ticket |
 | `/venue` | Venue panel: bookings, mark as used, publish/edit/pause gifts, photos, demand from the AI |
 
+## Surprise delivery
+
+The organizer can give the recipient's email and a day. When the gift is funded, Salut emails the organizer; on that day a Vercel Cron job (`vercel.json`, `src/app/api/cron/surprises`) emails the recipient the surprise link (Resend). If it isn't opened in 2 days, the organizer gets a reminder. The organizer panel shows "Opened ✓".
+
 ## Money rules
 
 - Contributors pay any amount from half the suggestion (min US$5) up to the goal. Amounts are visible only to the organizer, never to the recipient.
@@ -48,7 +52,7 @@ npm run dev
 ```
 
 Environment variables (set in Vercel, never committed):
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY` (optional `OPENAI_MODEL`, `NEXT_PUBLIC_SITE_URL`).
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY`, `RESEND_API_KEY` (emails), `CRON_SECRET` (daily job) (optional `OPENAI_MODEL`, `NEXT_PUBLIC_SITE_URL`, `EMAIL_FROM`).
 The public Supabase URL and publishable key are in `src/lib/config.ts`.
 
 ## Tests
