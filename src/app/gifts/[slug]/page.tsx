@@ -10,7 +10,8 @@ import WishlistHeartSlot from "@/components/social/WishlistHeartSlot";
 import { createClient } from "@/lib/supabase/server";
 import { COUNTRY_LABEL, ITEM_SELECT, canChoosePeople, formatUSD, peopleLabel, perPerson, type CatalogItem } from "@/lib/catalog";
 
-// Detail page of one gift: photo, what's included, all-inclusive price and price per person.
+// Detail page of one gift: big photo, what's included, how the price works, and a summary card
+// (sticky on desktop) with the one primary action: start a group gift.
 
 async function getItem(slug: string) {
   const supabase = await createClient();
@@ -27,9 +28,8 @@ export default function GiftDetail(props: PageProps<"/gifts/[slug]">) {
   return (
     <div className="min-h-screen bg-ivory text-ink">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-[1240px] px-8 pt-4 pb-20">
-        <Link href="/gifts" className="text-sm text-muted no-underline hover:text-ink">← All gifts</Link>
-        <Suspense fallback={<Loading label="Loading…" />}>
+      <main className="section-wrap pt-4 pb-20 md:pt-8 md:pb-28">
+        <Suspense fallback={<Loading variant="detail" label="Loading the gift" />}>
           <Detail params={props.params} />
         </Suspense>
       </main>
@@ -38,70 +38,230 @@ export default function GiftDetail(props: PageProps<"/gifts/[slug]">) {
   );
 }
 
+function ShieldIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="shrink-0">
+      <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />
+      <path d="M8.5 12l2.5 2.5 4.5-5" />
+    </svg>
+  );
+}
+
+function SealIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="shrink-0">
+      <circle cx="12" cy="10" r="6" />
+      <path d="M9.5 10l1.8 1.8L14.8 8.3M8.5 15.2L7 21l5-2.5 5 2.5-1.5-5.8" />
+    </svg>
+  );
+}
+
+function LinkIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="shrink-0">
+      <path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" />
+    </svg>
+  );
+}
+
+function DetailSection({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-5 border-t border-line pt-8 md:pt-10">
+      <div className="flex flex-col gap-3">
+        <div className="label-caps text-gold">{eyebrow}</div>
+        <h2 className="m-0 font-serif text-[30px] leading-[1.1] font-medium md:text-[36px]">{title}</h2>
+      </div>
+      {children}
+    </section>
+  );
+}
+
 async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"] }) {
   const item = await getItem((await params).slug);
   if (!item) notFound();
 
   const flexible = canChoosePeople(item);
-  const forWhom =
-    item.kind !== "experience"
-      ? "Delivered gift-wrapped"
-      : flexible
-        ? `Priced for ${peopleLabel(item.guests)} · choose ${item.min_guests}–${item.max_guests} · ${formatUSD(item.price_per_person_cents!)} per extra person`
-        : `For ${peopleLabel(item.guests)}`;
+  const isExperience = item.kind === "experience";
+  const forWhom = !isExperience
+    ? "Delivered gift-wrapped"
+    : flexible
+      ? `Priced for ${peopleLabel(item.guests)}`
+      : `For ${peopleLabel(item.guests)}`;
+  const each = perPerson(item.price_cents);
+  const verified = Boolean(item.venues?.verified);
 
   return (
-        <div className="mt-6 flex flex-wrap gap-14">
-          <div className="min-w-0 flex-[1_1_460px]">
-            <PhotoBox src={item.photo_url} label={item.title} className="h-[420px] md:h-[520px]" />
+    <article className="flex flex-col gap-8">
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="label-caps flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
+        <Link href="/gifts" className="inline-flex min-h-11 items-center text-muted no-underline hover:text-ink">
+          <span aria-hidden="true" className="mr-2">←</span>The collection
+        </Link>
+        <span aria-hidden="true" className="text-line">/</span>
+        <Link
+          href={`/gifts?kind=${item.kind}`}
+          className="inline-flex min-h-11 items-center text-muted no-underline hover:text-ink"
+        >
+          {isExperience ? "Experiences" : "Gifts to keep"}
+        </Link>
+      </nav>
+
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-16 lg:gap-y-14">
+        {/* Photo: full-bleed on phones */}
+        <div className="-mx-5 md:mx-0 lg:col-start-1 lg:row-start-1">
+          <div className="relative aspect-[4/3] bg-sand md:aspect-[3/2] lg:aspect-[4/5]">
+            <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" />
           </div>
-          <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-5">
-            <div className="flex flex-col gap-1.5 text-xs font-semibold text-gold">
-              <TierBadge tier={item.tier} />
-              <span className="tracking-[0.2em] text-muted">{item.city.toUpperCase()}, {COUNTRY_LABEL[item.country].toUpperCase()}</span>
+        </div>
+
+        {/* Summary: tier, title, price, the one primary action, trust. Sticky beside the photo on desktop. */}
+        <aside className="flex flex-col gap-7 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <div className="text-[11px] font-semibold text-gold">
+                <TierBadge tier={item.tier} />
+              </div>
+              <div className="label-caps text-muted">
+                {item.city}, {COUNTRY_LABEL[item.country]}
+              </div>
             </div>
             <div className="flex items-start justify-between gap-4">
-              <h1 className="m-0 font-serif text-[44px] leading-[1.05] font-medium md:text-[56px]">{item.title}</h1>
+              <h1 className="m-0 font-serif text-[40px] leading-[1.03] font-medium md:text-[54px]">{item.title}</h1>
               <Suspense fallback={<span className="mt-2 h-11 w-11 shrink-0 rounded-full border border-line" aria-hidden="true" />}>
                 <span className="mt-2 shrink-0"><WishlistHeartSlot itemId={item.id} title={item.title} /></span>
               </Suspense>
             </div>
-            <p className="m-0 text-[17px] leading-[1.55] text-muted">{item.description}</p>
+            <p className="m-0 text-[16px] leading-[1.65] text-muted md:text-[17px]">{item.description}</p>
+          </div>
 
-            <ul className="m-0 flex list-none flex-col gap-2 border-y border-line p-0 py-5">
-              {item.includes.map((line) => (
-                <li key={line} className="flex gap-3 text-[15px]">
-                  <span className="text-gold" aria-hidden="true">—</span>
-                  {line}
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <div className="font-serif text-[36px] leading-none">{formatUSD(item.price_cents)}</div>
-                <div className="mt-1 text-sm text-muted">All-inclusive · {forWhom}</div>
+          <div className="flex flex-col gap-6 border border-line bg-white p-6 md:p-7">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+              <div className="flex flex-col gap-1.5">
+                <span className="label-caps text-muted">All-inclusive</span>
+                <span className="font-serif text-[40px] leading-none">{formatUSD(item.price_cents)}</span>
+                <span className="text-[13px] text-muted">{forWhom}</span>
               </div>
-              <div className="text-right">
-                <div className="text-[22px] font-semibold text-forest">{perPerson(item.price_cents)} each</div>
-                <div className="text-sm text-muted">if 10 friends chip in</div>
+              <div className="flex flex-col gap-1.5 sm:items-end sm:text-right">
+                <span className="label-caps text-muted">With 10 friends</span>
+                <span className="font-serif text-[30px] leading-none text-forest">
+                  {each} <span className="font-sans text-[13px] text-muted">each</span>
+                </span>
               </div>
             </div>
-
-            <Link
-              href={`/start?item=${item.slug}`}
-              className="mt-2 rounded-full bg-forest px-[30px] py-[18px] text-center font-medium text-ivory no-underline hover:bg-ink"
-            >
+            <Link href={`/start?item=${item.slug}`} className="btn-primary w-full">
               Start a group gift
             </Link>
-
-            {item.venues && (
-              <p className="m-0 text-sm text-muted">
-                By <b className="text-ink">{item.venues.name}</b>
-                {item.venues.verified && " · Verified by Salut"}
-              </p>
-            )}
+            <p className="m-0 -mt-2 text-center text-[13px] text-muted">Takes a minute. Only you need an account.</p>
           </div>
+
+          <ul className="m-0 flex list-none flex-col p-0 text-[14px] leading-snug">
+            <li className="flex items-start gap-3 border-b border-line py-4 first:pt-0">
+              <span className="mt-px text-forest"><ShieldIcon /></span>
+              <span>
+                <Link href="/how-it-works#guarantee" className="font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+                  Salut Guarantee
+                </Link>
+                <span className="block text-muted">If the gift doesn&apos;t happen, every friend gets their money back.</span>
+              </span>
+            </li>
+            <li className="flex items-start gap-3 border-b border-line py-4">
+              <span className="mt-px text-forest"><SealIcon /></span>
+              <span>
+                <span className="font-medium">{verified ? "Verified venue" : isExperience ? "Booked by Salut" : "From a trusted house"}</span>
+                <span className="block text-muted">
+                  {item.venues
+                    ? `${item.venues.name}${verified ? ", checked and approved by Salut." : ", a Salut partner."}`
+                    : "Selected, booked and followed up by our team."}
+                </span>
+              </span>
+            </li>
+            <li className="flex items-start gap-3 py-4">
+              <span className="mt-px text-forest"><LinkIcon /></span>
+              <span>
+                <span className="font-medium">Friends pay without an account</span>
+                <span className="block text-muted">They open one link and chip in with one tap.</span>
+              </span>
+            </li>
+          </ul>
+        </aside>
+
+        {/* The details, under the photo on desktop */}
+        <div className="flex flex-col gap-12 lg:col-start-1 lg:row-start-2">
+          {item.includes.length > 0 && (
+            <DetailSection eyebrow="The details" title="What's included">
+              <ul className="m-0 grid list-none grid-cols-1 gap-x-10 p-0 md:grid-cols-2">
+                {item.includes.map((line) => (
+                  <li key={line} className="flex gap-4 border-b border-line py-4 text-[15px] leading-relaxed">
+                    <span className="text-gold" aria-hidden="true">—</span>
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </DetailSection>
+          )}
+
+          <DetailSection eyebrow="The price" title="How the price works">
+            {/* Total ÷ friends = each */}
+            <div className="grid grid-cols-3 border-y border-line text-center">
+              <div className="flex flex-col gap-1.5 px-2 py-5">
+                <span className="label-caps text-[10px] text-muted">Total</span>
+                <span className="font-serif text-[20px] leading-none sm:text-[24px] md:text-[30px]">{formatUSD(item.price_cents)}</span>
+              </div>
+              <div className="flex flex-col gap-1.5 border-x border-line px-2 py-5">
+                <span className="label-caps text-[10px] text-muted">Friends</span>
+                <span className="font-serif text-[20px] leading-none sm:text-[24px] md:text-[30px]">10</span>
+              </div>
+              <div className="flex flex-col gap-1.5 px-2 py-5">
+                <span className="label-caps text-[10px] text-muted">Each</span>
+                <span className="font-serif text-[20px] leading-none sm:text-[24px] text-forest md:text-[30px]">{each}</span>
+              </div>
+            </div>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0 text-[15px] leading-relaxed text-muted">
+              <li className="flex gap-4">
+                <span className="text-gold" aria-hidden="true">—</span>
+                <span>
+                  <b className="font-medium text-ink">All-inclusive.</b> One clear price, so the group knows exactly what it is giving.
+                </span>
+              </li>
+              {isExperience && flexible && (
+                <li className="flex gap-4">
+                  <span className="text-gold" aria-hidden="true">—</span>
+                  <span>
+                    <b className="font-medium text-ink">Choose how many enjoy it.</b> The price is for {peopleLabel(item.guests)}. You can
+                    pick from {item.min_guests} to {item.max_guests} people; each person more or less changes the total by{" "}
+                    {formatUSD(item.price_per_person_cents!)}.
+                  </span>
+                </li>
+              )}
+              {isExperience && !flexible && (
+                <li className="flex gap-4">
+                  <span className="text-gold" aria-hidden="true">—</span>
+                  <span>
+                    <b className="font-medium text-ink">{item.guests === 1 ? "For one person." : `For ${peopleLabel(item.guests)}.`}</b> The
+                    price covers {item.guests === 1 ? "the guest" : "everyone"}.
+                  </span>
+                </li>
+              )}
+              {!isExperience && (
+                <li className="flex gap-4">
+                  <span className="text-gold" aria-hidden="true">—</span>
+                  <span>
+                    <b className="font-medium text-ink">Delivered gift-wrapped,</b> with every friend&apos;s name on the card.
+                  </span>
+                </li>
+              )}
+              <li className="flex gap-4">
+                <span className="text-gold" aria-hidden="true">—</span>
+                <span>
+                  <b className="font-medium text-ink">Split it your way.</b> The amount each is a guide for 10 friends; with more friends it
+                  goes down, and anyone can give more or less.
+                </span>
+              </li>
+            </ul>
+          </DetailSection>
         </div>
+      </div>
+    </article>
   );
 }

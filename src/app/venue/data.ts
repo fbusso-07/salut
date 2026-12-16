@@ -56,3 +56,9 @@ export function countUpcoming(vouchers: VoucherRow[]) {
   const now = Date.now();
   return vouchers.filter((v) => v.booking_at && new Date(v.booking_at).getTime() >= now).length;
 }
+
+// The next few booked dates still to come (for the Overview). Vouchers are already sorted by date.
+export function nextBookings(vouchers: VoucherRow[], limit = 3) {
+  const now = Date.now();
+  return vouchers.filter((v) => v.status !== "redeemed" && v.booking_at && new Date(v.booking_at).getTime() >= now).slice(0, limit);
+}

@@ -52,6 +52,37 @@ export function WishlistRow({ item, action }: { item: CatalogItem; action?: Reac
   );
 }
 
+// Wishlist as a photo grid (My profile, My wishlist). `overlay` sits on the photo's top-right corner (e.g. a remove heart).
+export function WishlistCard({ item, overlay }: { item: CatalogItem; overlay?: React.ReactNode }) {
+  return (
+    <li className="flex min-w-0 flex-col gap-3">
+      <div className="relative">
+        <Link
+          href={`/gifts/${item.slug}`}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="zoom-slow relative block aspect-[4/5] bg-sand"
+        >
+          <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" />
+        </Link>
+        {overlay && <div className="absolute top-2.5 right-2.5">{overlay}</div>}
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="text-[10px] font-semibold text-gold md:text-[11px]"><TierBadge tier={item.tier} withTagline={false} /></div>
+        <Link
+          href={`/gifts/${item.slug}`}
+          className="font-serif text-[20px] leading-[1.1] text-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest md:text-[24px]"
+        >
+          {item.title}
+        </Link>
+        <div className="text-[13px] text-muted">
+          From {formatUSD(item.price_cents)} · <span className="font-medium text-forest">{perPerson(item.price_cents)} each</span> for 10
+        </div>
+      </div>
+    </li>
+  );
+}
+
 const VISIBILITY_LABEL: Record<MomentView["visibility"], string> = { public: "Public", givers: "Only the friends who gifted it", private: "Just me" };
 
 export function MomentCard({ m, showGive = true, showVisibility = false }: { m: MomentView; showGive?: boolean; showVisibility?: boolean }) {

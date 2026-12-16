@@ -4,18 +4,18 @@ import { useActionState } from "react";
 import { updateProfile, type FormState } from "./actions";
 import { MONTHS } from "@/lib/social";
 
-const inputCls = "w-full rounded border border-line bg-white px-4 py-3 text-base text-ink focus:border-forest focus:outline-none";
-const labelCls = "text-xs font-semibold tracking-[0.2em] text-gold";
+const inputCls = "w-full rounded-[4px] border border-line bg-white px-4 py-3 text-base text-ink transition-colors focus:border-forest focus:ring-2 focus:ring-forest/15 focus:outline-none";
+const labelCls = "label-caps text-gold";
 
 type Props = { handle: string; bio: string; city: string; birthMonth: number | null; birthDay: number | null; profilePublic: boolean };
 
 export default function EditProfileForm(p: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfile, {});
   return (
-    <form action={action} className="flex flex-col gap-5 border border-line bg-white p-6 md:p-8">
+    <form action={action} className="flex flex-col gap-6 border border-line bg-white p-6 md:p-8">
       <label className="flex flex-col gap-2">
-        <span className={labelCls}>HANDLE</span>
-        <span className="flex items-center rounded border border-line bg-white focus-within:border-forest">
+        <span className={labelCls}>Handle</span>
+        <span className="flex items-center rounded-[4px] border border-line bg-white transition-colors focus-within:border-forest focus-within:ring-2 focus-within:ring-forest/15">
           <span className="pl-4 text-muted">@</span>
           <input name="handle" required minLength={3} maxLength={24} pattern="[a-z0-9_]{3,24}" defaultValue={p.handle} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="w-full border-0 bg-transparent px-1 py-3 text-base text-ink focus:outline-none" />
         </span>
@@ -23,17 +23,17 @@ export default function EditProfileForm(p: Props) {
       </label>
 
       <label className="flex flex-col gap-2">
-        <span className={labelCls}>BIO</span>
+        <span className={labelCls}>Bio</span>
         <textarea name="bio" maxLength={280} rows={3} defaultValue={p.bio} placeholder="Champagne, long lunches and spa days." className={inputCls} />
       </label>
 
       <label className="flex flex-col gap-2">
-        <span className={labelCls}>CITY</span>
+        <span className={labelCls}>City</span>
         <input name="city" maxLength={80} defaultValue={p.city} placeholder="Buenos Aires" className={inputCls} />
       </label>
 
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className={`${labelCls} mb-2`}>BIRTHDAY</legend>
+        <legend className={`${labelCls} mb-2`}>Birthday</legend>
         <div className="flex gap-3">
           <select name="birth_month" defaultValue={p.birthMonth ?? ""} aria-label="Birthday month" className={inputCls}>
             <option value="">Month</option>
@@ -60,7 +60,7 @@ export default function EditProfileForm(p: Props) {
       </label>
 
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={pending} className="cursor-pointer rounded-full border-0 bg-forest px-7 py-3 text-sm text-ivory hover:bg-ink disabled:opacity-60">
+        <button type="submit" disabled={pending} className="btn-primary cursor-pointer border-0 disabled:cursor-wait disabled:opacity-60">
           {pending ? "Saving…" : "Save profile"}
         </button>
         {state.error && <p className="m-0 text-sm text-red-800" role="alert">{state.error}</p>}

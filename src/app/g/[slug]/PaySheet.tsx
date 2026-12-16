@@ -101,9 +101,9 @@ export default function PaySheet({ suggested, children }: { suggested: string; c
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-forest px-6 py-[14px] text-base font-medium text-ivory hover:bg-ink"
+          className="btn-primary min-h-[52px] w-full cursor-pointer border-0 py-[14px] text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
         >
-          Chip in <span className="text-[color:color-mix(in_srgb,currentColor_75%,transparent)]">· {suggested} suggested</span>
+          Chip in <span className="font-normal text-[color:color-mix(in_srgb,var(--color-ivory)_75%,transparent)]">· {suggested} suggested</span>
         </button>
       </div>
 
@@ -128,29 +128,32 @@ export default function PaySheet({ suggested, children }: { suggested: string; c
         }`}
       >
         <div
-          className="flex touch-none items-center justify-between gap-3 border-b border-line px-5 pt-2 pb-3 lg:hidden"
+          className="flex touch-none items-center justify-between gap-3 border-b border-line px-5 pt-2.5 pb-4 lg:hidden"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
         >
           <div className="flex flex-1 flex-col gap-2">
-            <span aria-hidden="true" className="mx-auto block h-1 w-10 rounded-full bg-line" />
-            <h2 id={titleId} className="m-0 font-serif text-[26px] leading-tight">Chip in</h2>
+            <span aria-hidden="true" className="mx-auto block h-1 w-10 rounded-full bg-[#D6CDBB]" />
+            <div className="flex flex-col gap-1">
+              <span className="label-caps text-gold">Chip in</span>
+              <h2 id={titleId} className="m-0 font-serif text-[28px] leading-tight font-medium">Your part of the gift</h2>
+            </div>
           </div>
           <button
             type="button"
             onClick={close}
             onPointerDown={(e) => e.stopPropagation()}
             aria-label="Close"
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-xl leading-none text-ink"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center self-end rounded-full border border-line bg-white text-xl leading-none text-ink hover:border-ink"
           >
             <span aria-hidden="true">×</span>
           </button>
         </div>
-        <div className="max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:px-5 max-lg:pt-4 max-lg:pb-[calc(20px+env(safe-area-inset-bottom))]">
+        <div className="max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:px-5 max-lg:pt-6 max-lg:pb-[calc(24px+env(safe-area-inset-bottom))]">
           {children}
-          <p className="m-0 mt-3 text-center text-xs text-muted lg:hidden">Secure payment by Stripe. Your amount is private.</p>
+          <p className="m-0 mt-4 text-center text-xs text-muted lg:hidden">Secure payment by Stripe · Salut Guarantee · Your amount is private</p>
         </div>
       </div>
     </>

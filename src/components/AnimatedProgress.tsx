@@ -46,29 +46,32 @@ export default function AnimatedProgress({
   const staticCls = "[@media(scripting:none)]:w-(--final) motion-reduce:w-(--final)";
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
+      <div className="flex items-end justify-between gap-4">
+        <span>
+          <span className="sr-only">{formatUSD(raised)} of {formatUSD(goal)}</span>
+          <span aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2">
+            <b className="font-serif text-[26px] leading-none font-medium text-ink tabular-nums md:text-[30px]">
+              <span className="motion-reduce:hidden [@media(scripting:none)]:hidden">{formatUSD(done ? raised : Math.round((raised * eased) / 100) * 100)}</span>
+              <span className="hidden motion-reduce:inline [@media(scripting:none)]:inline">{formatUSD(raised)}</span>
+            </b>
+            <span className="text-sm text-muted">of {formatUSD(goal)}</span>
+          </span>
+        </span>
+        <span className="label-caps shrink-0 pb-1 text-gold tabular-nums">{pct}%</span>
+      </div>
       <div
-        className={`h-2 rounded bg-[#EDE7DA] ${celebrate && done ? "shimmer" : ""}`}
+        className={`h-[6px] overflow-hidden rounded-full bg-line ${celebrate && done ? "shimmer" : ""}`}
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label="Money raised"
       >
-        <div className={`h-2 w-(--p) rounded bg-forest ${staticCls}`} style={style} />
+        <div className={`h-full w-(--p) rounded-full bg-forest ${staticCls}`} style={style} />
       </div>
-      <div className="flex justify-between text-sm text-muted">
-        <span>
-          <span className="sr-only">{formatUSD(raised)} of {formatUSD(goal)}</span>
-          <span aria-hidden="true">
-            <b className="text-ink tabular-nums">
-              <span className="motion-reduce:hidden [@media(scripting:none)]:hidden">{formatUSD(done ? raised : Math.round((raised * eased) / 100) * 100)}</span>
-              <span className="hidden motion-reduce:inline [@media(scripting:none)]:inline">{formatUSD(raised)}</span>
-            </b>{" "}
-            of {formatUSD(goal)}
-          </span>
-        </span>
-        <span>{paidCount} of {people} in</span>
+      <div className="text-sm text-muted">
+        <b className="font-medium text-ink tabular-nums">{paidCount}</b> of {people} friends in
       </div>
     </div>
   );

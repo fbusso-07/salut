@@ -10,12 +10,14 @@ export default function QuizPage() {
   return (
     <div className="min-h-screen bg-ivory text-ink">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-[1080px] px-8 pt-4 pb-20">
-        <div className="text-xs font-semibold tracking-[0.24em] text-gold">YOUR GIFT CONCIERGE · AI</div>
-        <h1 className="mt-3 mb-2 font-serif text-[44px] leading-[1.05] font-medium md:text-[56px]">Not sure what to give?</h1>
-        <p className="m-0 mb-10 max-w-[560px] leading-normal text-muted">
-          Five quick questions. Our AI reads Salut&apos;s real collection and suggests the three gifts that fit best.
-        </p>
+      <main className="section-wrap pt-10 pb-20 md:pt-16 md:pb-28">
+        <header className="mb-12 flex max-w-[720px] flex-col gap-5 md:mb-16">
+          <div className="label-caps text-gold">The Salut concierge</div>
+          <h1 className="m-0 font-serif text-[44px] leading-[1.02] font-medium md:text-[72px]">Not sure what to give?</h1>
+          <p className="m-0 max-w-[540px] text-[16px] leading-relaxed text-muted md:text-[17px]">
+            A few quick questions. Our concierge reads Salut&apos;s real collection and suggests the three gifts that fit best.
+          </p>
+        </header>
         <QuizForm />
       </main>
       <SiteFooter />

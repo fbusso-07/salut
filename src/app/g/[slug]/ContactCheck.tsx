@@ -18,12 +18,14 @@ export default function ContactCheck({ slug, masked, name }: { slug: string; mas
   }
 
   return (
-    <p className="m-0 text-center text-xs text-muted">
-      Salut will send the surprise straight to {name} at <b className="text-ink">{masked}</b>.{" "}
+    <p className="m-0 border-t border-line pt-5 text-[13px] leading-relaxed text-muted">
+      Salut will send the surprise straight to {name} at <b className="font-medium text-ink">{masked}</b>.{" "}
       {flagged ? (
         <span className="text-forest">Thanks, we told the organizer to check it.</span>
       ) : (
-        <button type="button" onClick={flag} className="cursor-pointer border-0 bg-transparent p-0 text-xs text-muted underline">That&apos;s not {name}&apos;s email</button>
+        <button type="button" onClick={flag} className="cursor-pointer border-0 bg-transparent p-0 text-[13px] text-ink underline decoration-line underline-offset-4 hover:text-gold">
+          That&apos;s not {name}&apos;s email
+        </button>
       )}
     </p>
   );

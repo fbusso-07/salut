@@ -43,12 +43,17 @@ export default function PhotoUploader({ itemId }: { itemId: string }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="inline-flex w-fit cursor-pointer rounded-full border border-ink px-4 py-2 text-sm hover:bg-ink hover:text-ivory">
+      <label className="inline-flex h-11 w-fit cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-5 text-[14px] text-ink transition-colors hover:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-forest">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="6" width="18" height="14" rx="1.5" />
+          <circle cx="12" cy="13" r="3.5" />
+          <path d="M8.5 6l1.5-2h4l1.5 2" />
+        </svg>
         {status === "uploading" ? "Uploading…" : "Upload photo"}
         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onFile} disabled={status === "uploading"} />
       </label>
-      {status === "done" && <span className="text-xs text-forest">Saved. It&apos;s live on the site.</span>}
-      {status === "error" && <span className="text-xs text-red-800">{message}</span>}
+      {status === "done" && <span className="text-[13px] text-forest" role="status">Saved. It&apos;s live on the site.</span>}
+      {status === "error" && <span className="text-[13px] text-red-800" role="alert">{message}</span>}
     </div>
   );
 }

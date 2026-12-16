@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import Loading from "@/components/Loading";
 import { getAccount } from "./data";
 import { siteUrl } from "@/lib/gifts";
 import { niceName, LEVEL_LABEL, LEVEL_RANK, birthdayLabel, levelFor, nextLevelText, type Level } from "@/lib/social";
 import { fundedGiftsOrganized, getOrganizerMoments, getPerks, getWishlist, giftsChippedIn, type Perk } from "@/lib/socialData";
-import { Avatar, LevelBadge, MomentsGrid, WishlistRow } from "@/components/social/ui";
+import { Avatar, LevelBadge, MomentsGrid, WishlistCard } from "@/components/social/ui";
 import ShareLinks from "@/components/social/ShareLinks";
 import ProfileTabs from "@/components/social/ProfileTabs";
 import EditProfileForm from "@/components/social/EditProfileForm";
@@ -17,7 +16,7 @@ export const metadata = { title: "My profile — Salut" };
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<Loading label="Loading your profile…" />}>
+    <Suspense fallback={<ProfileSkeleton />}>
       <MyProfile />
     </Suspense>
   );
@@ -56,26 +55,42 @@ async function MyProfile() {
   const shareUrl = handle ? `${siteUrl()}/u/${handle}` : null;
 
   return (
-    <div className="flex flex-col gap-10">
-      {/* Header */}
-      <header className="relative flex flex-col gap-5 border border-line bg-white p-6 md:p-8">
-        <Link href="/account/settings" aria-label="Settings" title="Settings" className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+    <div className="flex flex-col gap-12 md:gap-16">
+      {/* Header: who I am, my level, a way to settings */}
+      <header className="relative flex flex-col gap-7 border border-line bg-white p-6 md:p-10">
+        <Link
+          href="/account/settings"
+          aria-label="Settings"
+          title="Settings"
+          className="absolute top-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-sand hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest md:top-5 md:right-5"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <circle cx="12" cy="12" r="3" />
             <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
           </svg>
         </Link>
 
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <Avatar name={name} url={avatar} size={88} className="border-sand" />
-          <div className="flex min-w-0 flex-col gap-1.5 pr-10">
-            <h1 className="m-0 font-serif text-[36px] leading-[1.05] font-medium md:text-[44px]">{name}</h1>
-            <div className="text-sm text-muted">
-              {handle && <span className="text-ink">@{handle}</span>}
-              {profile?.city && <> · {profile.city}</>}
-              {profile?.birth_month && profile.birth_day && <> · Birthday {birthdayLabel(profile.birth_month, profile.birth_day)}</>}
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
+          <Avatar name={name} url={avatar} size={96} className="border-sand shadow-[0_0_0_1px_var(--color-line)]" />
+          <div className="flex min-w-0 flex-col gap-2 pr-10">
+            <div className="label-caps text-gold">My profile</div>
+            <h1 className="m-0 font-serif text-[38px] leading-[1.02] font-medium break-words md:text-[52px]">{name}</h1>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted">
+              {handle && <span className="font-medium text-ink">@{handle}</span>}
+              {profile?.city && (
+                <>
+                  {handle && <span aria-hidden="true" className="text-gold">·</span>}
+                  <span>{profile.city}</span>
+                </>
+              )}
+              {profile?.birth_month && profile.birth_day && (
+                <>
+                  {(handle || profile?.city) && <span aria-hidden="true" className="text-gold">·</span>}
+                  <span>Birthday {birthdayLabel(profile.birth_month, profile.birth_day)}</span>
+                </>
+              )}
             </div>
-            {profile?.bio && <p className="m-0 max-w-[520px] text-[15px] leading-normal text-muted">{profile.bio}</p>}
+            {profile?.bio && <p className="m-0 max-w-[520px] text-[15px] leading-relaxed text-muted">{profile.bio}</p>}
           </div>
         </div>
 
@@ -83,49 +98,69 @@ async function MyProfile() {
       </header>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="GIFTS ORGANIZED" value={funded} text="Fully funded by the group" href="/account/gifts" />
-        <StatCard label="COLLECTING NOW" value={active ?? 0} text="Gifts still open" href="/account/gifts" />
-        <StatCard label="GIFTS CHIPPED IN" value={chipped} text="Paid with your email" />
-      </div>
+      <section aria-label="My numbers" className="grid grid-cols-3 border border-line bg-white">
+        <StatCard label="Organized" value={funded} text="Fully funded by the group" href="/account/gifts" />
+        <StatCard label="Collecting" value={active ?? 0} text="Gifts still open" href="/account/gifts" />
+        <StatCard label="Chipped in" value={chipped} text="Paid with your email" />
+      </section>
 
-      {/* Edit + share */}
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-start gap-3">
-          <details className="group w-full [&_summary::-webkit-details-marker]:hidden">
-            <summary className="w-fit cursor-pointer list-none rounded-full bg-forest px-6 py-2.5 text-sm text-ivory hover:bg-ink">
-              <span className="group-open:hidden">Edit profile</span>
-              <span className="hidden group-open:inline">Close</span>
-            </summary>
-            <div className="mt-4">
-              <EditProfileForm
-                handle={handle ?? ""}
-                bio={profile?.bio ?? ""}
-                city={profile?.city ?? ""}
-                birthMonth={profile?.birth_month ?? null}
-                birthDay={profile?.birth_day ?? null}
-                profilePublic={isPublic}
-              />
-            </div>
-          </details>
-        </div>
-
-        <section className="flex flex-col gap-3 border border-line bg-white p-6">
-          <div className="text-xs font-semibold tracking-[0.2em] text-gold">SHARE MY WISHLIST</div>
+      {/* Share + edit */}
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <div className="flex flex-col gap-4 bg-sand p-6 md:p-8">
+          <div className="label-caps text-gold">Share my wishlist</div>
           {shareUrl && isPublic ? (
             <>
-              <p className="m-0 text-sm text-muted">
-                Friends see your birthday and wishlist at <Link href={`/u/${handle}`} className="text-forest">{shareUrl.replace(/^https?:\/\//, "")}</Link>, and can ask for a reminder two weeks before.
+              <p className="m-0 font-serif text-[24px] leading-[1.15] md:text-[28px]">One link, and friends know exactly what to give.</p>
+              <p className="m-0 text-[14px] leading-relaxed text-muted">
+                They see your birthday and wishlist at{" "}
+                <Link href={`/u/${handle}`} className="break-all text-forest underline decoration-line underline-offset-4 hover:decoration-forest">
+                  {shareUrl.replace(/^https?:\/\//, "")}
+                </Link>
+                , and can ask for a reminder two weeks before.
               </p>
-              <ShareLinks url={shareUrl} text="My Salut wishlist 🥂" />
+              <div className="pt-1">
+                <ShareLinks url={shareUrl} text="My Salut wishlist 🥂" />
+              </div>
             </>
           ) : (
-            <p className="m-0 text-sm text-muted">Your profile is private, so there&apos;s nothing to share. Turn on &ldquo;Public profile&rdquo; in Edit profile.</p>
+            <>
+              <p className="m-0 font-serif text-[24px] leading-[1.15] md:text-[28px]">Your profile is private.</p>
+              <p className="m-0 text-[14px] leading-relaxed text-muted">There&apos;s nothing to share yet. Turn on &ldquo;Public profile&rdquo; in Edit profile.</p>
+            </>
           )}
-        </section>
-      </div>
+        </div>
 
-      {/* Tabs */}
+        <details className="group self-start border border-line bg-white [&_summary::-webkit-details-marker]:hidden lg:col-span-2 lg:row-start-2">
+          <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 px-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-forest md:px-8">
+            <span className="flex flex-col">
+              <span className="font-serif text-[22px] leading-tight">Edit profile</span>
+              <span className="text-[13px] text-muted">Handle, bio, city, birthday and privacy</span>
+            </span>
+            <span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-[18px] leading-none transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <div className="border-t border-line [&>form]:border-0">
+            <EditProfileForm
+              handle={handle ?? ""}
+              bio={profile?.bio ?? ""}
+              city={profile?.city ?? ""}
+              birthMonth={profile?.birth_month ?? null}
+              birthDay={profile?.birth_day ?? null}
+              profilePublic={isPublic}
+            />
+          </div>
+        </details>
+
+        <Link
+          href="/account/gifts"
+          className="group hidden flex-col justify-between gap-6 border border-line bg-white p-8 text-ink no-underline transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest lg:flex lg:col-start-2 lg:row-start-1"
+        >
+          <span className="label-caps text-gold">My gifts</span>
+          <span className="font-serif text-[28px] leading-[1.1]">Follow every group gift you organize.</span>
+          <span className="text-[14px] text-forest">Open My gifts <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
+        </Link>
+      </section>
+
+      {/* Wishlist / Moments */}
       <ProfileTabs
         tabs={[
           {
@@ -133,25 +168,16 @@ async function MyProfile() {
             label: "Wishlist",
             count: wishlist.length,
             panel: wishlist.length ? (
-              <div className="flex flex-col gap-4">
-                <ul className="m-0 list-none border border-line bg-white px-5 py-1">
+              <div className="flex flex-col gap-8">
+                <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-8 p-0 md:gap-x-5 xl:grid-cols-3">
                   {wishlist.map((w) => (
-                    <WishlistRow
-                      key={w.id}
-                      item={w.item}
-                      action={
-                        <form action={removeFromWishlist}>
-                          <input type="hidden" name="item_id" value={w.item.id} />
-                          <button type="submit" className="cursor-pointer border-0 bg-transparent p-0 text-sm text-muted underline-offset-4 hover:text-ink hover:underline">Remove</button>
-                        </form>
-                      }
-                    />
+                    <WishlistCard key={w.id} item={w.item} overlay={<RemoveHeart itemId={w.item.id} title={w.item.title} />} />
                   ))}
                 </ul>
-                <Link href="/gifts" className="w-fit text-sm text-forest underline-offset-4 hover:underline">Add from the catalog →</Link>
+                <Link href="/gifts" className="btn-outline w-fit">Add from the catalog</Link>
               </div>
             ) : (
-              <EmptyBox title="Your wishlist is empty" text="Tap ♡ on any experience to save it here. Friends will know exactly what you'd love." href="/gifts" cta="Browse the catalog" />
+              <EmptyBox title="Your wishlist is empty" text="Tap the heart on any experience to save it here. Friends will know exactly what you'd love." href="/gifts" cta="Browse the catalog" />
             ),
           },
           {
@@ -172,20 +198,45 @@ async function MyProfile() {
   );
 }
 
+// Filled heart on a wishlist photo: tap to remove (same form and action as before)
+function RemoveHeart({ itemId, title }: { itemId: string; title: string }) {
+  return (
+    <form action={removeFromWishlist}>
+      <input type="hidden" name="item_id" value={itemId} />
+      <button
+        type="submit"
+        aria-label={`Remove ${title} from my wishlist`}
+        title="Remove from my wishlist"
+        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-0 bg-ivory/95 text-forest shadow-[0_1px_8px_rgba(20,20,20,0.12)] transition-colors hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"
+            fill="currentColor"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+    </form>
+  );
+}
+
 function LevelProgress({ level }: { level: Level }) {
   const pct = Math.round(level.progress * 100);
   return (
-    <div className="flex flex-col gap-2 border-t border-line pt-5">
+    <div className="flex flex-col gap-3 border-t border-line pt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <LevelBadge level={level} />
-        <span className="text-sm text-muted">{nextLevelText(level)}</span>
+        <span className="text-[14px] text-muted">{nextLevelText(level)}</span>
       </div>
       {level.next && (
-        <div className="h-1.5 rounded bg-sand" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progress to ${level.next.label}`}>
-          <div className="h-1.5 rounded bg-gold" style={{ width: `${Math.max(4, pct)}%` }} />
+        <div className="h-1 overflow-hidden rounded-full bg-sand" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progress to ${level.next.label}`}>
+          <div className="h-1 rounded-full bg-linear-to-r from-gold-light to-gold" style={{ width: `${Math.max(4, pct)}%` }} />
         </div>
       )}
-      <p className="m-0 text-xs text-muted">Levels grow with each group gift you organize that gets fully funded.</p>
+      <p className="m-0 text-[13px] text-muted">Levels grow with each group gift you organize that gets fully funded.</p>
     </div>
   );
 }
@@ -195,24 +246,37 @@ function Perks({ level, perks }: { level: Level; perks: Perk[] }) {
   const rank = LEVEL_RANK[level.key];
   const sorted = [...perks].sort((a, b) => Number(LEVEL_RANK[b.min_level] <= rank) - Number(LEVEL_RANK[a.min_level] <= rank));
   return (
-    <section className="flex flex-col gap-4">
-      <div>
-        <div className="text-xs font-semibold tracking-[0.24em] text-gold">YOUR PERKS</div>
-        <h2 className="m-0 mt-1 font-serif text-[30px] font-medium">Little extras from our venues</h2>
-        <p className="m-0 mt-1 text-sm text-muted">Offered by the venues to Salut regulars. Mention your level when you book.</p>
+    <section className="flex flex-col gap-6 border-t border-line pt-12 md:pt-16">
+      <div className="flex flex-col gap-3">
+        <div className="label-caps text-gold">Your perks</div>
+        <h2 className="m-0 font-serif text-[32px] leading-[1.05] font-medium md:text-[40px]">Little extras from our venues</h2>
+        <p className="m-0 max-w-[520px] text-[15px] leading-relaxed text-muted">Offered by the venues to Salut regulars. Mention your level when you book.</p>
       </div>
-      <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
+      <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2">
         {sorted.map((p) => {
           const unlocked = LEVEL_RANK[p.min_level] <= rank;
           return (
-            <li key={p.id} className={`flex items-start justify-between gap-3 border p-4 ${unlocked ? "border-gold bg-white" : "border-line bg-sand text-muted"}`}>
-              <div className="flex flex-col gap-1">
-                <span className={unlocked ? "text-ink" : ""}>{p.title}</span>
-                {p.venue && <span className="text-xs">{p.venue.name} · {p.venue.city}</span>}
-              </div>
-              <span className={`shrink-0 text-xs ${unlocked ? "font-semibold tracking-[0.1em] text-gold" : ""}`}>
-                {unlocked ? "UNLOCKED" : `Unlocks at ${LEVEL_LABEL[p.min_level]}`}
+            <li
+              key={p.id}
+              className={`flex items-start gap-4 border p-5 ${unlocked ? "border-gold-light bg-white" : "border-line bg-transparent"}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${unlocked ? "bg-forest text-gold-light" : "border border-line text-muted"}`}
+              >
+                {unlocked ? (
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="1.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                )}
               </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className={`text-[15px] leading-snug ${unlocked ? "text-ink" : "text-muted"}`}>{p.title}</span>
+                {p.venue && <span className="text-[13px] text-muted">{p.venue.name} · {p.venue.city}</span>}
+                <span className={`mt-1 text-[11px] font-semibold tracking-[0.16em] uppercase ${unlocked ? "text-gold" : "text-muted"}`}>
+                  {unlocked ? "Unlocked" : `Unlocks at ${LEVEL_LABEL[p.min_level]}`}
+                </span>
+              </div>
             </li>
           );
         })}
@@ -224,21 +288,53 @@ function Perks({ level, perks }: { level: Level; perks: Perk[] }) {
 function StatCard({ label, value, text, href }: { label: string; value: number; text: string; href?: string }) {
   const body = (
     <>
-      <div className="text-xs font-semibold tracking-[0.2em] text-gold">{label}</div>
-      <div className="font-serif text-[44px] leading-none">{value}</div>
-      <div className="text-sm text-muted">{text}</div>
+      <span className="font-serif text-[36px] leading-none tabular-nums md:text-[52px]">{value}</span>
+      <span className="text-[11px] font-semibold tracking-[0.14em] text-gold uppercase md:text-[12px]">{label}</span>
+      <span className="hidden text-[13px] text-muted sm:block">{text}</span>
     </>
   );
-  const cls = "flex flex-col gap-2 border border-line bg-white p-6 text-ink no-underline";
-  return href ? <Link href={href} className={`${cls} hover:border-ink`}>{body}</Link> : <div className={cls}>{body}</div>;
+  const cls = "flex min-w-0 flex-col gap-2 border-l border-line p-4 text-ink no-underline first:border-l-0 sm:p-6 md:p-8";
+  return href ? (
+    <Link href={href} className={`${cls} transition-colors hover:bg-ivory focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-forest`}>{body}</Link>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
 }
 
 function EmptyBox({ title, text, href, cta }: { title: string; text: string; href: string; cta: string }) {
   return (
-    <div className="flex flex-col items-start gap-3 border border-dashed border-line bg-white/60 p-8">
-      <p className="m-0 font-serif text-[24px] leading-tight">{title}</p>
-      <p className="m-0 max-w-[440px] text-sm text-muted">{text}</p>
-      <Link href={href} className="text-sm text-forest underline-offset-4 hover:underline">{cta} →</Link>
+    <div className="flex flex-col items-center gap-4 border border-line bg-white px-6 py-14 text-center">
+      <p className="m-0 font-serif text-[28px] leading-tight">{title}</p>
+      <p className="m-0 max-w-[420px] text-[15px] leading-relaxed text-muted">{text}</p>
+      <Link href={href} className="btn-outline mt-2">{cta}</Link>
+    </div>
+  );
+}
+
+// Matches the header + stats layout while the profile loads
+function ProfileSkeleton() {
+  return (
+    <div className="flex flex-col gap-12 md:gap-16" role="status">
+      <div className="flex flex-col gap-7 border border-line bg-white p-6 md:p-10">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+          <div className="h-24 w-24 animate-pulse rounded-full bg-sand" />
+          <div className="flex flex-1 flex-col gap-3">
+            <div className="h-3 w-24 animate-pulse rounded bg-sand" />
+            <div className="h-10 w-2/3 max-w-[360px] animate-pulse rounded bg-sand" />
+            <div className="h-4 w-1/2 max-w-[260px] animate-pulse rounded bg-sand" />
+          </div>
+        </div>
+        <div className="h-1 w-full animate-pulse rounded-full bg-sand" />
+      </div>
+      <div className="grid grid-cols-3 border border-line bg-white">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex flex-col gap-3 border-l border-line p-4 first:border-l-0 sm:p-6 md:p-8">
+            <div className="h-10 w-12 animate-pulse rounded bg-sand" />
+            <div className="h-3 w-20 animate-pulse rounded bg-sand" />
+          </div>
+        ))}
+      </div>
+      <span className="sr-only">Loading your profile…</span>
     </div>
   );
 }

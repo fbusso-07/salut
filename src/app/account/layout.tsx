@@ -5,12 +5,14 @@ import SiteFooter from "@/components/SiteFooter";
 import { NavLinks, SignInPrompt, type NavItem } from "./AccountNav";
 import { getAccount } from "./data";
 
-// My account: shared frame (sidebar on desktop, tabs on phones) for Overview, My gifts and Settings.
+// My account: shared frame for My profile, Wishlist, My gifts and Settings.
+// Phones and tablets get one compact row of pills (the bottom tab bar covers the rest);
+// desktop gets a quiet left navigation.
 export default function AccountLayout(props: LayoutProps<"/account">) {
   return (
     <div className="min-h-screen bg-ivory text-ink">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-[1240px] px-6 pt-6 pb-20 md:px-8">
+      <main className="section-wrap pt-6 pb-28 md:pt-10 lg:pt-14 lg:pb-28">
         <Suspense fallback={<Loading label="Loading your account…" />}>
           <AccountShell>{props.children}</AccountShell>
         </Suspense>
@@ -24,7 +26,7 @@ async function AccountShell({ children }: { children: React.ReactNode }) {
   const { user, ownsVenue } = await getAccount();
   if (!user) {
     return (
-      <div className="pt-8">
+      <div className="py-6 md:py-10">
         <SignInPrompt title="Your Salut account" text="Sign in to follow your group gifts, send the surprise and manage your settings." />
       </div>
     );
@@ -39,9 +41,9 @@ async function AccountShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="flex flex-col gap-8 md:flex-row md:gap-14">
-      <aside className="md:w-[200px] md:shrink-0 md:pt-3">
-        <div className="mb-4 hidden text-xs font-semibold tracking-[0.24em] text-gold md:block">MY ACCOUNT</div>
+    <div className="flex flex-col gap-8 md:gap-10 lg:flex-row lg:gap-16">
+      <aside className="lg:sticky lg:top-28 lg:w-[220px] lg:shrink-0 lg:self-start">
+        <div className="mb-5 hidden pl-5 label-caps text-gold lg:block">My account</div>
         <NavLinks items={items} root="/account" />
       </aside>
       <div className="min-w-0 flex-1">{children}</div>

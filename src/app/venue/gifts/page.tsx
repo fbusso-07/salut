@@ -1,21 +1,23 @@
 import { Suspense } from "react";
-import Loading from "@/components/Loading";
 import PhotoBox from "@/components/PhotoBox";
 import PhotoUploader from "@/components/PhotoUploader";
 import TierBadge from "@/components/TierBadge";
 import { formatUSD } from "@/lib/catalog";
-import { AddItemForm, EditItemForm } from "../VenueForms";
+import { AddItemForm, EditItemForm, StatusToggle } from "../VenueForms";
 import { getMyVenues } from "../data";
+import { PanelHeading, PanelSkeleton } from "../ui";
 
 export const metadata = { title: "Gifts — Venue panel — Salut" };
 
 export default function VenueGiftsPage() {
   return (
-    <div className="flex flex-col gap-10">
-      <p className="m-0 max-w-[560px] leading-normal text-muted">
-        Listing on Salut is free. Add great photos: they are the first thing a group looks at.
-      </p>
-      <Suspense fallback={<Loading label="Loading your gifts…" />}>
+    <div className="flex flex-col gap-8">
+      <PanelHeading
+        eyebrow="Gifts"
+        title="Your gifts on Salut"
+        text="Listing on Salut is free. Add great photos: they are the first thing a group looks at."
+      />
+      <Suspense fallback={<PanelSkeleton label="Loading your gifts…" rows={3} />}>
         <Gifts />
       </Suspense>
     </div>
@@ -26,31 +28,60 @@ async function Gifts() {
   const { user, venues } = await getMyVenues();
   if (!user || !venues.length) return null; // the layout shows the sign-in / no-venue message
   return (
-    <div className="flex flex-col gap-12">
-      {venues.map((v) => (
-        <section key={v.id}>
-          <h2 className="m-0 font-serif text-[28px] font-medium md:text-[32px]">{v.name}</h2>
-          <div className="mb-5 text-sm text-muted">{v.city}</div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-5">
-            {v.catalog_items.map((item) => (
-              <div key={item.id} className="flex flex-col border border-line bg-white">
-                <PhotoBox src={item.photo_url} label={item.title} className="h-[170px]" />
-                <div className="flex flex-col gap-2 p-4">
-                  <div className="text-xs font-semibold text-gold"><TierBadge tier={item.tier} withTagline={false} /></div>
-                  <div className="font-serif text-[22px] leading-tight">{item.title}</div>
-                  <div className="text-sm text-muted">
-                    {formatUSD(item.price_cents)}
-                    {!item.active && <span className="ml-2 rounded-full bg-sand px-2 py-0.5 text-xs">Paused</span>}
-                  </div>
-                  <PhotoUploader itemId={item.id} />
-                  <EditItemForm id={item.id} price={item.price_cents} description={item.description} active={item.active} perPerson={item.price_per_person_cents} maxGuests={item.max_guests} />
-                </div>
+    <div className="flex flex-col gap-14">
+      {venues.map((v) => {
+        const live = v.catalog_items.filter((i) => i.active).length;
+        return (
+          <section key={v.id} aria-label={v.name} className="flex flex-col gap-4">
+            {venues.length > 1 && (
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
+                <h3 className="m-0 font-serif text-[26px] leading-tight font-medium">{v.name}</h3>
+                <span className="text-[13px] text-muted">{v.city} · {live} of {v.catalog_items.length} live</span>
               </div>
-            ))}
+            )}
+            {venues.length === 1 && v.catalog_items.length > 0 && (
+              <p className="m-0 text-[14px] text-muted">
+                <b className="font-medium text-ink tabular-nums">{live}</b> of {v.catalog_items.length} live on Salut
+              </p>
+            )}
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {v.catalog_items.map((item) => (
+                <li key={item.id} className="border border-line bg-white p-4 md:p-5">
+                  <div className="grid grid-cols-[88px_1fr] gap-4 md:grid-cols-[128px_1fr_auto] md:gap-6">
+                    <div className={`relative aspect-square overflow-hidden bg-sand md:aspect-[4/3] ${item.active ? "" : "opacity-60"}`}>
+                      <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                      <div className="text-[10px] font-semibold text-gold md:text-[11px]"><TierBadge tier={item.tier} withTagline={false} /></div>
+                      <div className="font-serif text-[21px] leading-[1.1] break-words md:text-[24px]">{item.title}</div>
+                      <div className="text-[14px] text-muted">
+                        {formatUSD(item.price_cents)}
+                        {item.price_per_person_cents ? ` · ${formatUSD(item.price_per_person_cents)} each extra person` : ""}
+                      </div>
+                    </div>
+                    <div className="col-span-2 flex items-center justify-between gap-3 border-t border-line pt-3 md:col-span-1 md:items-start md:border-0 md:pt-0">
+                      <StatusToggle
+                        id={item.id}
+                        title={item.title}
+                        price={item.price_cents}
+                        description={item.description}
+                        active={item.active}
+                        perPerson={item.price_per_person_cents}
+                        maxGuests={item.max_guests}
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-start gap-3 border-t border-line pt-4">
+                    <PhotoUploader itemId={item.id} />
+                    <EditItemForm id={item.id} price={item.price_cents} description={item.description} active={item.active} perPerson={item.price_per_person_cents} maxGuests={item.max_guests} />
+                  </div>
+                </li>
+              ))}
+            </ul>
             <AddItemForm venueId={v.id} />
-          </div>
-        </section>
-      ))}
+          </section>
+        );
+      })}
     </div>
   );
 }

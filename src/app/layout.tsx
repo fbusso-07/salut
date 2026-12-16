@@ -12,6 +12,7 @@ const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
   weight: ["500", "600"],
+  style: ["normal", "italic"],
 });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
@@ -21,9 +22,14 @@ export const metadata: Metadata = {
   description:
     "Group gifts of accessible-luxury experiences and premium pieces. Everyone chips in, Salut books it.",
   openGraph: { siteName: "Salut", type: "website" },
+  // Installable app (manifest in src/app/manifest.ts, icons in icon.tsx / apple-icon.tsx)
+  applicationName: "Salut",
+  appleWebApp: { capable: true, title: "Salut", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
-// viewport-fit=cover lets the phone tab bar sit above the iPhone home indicator (safe-area insets)
+// viewport-fit=cover lets the phone tab bar sit above the iPhone home indicator (safe-area insets).
+// Browser bar matches the ivory header; the installed app's splash/title use the manifest (forest).
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: "#FAF7F0",
