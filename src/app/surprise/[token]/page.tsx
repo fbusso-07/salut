@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
 import BookForm from "./BookForm";
-import { getSurprise } from "@/lib/surprise";
+import { getSameVenueOptions, getSurprise } from "@/lib/surprise";
 import { formatUSD } from "@/lib/catalog";
 
 // Screen 9: the surprise. The link the organizer sends to the birthday person.
@@ -32,6 +32,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
   const namesText = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "Your friends";
   const notes = friends.filter((f) => f.note);
   const isExperience = item.kind === "experience";
+  const hasOptions = (await getSameVenueOptions(item)).length > 0;
 
   return (
     <main className="mx-auto flex w-full max-w-[680px] flex-col gap-8 px-6 py-12">
@@ -86,8 +87,13 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
             <p className="m-0 border-t border-line pt-4 text-sm text-muted">Salut will contact you to deliver it, gift-wrapped, with a card from everyone.</p>
           )}
 
-          {voucher.status !== "redeemed" && (
-            <Link href={`/surprise/${token}/change`} className="text-sm text-forest">Prefer another format at this venue? Change my gift</Link>
+          {voucher.status !== "redeemed" && hasOptions && (
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
+              <span className="text-sm text-muted">Not quite right? See other ways to enjoy it at the same place.</span>
+              <Link href={`/surprise/${token}/change`} className="w-fit rounded-full border border-forest px-5 py-2.5 text-sm font-medium text-forest no-underline hover:bg-forest hover:text-ivory">
+                Change my gift
+              </Link>
+            </div>
           )}
         </div>
       </section>
