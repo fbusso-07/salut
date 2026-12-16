@@ -5,8 +5,9 @@ import SiteFooter from "@/components/SiteFooter";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
 import ProgressBar from "@/components/ProgressBar";
-import { formatUSD } from "@/lib/catalog";
-import { amountChips } from "@/lib/gifts";
+import { amountChips, suggestedCents } from "@/lib/gifts";
+import PayForm from "./PayForm";
+import { createClient } from "@/lib/supabase/server";
 import { formatDeadline, getGiftBySlug } from "@/lib/giftData";
 
 // Screen 7: the page friends open from WhatsApp. No account needed.
@@ -19,7 +20,7 @@ export default function GiftPage(props: PageProps<"/g/[slug]">) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-[720px] px-6 pt-2 pb-20">
         <Suspense fallback={<p className="text-muted">Loading the gift…</p>}>
-          <GiftView params={props.params} />
+          <GiftView params={props.params} searchParams={props.searchParams} />
         </Suspense>
       </main>
       <SiteFooter />
@@ -27,13 +28,23 @@ export default function GiftPage(props: PageProps<"/g/[slug]">) {
   );
 }
 
-async function GiftView({ params }: { params: PageProps<"/g/[slug]">["params"] }) {
+async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]">["params"]; searchParams: PageProps<"/g/[slug]">["searchParams"] }) {
   const data = await getGiftBySlug((await params).slug);
+  const justPaid = (await searchParams).paid === "1";
   if (!data) notFound();
   const { gift, raised, paidCount } = data;
   const voting = gift.gift_options.length > 1;
   const chips = amountChips(gift.goal_cents, gift.expected_people);
   const main = gift.gift_options[0]?.catalog_items;
+  const minCents = Math.max(500, Math.ceil(suggestedCents(gift.goal_cents, gift.expected_people) / 2 / 100) * 100);
+
+  // Public vote count per option (who voted stays private)
+  const votes = new Map<string, number>();
+  if (voting) {
+    const supabase = await createClient();
+    const { data: rows } = await supabase.rpc("gift_votes", { p_gift_id: gift.id });
+    for (const r of (rows ?? []) as { option_id: string; votes: number }[]) votes.set(r.option_id, Number(r.votes));
+  }
 
   return (
     <div className="flex flex-col gap-7">
@@ -57,7 +68,7 @@ async function GiftView({ params }: { params: PageProps<"/g/[slug]">["params"] }
                 <div className="flex flex-col gap-1 p-4">
                   <div className="text-xs font-semibold text-gold"><TierBadge tier={o.catalog_items.tier} withTagline={false} /></div>
                   <div className="font-serif text-[22px] leading-tight">{o.catalog_items.title}</div>
-                  <div className="text-sm text-muted">{o.catalog_items.city}</div>
+                  <div className="text-sm text-muted">{o.catalog_items.city} · {votes.get(o.id) ?? 0} {votes.get(o.id) === 1 ? "vote" : "votes"}</div>
                 </div>
               </div>
             ))}
@@ -78,22 +89,32 @@ async function GiftView({ params }: { params: PageProps<"/g/[slug]">["params"] }
 
       <ProgressBar raised={raised} goal={gift.goal_cents} paidCount={paidCount} people={gift.expected_people} />
 
-      <section className="flex flex-col gap-4 border border-line bg-white p-5">
-        <div className="font-medium">Chip in</div>
-        <div className="flex flex-wrap gap-2">
-          {chips.map((c, i) => (
-            <span key={c} className={`rounded-full border px-5 py-3 text-sm ${i === 0 ? "border-forest bg-forest text-ivory" : "border-line"}`}>
-              {formatUSD(c)}{i === 0 && " · suggested"}
-            </span>
-          ))}
-          <span className="rounded-full border border-line px-5 py-3 text-sm">Other amount</span>
+      {justPaid && (
+        <div className="border border-forest bg-forest/5 p-5 text-center" role="status">
+          <div className="font-serif text-[26px]">Thank you, you&apos;re in! 🥂</div>
+          <p className="m-0 text-sm text-muted">Your payment is confirmed. The bar updates in a few seconds.</p>
         </div>
-        {/* Stripe payment arrives in step 5 */}
-        <span className="rounded-full bg-forest px-[30px] py-[18px] text-center font-medium text-ivory opacity-60">Pay my part · opens soon</span>
-        <p className="m-0 text-center text-xs text-muted">
-          Your amount is private: only the organizer sees who gave what. <b className="text-ink">Salut Guarantee:</b> if the gift doesn&apos;t happen, everyone gets their money back.
-        </p>
-      </section>
+      )}
+
+      {gift.status === "collecting" ? (
+        <section className="flex flex-col gap-4 border border-line bg-white p-5">
+          <PayForm
+            slug={gift.slug}
+            chips={chips}
+            minCents={minCents}
+            options={gift.gift_options.map((o) => ({ id: o.id, title: o.catalog_items.title }))}
+          />
+          <p className="m-0 text-center text-xs text-muted">
+            Secure payment by Stripe (test mode: use card 4242 4242 4242 4242). Your amount is private: only the organizer sees who gave what.{" "}
+            <b className="text-ink">Salut Guarantee:</b> if the gift doesn&apos;t happen, everyone gets their money back.
+          </p>
+        </section>
+      ) : (
+        <section className="border border-forest bg-forest p-6 text-center text-ivory">
+          <div className="font-serif text-[30px]">Fully funded 🎉</div>
+          <p className="m-0 text-[#D3DDD6]">Thanks to everyone who chipped in. Salut is booking it now.</p>
+        </section>
+      )}
     </div>
   );
 }
