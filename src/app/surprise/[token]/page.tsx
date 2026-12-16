@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
 import BookForm from "./BookForm";
-import { getSameVenueOptions, getSurprise } from "@/lib/surprise";
-import { formatUSD } from "@/lib/catalog";
+import { getSameVenueOptions, getSurprise, giftPeople } from "@/lib/surprise";
+import { canChoosePeople, formatUSD, peopleLabel } from "@/lib/catalog";
 
 // Screen 9: the surprise. The link the organizer sends to the birthday person.
 
@@ -32,7 +32,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
   const namesText = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "Your friends";
   const notes = friends.filter((f) => f.note);
   const isExperience = item.kind === "experience";
-  const hasOptions = (await getSameVenueOptions(item)).length > 0;
+  const hasOptions = canChoosePeople(item) || (await getSameVenueOptions(item)).length > 0;
 
   return (
     <main className="mx-auto flex w-full max-w-[680px] flex-col gap-8 px-6 py-12">
@@ -54,6 +54,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
         <div className="flex flex-col gap-3 p-6">
           <div className="text-xs font-semibold text-gold"><TierBadge tier={item.tier} /></div>
           <h2 className="m-0 font-serif text-[34px] leading-tight font-medium">{item.title}</h2>
+          {isExperience && <div className="text-sm text-muted">For {peopleLabel(giftPeople(s))} · {item.venues?.name}</div>}
           <p className="m-0 text-muted">{item.description}</p>
           <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
             {item.includes.map((l) => <li key={l}><span className="text-gold">— </span>{l}</li>)}
@@ -89,7 +90,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
 
           {voucher.status !== "redeemed" && hasOptions && (
             <div className="flex flex-col gap-2 border-t border-line pt-4">
-              <span className="text-sm text-muted">Want to make it yours? Go with fewer or more people, or pick another experience at the same place.</span>
+              <span className="text-sm text-muted">Want to make it yours? Choose how many people go, or pick another experience at the same place.</span>
               <Link href={`/surprise/${token}/change`} className="w-fit rounded-full border border-forest px-5 py-2.5 text-sm font-medium text-forest no-underline hover:bg-forest hover:text-ivory">
                 Change my gift
               </Link>

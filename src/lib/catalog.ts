@@ -54,3 +54,21 @@ export const TIER_TAGLINE: Record<Tier, string> = {
   reserve: "A true treat",
   brut: "Classic luxury",
 };
+
+// Free "how many people" selector: base price for `guests` people, plus or minus the price per person.
+export type Sizable = { kind: string; price_cents: number; guests: number; price_per_person_cents: number | null; min_guests: number; max_guests: number | null };
+export function canChoosePeople(i: Sizable) {
+  return i.kind === "experience" && !!i.price_per_person_cents && (i.max_guests ?? i.guests) > i.min_guests;
+}
+export function clampGuests(i: Sizable, n: number) {
+  if (!canChoosePeople(i)) return i.guests;
+  return Math.min(Math.max(Math.round(n), i.min_guests), i.max_guests ?? i.guests);
+}
+export function priceForGuests(i: Sizable, n: number) {
+  const people = clampGuests(i, n);
+  if (!i.price_per_person_cents || people === i.guests) return i.price_cents;
+  return Math.max(500, i.price_cents + (people - i.guests) * i.price_per_person_cents);
+}
+export function peopleLabel(n: number) {
+  return n === 1 ? "1 person" : `${n} people`;
+}

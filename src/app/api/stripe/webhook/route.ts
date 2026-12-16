@@ -63,7 +63,6 @@ async function applyUpgrade(meta: Record<string, string>, paymentStatus: string)
   const db = createAdminClient();
   await db
     .from("vouchers")
-    .update({ item_id: meta.item_id, extra_credit_cents: 0, booking_at: null, status: "changed" })
-    .eq("id", meta.voucher_id)
-    .neq("item_id", meta.item_id);
+    .update({ item_id: meta.item_id, guests: Number(meta.guests) || null, extra_credit_cents: 0, booking_at: null, status: "changed" })
+    .eq("id", meta.voucher_id);
 }

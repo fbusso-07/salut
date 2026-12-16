@@ -17,7 +17,8 @@ export async function updateItem(_prev: VenueState, form: FormData): Promise<Ven
   const active = form.get("active") === "on";
   if (!Number.isFinite(price) || price < 1000) return { error: "Price must be at least US$10." };
   if (!description) return { error: "Add a description." };
-  const { error, count } = await supabase.from("catalog_items").update({ price_cents: price, description, active }, { count: "exact" }).eq("id", id);
+  const { data: cur } = await supabase.from("catalog_items").select("guests").eq("id", id).single();
+  const { error, count } = await supabase.from("catalog_items").update({ price_cents: price, description, active, ...sizeFields(form, cur?.guests ?? 1) }, { count: "exact" }).eq("id", id);
   if (error || !count) return { error: "Couldn't save. Is this your item?" };
   revalidatePath("/venue");
   return { ok: "Saved" };
@@ -42,16 +43,8 @@ export async function addItem(_prev: VenueState, form: FormData): Promise<VenueS
   if (!venue) return { error: "Venue not found." };
   const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-${Math.random().toString(36).slice(2, 6)}`;
 
-  // "Version of" links sizes of the same experience (used by Change my gift). Empty = a new experience.
-  const versionOf = String(form.get("version_of") ?? "");
-  let family = slug;
-  if (versionOf) {
-    const { data: base } = await supabase.from("catalog_items").select("family, slug").eq("id", versionOf).eq("venue_id", venueId).single();
-    if (base) family = base.family ?? base.slug;
-  }
-
   const { error } = await supabase.from("catalog_items").insert({
-    slug, family, venue_id: venueId, kind, tier, title, description, includes, city: venue.city, country: venue.country, price_cents: price, guests,
+    slug, venue_id: venueId, kind, tier, title, description, includes, city: venue.city, country: venue.country, price_cents: price, guests, ...sizeFields(form, guests),
   });
   if (error) return { error: "Couldn't publish. Is this your venue?" };
   revalidatePath("/venue");
@@ -62,4 +55,11 @@ export async function markRedeemed(form: FormData) {
   const supabase = await createClient();
   await supabase.from("vouchers").update({ status: "redeemed" }).eq("id", String(form.get("id")));
   revalidatePath("/venue");
+}
+
+// Price per extra person + max people, for the "how many people" selector. Empty = fixed size.
+function sizeFields(form: FormData, guests: number) {
+  const pp = Math.round(Number(form.get("per_person") || 0) * 100);
+  const max = Math.max(guests, Math.min(30, Number(form.get("max_guests") || guests)));
+  return pp > 0 ? { price_per_person_cents: pp, min_guests: 1, max_guests: max } : { price_per_person_cents: null, min_guests: 1, max_guests: guests };
 }
