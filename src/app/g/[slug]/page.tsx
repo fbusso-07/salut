@@ -11,7 +11,7 @@ import { formatUSD } from "@/lib/catalog";
 import PayForm from "./PayForm";
 import PayGate from "./PayGate";
 import PaySheet from "./PaySheet";
-import AnimatedProgress from "./AnimatedProgress";
+import AnimatedProgress from "@/components/AnimatedProgress";
 import Link from "next/link";
 import ContactCheck from "./ContactCheck";
 import { createAdminClient } from "@/lib/supabase/admin";

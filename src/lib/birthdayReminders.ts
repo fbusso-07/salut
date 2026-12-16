@@ -33,6 +33,7 @@ export async function sendBirthdayReminders(db: Admin, todayIso = new Date().toI
           "You get this because this email asked for a reminder on their Salut profile. We send it once a year, two weeks before.",
         ],
         { label: "Start the group gift", url: `${siteUrl()}/u/${p.handle}` },
+        { label: "Stop these reminders", url: `${siteUrl()}/reminders/stop?id=${r.id}` },
       ),
     );
     if (res.ok) {

@@ -101,3 +101,23 @@ export async function checkCode(_prev: CheckResult, form: FormData): Promise<Che
     },
   };
 }
+
+// Member perks: what this venue offers Habitué / Maison members (paid by the venue, never by Salut).
+// Row Level Security only lets a venue owner add or remove perks of their own venue.
+export async function addPerk(form: FormData) {
+  const venueId = String(form.get("venue_id") ?? "");
+  const title = String(form.get("title") ?? "").trim().slice(0, 120);
+  const level = String(form.get("min_level") ?? "");
+  if (title.length < 3 || !["habitue", "maison"].includes(level)) return;
+  const supabase = await createClient();
+  await supabase.from("venue_perks").insert({ venue_id: venueId, title, min_level: level });
+  revalidatePath("/venue", "layout");
+  revalidatePath("/account");
+}
+
+export async function removePerk(form: FormData) {
+  const supabase = await createClient();
+  await supabase.from("venue_perks").delete().eq("id", String(form.get("id") ?? ""));
+  revalidatePath("/venue", "layout");
+  revalidatePath("/account");
+}

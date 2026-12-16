@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { formatUSD } from "@/lib/catalog";
 
-// Gift page progress bar: fills from 0 to the current % (ease-out, 1.2s) while the amount counts up.
+// Progress bar (gift page, organizer panel, My gifts): fills from 0 to the current % (ease-out, 1.2s) while the amount counts up.
 // With ?paid=<id> (just-paid confirmation) the gold shimmer plays once when the fill ends.
 // Reduced motion or no JavaScript: CSS shows the final values straight away (no flash, no animation).
 const DURATION = 1200;

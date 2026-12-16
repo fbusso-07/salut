@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import Loading from "@/components/Loading";
-import ProgressBar from "@/components/ProgressBar";
+import AnimatedProgress from "@/components/AnimatedProgress";
 import { formatUSD } from "@/lib/catalog";
 import { formatDeadline } from "@/lib/giftData";
 import { getAccount } from "../data";
@@ -96,7 +96,7 @@ async function List() {
                 </div>
                 <span className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium tracking-[0.06em] ${status.cls}`}>{status.label}</span>
               </div>
-              <ProgressBar raised={progress[i].raised} goal={g.goal_cents} paidCount={progress[i].paidCount} people={g.expected_people} />
+              <AnimatedProgress raised={progress[i].raised} goal={g.goal_cents} paidCount={progress[i].paidCount} people={g.expected_people} />
               <span className="text-sm text-forest">Open gift panel →</span>
             </Link>
           </li>

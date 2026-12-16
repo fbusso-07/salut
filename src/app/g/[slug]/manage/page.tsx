@@ -8,7 +8,7 @@ import Loading from "@/components/Loading";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import ProgressBar from "@/components/ProgressBar";
+import AnimatedProgress from "@/components/AnimatedProgress";
 import CopyButton from "@/components/CopyButton";
 import SignInButton from "@/components/SignInButton";
 import RecipientPhotoUploader from "@/components/RecipientPhotoUploader";
@@ -104,7 +104,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
         </p>
       </header>
 
-      <ProgressBar raised={raised} goal={gift.goal_cents} paidCount={paidCount} people={gift.expected_people} />
+      <AnimatedProgress raised={raised} goal={gift.goal_cents} paidCount={paidCount} people={gift.expected_people} />
 
       {voucher && (
         <section className="flex flex-col gap-4 bg-forest p-6 text-ivory">
