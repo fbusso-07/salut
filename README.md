@@ -1,10 +1,44 @@
 # Salut — Gifted together
 
-Group gifting of accessible-luxury experiences and premium gifts. Friends chip in through one shared link, vote with the same tap they pay, and Salut books the experience.
+Group gifting of accessible-luxury experiences and premium gifts, in the US and Argentina. Friends chip in through one shared link (no account needed), vote with the same tap they pay, and when the goal is reached Salut issues the voucher. The person who receives it opens a surprise page, books a date, can change the group size or the experience at the same venue, and downloads a PDF ticket.
 
-Final project for my AI class (HW6), by Franco Busso.
+Final project for my AI class (HW6), by **Franco Busso**.
 
-**Stack:** Next.js · Supabase (database, storage, Google login) · Stripe (test mode) · OpenAI · Vercel
+- **Live app:** https://salut-beta.vercel.app
+- **Stack:** Next.js 16 (App Router) · Supabase (Postgres, Row Level Security, Storage, Google login) · Stripe Checkout (test mode) · OpenAI (gift concierge) · Vercel
+
+## How the assignment requirements are covered
+
+| Requirement | Where |
+|---|---|
+| Next.js | `src/app` (App Router, server actions, route handlers) |
+| Supabase database | `supabase/migrations` (tables, security rules, sample catalog) |
+| Supabase Storage | buckets `catalog-photos` (venue photos) and `gift-photos` (recipient photo) |
+| Google OAuth | Supabase Auth, `src/components/SignInButton.tsx`, `src/app/auth/callback` |
+| Stripe (test mode) | `src/app/g/[slug]/actions.ts` (Checkout), `src/app/api/stripe/webhook/route.ts` |
+| Useful OpenAI feature | `/quiz`: `src/app/quiz/actions.ts` recommends 3 real catalog items and logs unmet wishes for venues |
+| Vercel | auto-deploys `main` |
+
+## Main screens
+
+| Path | What it does |
+|---|---|
+| `/` | Home |
+| `/gifts`, `/gifts/[slug]` | Catalog with levels (Prestige → Brut) and gift detail |
+| `/quiz` | AI gift concierge |
+| `/start?item=` | Organizer creates the group gift (people selector, vote options) |
+| `/g/[slug]` | Public gift page: pay and vote (Stripe) |
+| `/g/[slug]/manage` | Organizer panel: share on WhatsApp, who's in, send the surprise |
+| `/surprise/[token]` | Recipient's surprise page: book a date, change the gift, PDF ticket |
+| `/venue` | Venue panel: bookings, mark as used, publish/edit/pause gifts, photos, demand from the AI |
+
+## Money rules
+
+- Contributors pay any amount from half the suggestion (min US$5) up to the goal. Amounts are visible only to the organizer, never to the recipient.
+- If the group pays more than the gift, the extra becomes credit at the same venue.
+- Experiences have a price per extra person: price for *n* people = base price + (*n* − base people) × price per person.
+- Changing the gift: cheaper → the difference stays as credit; pricier → pay only the difference with Stripe.
+- Prices are always recalculated on the server; the browser never decides what something costs.
 
 ## Run it locally
 
@@ -13,4 +47,13 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Environment variables (set in Vercel, never committed):
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY` (optional `OPENAI_MODEL`, `NEXT_PUBLIC_SITE_URL`).
+The public Supabase URL and publishable key are in `src/lib/config.ts`.
+
+## Tests
+
+- `npm test`: automatic tests of the money rules (`tests/money.test.ts`).
+- `tests/security.sql`: database security checks. Paste it in the Supabase SQL editor; it runs inside a transaction that is rolled back and prints `ALL SECURITY TESTS PASSED`.
+
+Sample venues, addresses and phones are invented for the demo.
