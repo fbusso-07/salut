@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 type NavLink = { href: string; label: string };
 
 // Phone-only menu button that opens a full-screen list of links.
-export default function MobileMenu({ links }: { links: NavLink[] }) {
+// children = the account links (signed in or not), rendered on the server.
+export default function MobileMenu({ links, children }: { links: NavLink[]; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
+
   const id = useId();
   const openerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -74,7 +76,13 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
             </Link>
             <span />
           </div>
-          <nav className="flex flex-col px-5 pt-6 pb-12 md:px-8">
+          <nav
+            className="flex flex-col px-5 pt-6 pb-12 md:px-8"
+            // Close after tapping any link, including the server-rendered account links
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest("a")) setOpen(false);
+            }}
+          >
             {links.map((l) => (
               <Link
                 key={l.href}
@@ -85,6 +93,7 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
                 {l.label}
               </Link>
             ))}
+            {children}
             <Link href="/how-it-works#guarantee" onClick={close} className="label-caps mt-10 text-muted no-underline">
               The Salut Guarantee
             </Link>

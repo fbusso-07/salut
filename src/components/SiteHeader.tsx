@@ -2,16 +2,15 @@ import Link from "next/link";
 import { Suspense } from "react";
 import UserMenu from "@/components/UserMenu";
 import MobileMenu from "@/components/MobileMenu";
+import MobileAccountLinks from "@/components/MobileAccountLinks";
 
 const LEFT = [
+  { href: "/", label: "Home" },
   { href: "/gifts?kind=experience", label: "Experiences" },
   { href: "/gifts?kind=product", label: "Gifts" },
   { href: "/quiz", label: "Concierge" },
 ];
-const RIGHT = [
-  { href: "/how-it-works", label: "How it works" },
-  { href: "/venues", label: "For venues" },
-];
+const RIGHT = [{ href: "/how-it-works", label: "How it works" }];
 
 const navLink = "label-caps text-ink no-underline transition-colors hover:text-gold";
 
@@ -31,7 +30,11 @@ export default function SiteHeader() {
       <header className="sticky top-0 z-40 border-b border-line bg-ivory">
         <div className="mx-auto grid h-16 max-w-[1240px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 md:h-[84px] md:px-8">
           <div className="flex items-center">
-            <MobileMenu links={[...LEFT, ...RIGHT]} />
+            <MobileMenu links={[...LEFT, ...RIGHT]}>
+              <Suspense fallback={null}>
+                <MobileAccountLinks />
+              </Suspense>
+            </MobileMenu>
             <nav aria-label="Shop" className="hidden items-center gap-8 lg:flex">
               {LEFT.map((l) => (
                 <Link key={l.href} href={l.href} className={navLink}>{l.label}</Link>
