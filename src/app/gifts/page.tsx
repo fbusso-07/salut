@@ -41,7 +41,8 @@ export default function GiftsPage(props: PageProps<"/gifts">) {
         <div className="text-xs font-semibold tracking-[0.24em] text-gold">THE COLLECTION</div>
         <h1 className="mt-3 mb-2 font-serif text-[44px] leading-[1.05] font-medium md:text-[56px]">Choose the gift</h1>
         <p className="m-0 max-w-[560px] leading-normal text-muted">
-          Every price is all-inclusive. The amount per person assumes 10 friends chip in.
+          Every price is all-inclusive. The amount per person assumes 10 friends chip in.{" "}
+          <Link href="/quiz" className="text-forest">Not sure? Let our AI suggest 3 gifts →</Link>
         </p>
         {/* The live part (filters + items from the database) streams in as soon as it's ready */}
         <Suspense fallback={<p className="mt-10 text-muted">Loading the collection…</p>}>

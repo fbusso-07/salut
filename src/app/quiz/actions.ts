@@ -1,0 +1,118 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { getOpenAI, OPENAI_MODEL } from "@/lib/openai";
+import type { Tier } from "@/lib/catalog";
+
+export type Pick = {
+  slug: string;
+  title: string;
+  city: string;
+  tier: Tier;
+  price_cents: number;
+  photo_url: string | null;
+  reason: string;
+};
+export type QuizState = { picks?: Pick[]; error?: string; intro?: string };
+
+const BUDGETS: Record<string, [number, number]> = {
+  low: [0, 3000],     // up to US$30 each
+  mid: [3000, 6000],  // US$30-60 each
+  high: [6000, 15000],
+  top: [15000, 1e9],
+};
+
+// The AI feature: the organizer answers a few questions, we send the answers + OUR real catalog
+// to OpenAI, and it returns the 3 best gifts with one sentence each. Anything not in the catalog is thrown away.
+export async function recommend(_prev: QuizState, form: FormData): Promise<QuizState> {
+  const name = String(form.get("name") ?? "").trim().slice(0, 40) || "the birthday person";
+  const relation = String(form.get("relation") ?? "friend");
+  const loves = form.getAll("loves").map(String).slice(0, 6);
+  const details = String(form.get("details") ?? "").trim().slice(0, 300);
+  const country = form.get("country") === "AR" ? "AR" : "US";
+  const people = Math.min(Math.max(Number(form.get("people") ?? 10), 2), 100);
+  const budget = BUDGETS[String(form.get("budget"))] ?? BUDGETS.mid;
+
+  // 1. Real catalog for that country (only what can actually be bought)
+  const supabase = await createClient();
+  const { data: items } = await supabase
+    .from("catalog_items")
+    .select("slug, kind, tier, title, description, includes, city, price_cents, guests, photo_url")
+    .eq("active", true)
+    .eq("country", country);
+  if (!items?.length) return { error: "No gifts available for that country yet." };
+
+  const catalog = items.map((i) => ({
+    slug: i.slug,
+    kind: i.kind,
+    title: i.title,
+    description: i.description,
+    includes: i.includes,
+    city: i.city,
+    total_usd: i.price_cents / 100,
+    per_person_usd: Math.ceil(i.price_cents / people / 100),
+    for_people: i.guests,
+  }));
+
+  // 2. Ask OpenAI for exactly 3 picks, as structured JSON
+  let parsed: { intro: string; picks: { slug: string; reason: string }[] };
+  try {
+    const openai = getOpenAI();
+    const response = await openai.responses.create({
+      model: OPENAI_MODEL,
+      instructions:
+        "You are Salut's gift concierge. Salut sells accessible-luxury experiences and premium gifts that a group of friends pays for together. " +
+        "Choose the 3 best gifts ONLY from the catalog provided, using the exact slug. Respect the group's budget per person when possible " +
+        "(if nothing fits, choose the closest). Write each reason in one warm, specific sentence (max 25 words) addressed to the organizer, " +
+        "mentioning the recipient's name and why it fits what they love. No prices in the text. English only.",
+      input: JSON.stringify({
+        recipient: { name, relation_to_organizer: relation, loves, details },
+        group: { people_chipping_in: people, budget_per_person_usd: { min: budget[0] / 100, max: budget[1] >= 1e9 ? null : budget[1] / 100 } },
+        catalog,
+      }),
+      text: {
+        format: {
+          type: "json_schema",
+          name: "gift_picks",
+          strict: true,
+          schema: {
+            type: "object",
+            additionalProperties: false,
+            required: ["intro", "picks"],
+            properties: {
+              intro: { type: "string", description: "One short sentence introducing the picks" },
+              picks: {
+                type: "array",
+                minItems: 3,
+                maxItems: 3,
+                items: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["slug", "reason"],
+                  properties: { slug: { type: "string" }, reason: { type: "string" } },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    parsed = JSON.parse(response.output_text);
+  } catch (e) {
+    console.error("OpenAI error", e);
+    return { error: "Our gift concierge is busy right now. Please try again in a moment." };
+  }
+
+  // 3. Safety check: keep only real catalog items, no duplicates
+  const bySlug = new Map(items.map((i) => [i.slug, i]));
+  const seen = new Set<string>();
+  const picks: Pick[] = [];
+  for (const p of parsed.picks ?? []) {
+    const item = bySlug.get(p.slug);
+    if (!item || seen.has(p.slug)) continue;
+    seen.add(p.slug);
+    picks.push({ slug: item.slug, title: item.title, city: item.city, tier: item.tier as Tier, price_cents: item.price_cents, photo_url: item.photo_url, reason: p.reason });
+  }
+  if (picks.length === 0) return { error: "We couldn't find a good match. Try changing the answers." };
+  return { picks, intro: parsed.intro };
+}

@@ -173,7 +173,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* AI quiz teaser (the quiz itself arrives in step 6) */}
+      {/* AI quiz (OpenAI) */}
       <section className="bg-forest text-ivory">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-10 px-8 py-18">
           <div className="flex flex-[1_1_420px] flex-col gap-3.5">
@@ -182,7 +182,7 @@ export default function Home() {
               Answer a few questions about the birthday person. Our AI suggests the gift that fits the group&apos;s budget.
             </p>
           </div>
-          <span className="rounded-full bg-ivory px-[30px] py-[18px] font-medium text-forest">Take the 1-minute quiz</span>
+          <Link href="/quiz" className="rounded-full bg-ivory px-[30px] py-[18px] font-medium text-forest no-underline hover:bg-white">Take the 1-minute quiz</Link>
         </div>
       </section>
 
