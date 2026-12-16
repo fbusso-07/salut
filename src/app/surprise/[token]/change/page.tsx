@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import Loading from "@/components/Loading";
 import { notFound } from "next/navigation";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
@@ -16,7 +17,7 @@ export default function ChangePage(props: PageProps<"/surprise/[token]/change">)
   return (
     <div className="min-h-screen bg-ivory text-ink">
       <main className="mx-auto flex w-full max-w-[820px] flex-col gap-6 px-6 py-12">
-        <Suspense fallback={<p>Loading…</p>}>
+        <Suspense fallback={<Loading label="Loading…" />}>
           <Change params={props.params} />
         </Suspense>
       </main>

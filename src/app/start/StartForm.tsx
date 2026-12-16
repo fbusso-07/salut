@@ -2,9 +2,9 @@
 
 import { useActionState, useState } from "react";
 import { createGift, type StartState } from "./actions";
-import { formatUSD, TIER_LABEL, type Tier } from "@/lib/catalog";
+import { canChoosePeople, clampGuests, formatUSD, peopleLabel, priceForGuests, TIER_LABEL, type Sizable, type Tier } from "@/lib/catalog";
 
-type Option = { id: string; title: string; city: string; tier: Tier; price_cents: number };
+type Option = Sizable & { id: string; title: string; city: string; tier: Tier };
 
 const inputCls = "w-full rounded border border-line bg-white px-4 py-3 text-base text-ink focus:border-forest focus:outline-none";
 const labelCls = "flex flex-col gap-2 text-sm font-medium";
@@ -16,9 +16,16 @@ export default function StartForm({ main, alternatives, defaultDeadline }: { mai
   const [people, setPeople] = useState(10);
   const [extra, setExtra] = useState<string[]>([]);
   const [occasion, setOccasion] = useState("Birthday");
+  const [guests, setGuests] = useState(main.guests);
 
   const name = recipient.trim() || "them";
-  const each = Math.ceil(main.price_cents / Math.max(people, 1) / 100) * 100;
+  const total = priceForGuests(main, guests);
+  const each = Math.ceil(total / Math.max(people, 1) / 100) * 100;
+  // Vote options priced for the same number of people, within ±20% of the main gift
+  const priced = alternatives
+    .map((a) => ({ ...a, n: clampGuests(a, guests), total: priceForGuests(a, guests) }))
+    .filter((a) => a.total >= total * 0.8 && a.total <= total * 1.2);
+  const chosenExtra = extra.filter((id) => priced.some((a) => a.id === id));
 
   function toggleExtra(id: string) {
     setExtra((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length < 2 ? [...cur, id] : cur));
@@ -27,7 +34,8 @@ export default function StartForm({ main, alternatives, defaultDeadline }: { mai
   return (
     <form action={action} className="flex flex-col gap-7">
       <input type="hidden" name="options" value={main.id} />
-      {extra.map((id) => <input key={id} type="hidden" name="options" value={id} />)}
+      {chosenExtra.map((id) => <input key={id} type="hidden" name="options" value={id} />)}
+      <input type="hidden" name="guests" value={guests} />
 
       <label className={labelCls}>
         Who is the gift for?
@@ -68,6 +76,21 @@ export default function StartForm({ main, alternatives, defaultDeadline }: { mai
         </div>
       </fieldset>
 
+      {canChoosePeople(main) && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium">How many people will enjoy it?</span>
+          <div className="flex flex-wrap items-center gap-4 rounded border border-line bg-white px-4 py-3">
+            <div className="flex items-center gap-3">
+              <button type="button" aria-label="One person less" disabled={guests <= main.min_guests} onClick={() => setGuests(clampGuests(main, guests - 1))} className="h-10 w-10 cursor-pointer rounded-full border border-ink bg-transparent text-xl disabled:cursor-default disabled:opacity-30">−</button>
+              <span className="w-10 text-center font-serif text-[30px]" aria-live="polite">{guests}</span>
+              <button type="button" aria-label="One person more" disabled={guests >= (main.max_guests ?? main.guests)} onClick={() => setGuests(clampGuests(main, guests + 1))} className="h-10 w-10 cursor-pointer rounded-full border border-ink bg-transparent text-xl disabled:cursor-default disabled:opacity-30">+</button>
+            </div>
+            <span className="text-sm">Total for {peopleLabel(guests)}: <b>{formatUSD(total)}</b></span>
+          </div>
+          <span className="text-xs text-muted">{name === "them" ? "The recipient" : name} can still change it later.</span>
+        </div>
+      )}
+
       <div className="grid gap-5 sm:grid-cols-2">
         <label className={labelCls}>
           How many friends will chip in?
@@ -81,12 +104,12 @@ export default function StartForm({ main, alternatives, defaultDeadline }: { mai
         </label>
       </div>
 
-      {alternatives.length > 0 && (
+      {priced.length > 0 && (
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
           <legend className="mb-1 text-sm font-medium">Let friends vote? <span className="font-normal text-muted">(optional, up to 2 more options at a similar price)</span></legend>
           <p className="m-0 mb-2 text-sm text-muted">Friends vote with the same tap they pay. The most voted option wins; a tie goes to you.</p>
           <div className="flex flex-col gap-2">
-            {alternatives.map((a) => (
+            {priced.map((a) => (
               <label key={a.id} className={`flex cursor-pointer items-center justify-between gap-3 rounded border px-4 py-3 ${extra.includes(a.id) ? "border-forest bg-forest/5" : "border-line bg-white"}`}>
                 <span className="flex items-center gap-3">
                   <input type="checkbox" checked={extra.includes(a.id)} onChange={() => toggleExtra(a.id)} />
@@ -94,7 +117,7 @@ export default function StartForm({ main, alternatives, defaultDeadline }: { mai
                     {a.title} <span className="text-sm text-muted">· {a.city} · {TIER_LABEL[a.tier]}</span>
                   </span>
                 </span>
-                <span className="text-sm">{formatUSD(a.price_cents)}</span>
+                <span className="text-sm">{formatUSD(a.total)}{a.n !== guests && <span className="text-muted"> · {peopleLabel(a.n)}</span>}</span>
               </label>
             ))}
           </div>

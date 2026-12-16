@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import Loading from "@/components/Loading";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
 import { createClient } from "@/lib/supabase/server";
-import { COUNTRY_LABEL, ITEM_SELECT, formatUSD, perPerson, type CatalogItem } from "@/lib/catalog";
+import { COUNTRY_LABEL, ITEM_SELECT, canChoosePeople, formatUSD, peopleLabel, perPerson, type CatalogItem } from "@/lib/catalog";
 
 // Detail page of one gift: photo, what's included, all-inclusive price and price per person.
 
@@ -27,7 +28,7 @@ export default function GiftDetail(props: PageProps<"/gifts/[slug]">) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-[1240px] px-8 pt-4 pb-20">
         <Link href="/gifts" className="text-sm text-muted no-underline hover:text-ink">← All gifts</Link>
-        <Suspense fallback={<p className="mt-10 text-muted">Loading…</p>}>
+        <Suspense fallback={<Loading label="Loading…" />}>
           <Detail params={props.params} />
         </Suspense>
       </main>
@@ -40,7 +41,13 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
   const item = await getItem((await params).slug);
   if (!item) notFound();
 
-  const forWhom = item.kind === "experience" ? `For ${item.guests} ${item.guests === 1 ? "person" : "people"}` : "Delivered gift-wrapped";
+  const flexible = canChoosePeople(item);
+  const forWhom =
+    item.kind !== "experience"
+      ? "Delivered gift-wrapped"
+      : flexible
+        ? `Priced for ${peopleLabel(item.guests)} · choose ${item.min_guests}–${item.max_guests} · ${formatUSD(item.price_per_person_cents!)} per extra person`
+        : `For ${peopleLabel(item.guests)}`;
 
   return (
         <div className="mt-6 flex flex-wrap gap-14">

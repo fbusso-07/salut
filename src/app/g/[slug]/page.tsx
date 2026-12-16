@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import Loading from "@/components/Loading";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -12,14 +14,27 @@ import { formatDeadline, getGiftBySlug } from "@/lib/giftData";
 
 // Screen 7: the page friends open from WhatsApp. No account needed.
 
-export const metadata = { title: "A group gift on Salut" };
+// Link preview when the organizer shares on WhatsApp: the gift's photo, who it's for, and the call to action.
+export async function generateMetadata({ params }: PageProps<"/g/[slug]">): Promise<Metadata> {
+  const data = await getGiftBySlug((await params).slug);
+  if (!data) return { title: "A group gift on Salut" };
+  const main = data.gift.gift_options[0]?.catalog_items;
+  const title = `Join ${data.gift.recipient_name}'s group gift on Salut`;
+  const description = `${main?.title ?? "A special gift"}. Chip in what you want in one tap, no account needed.`;
+  return {
+    title,
+    description,
+    robots: { index: false },
+    openGraph: { title, description, ...(main?.photo_url ? { images: [{ url: main.photo_url }] } : {}) },
+  };
+}
 
 export default function GiftPage(props: PageProps<"/g/[slug]">) {
   return (
     <div className="min-h-screen bg-ivory text-ink">
       <SiteHeader />
       <main className="mx-auto w-full max-w-[720px] px-6 pt-2 pb-20">
-        <Suspense fallback={<p className="text-muted">Loading the gift…</p>}>
+        <Suspense fallback={<Loading label="Loading the gift…" />}>
           <GiftView params={props.params} searchParams={props.searchParams} />
         </Suspense>
       </main>

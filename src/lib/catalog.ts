@@ -15,6 +15,9 @@ export type CatalogItem = {
   country: Country;
   price_cents: number;
   guests: number;
+  price_per_person_cents: number | null;
+  min_guests: number;
+  max_guests: number | null;
   photo_url: string | null;
   venues: { name: string; verified: boolean } | null;
 };
@@ -44,7 +47,7 @@ export function perPerson(cents: number, friends = 10) {
   return formatUSD(Math.ceil(cents / friends / 100) * 100);
 }
 
-export const ITEM_SELECT = "id, slug, kind, tier, title, description, includes, city, country, price_cents, guests, photo_url, venues(name, verified)";
+export const ITEM_SELECT = "id, slug, kind, tier, title, description, includes, city, country, price_cents, guests, price_per_person_cents, min_guests, max_guests, photo_url, venues(name, verified)";
 
 // How high each tier is (4 = highest) and a short phrase, so anyone can tell the order at a glance
 export const TIER_LEVEL: Record<Tier, number> = { prestige: 4, grand_cru: 3, reserve: 2, brut: 1 };

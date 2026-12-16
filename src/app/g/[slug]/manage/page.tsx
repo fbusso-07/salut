@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatBookingDate } from "@/lib/booking";
 import { Suspense } from "react";
+import Loading from "@/components/Loading";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -22,7 +23,7 @@ export default function ManagePage(props: PageProps<"/g/[slug]/manage">) {
     <div className="min-h-screen bg-ivory text-ink">
       <SiteHeader />
       <main className="mx-auto w-full max-w-[820px] px-6 pt-2 pb-20">
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
+        <Suspense fallback={<Loading label="Loading…" />}>
           <Manage params={props.params} searchParams={props.searchParams} />
         </Suspense>
       </main>

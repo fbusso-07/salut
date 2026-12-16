@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { Suspense } from "react";
+import Loading from "@/components/Loading";
 import { notFound } from "next/navigation";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
@@ -16,7 +17,7 @@ export const metadata = { title: "A gift for you — Salut", robots: { index: fa
 export default function SurprisePage(props: PageProps<"/surprise/[token]">) {
   return (
     <div className="min-h-screen bg-forest text-ivory">
-      <Suspense fallback={<p className="p-10 text-center">Opening your gift…</p>}>
+      <Suspense fallback={<Loading label="Opening your gift…" tone="dark" />}>
         <SurpriseView params={props.params} searchParams={props.searchParams} />
       </Suspense>
     </div>

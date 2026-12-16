@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import Loading from "@/components/Loading";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import SignInButton from "@/components/SignInButton";
@@ -15,7 +16,7 @@ export default function MyGiftsPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-[820px] px-6 pt-2 pb-20">
         <h1 className="font-serif text-[44px] font-medium">My gifts</h1>
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
+        <Suspense fallback={<Loading label="Loading…" />}>
           <List />
         </Suspense>
       </main>

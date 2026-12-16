@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import Loading from "@/components/Loading";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ItemCard from "@/components/ItemCard";
@@ -45,7 +46,7 @@ export default function GiftsPage(props: PageProps<"/gifts">) {
           <Link href="/quiz" className="text-forest">Not sure? Let our AI suggest 3 gifts →</Link>
         </p>
         {/* The live part (filters + items from the database) streams in as soon as it's ready */}
-        <Suspense fallback={<p className="mt-10 text-muted">Loading the collection…</p>}>
+        <Suspense fallback={<Loading label="Loading the collection…" />}>
           <Catalog searchParams={props.searchParams} />
         </Suspense>
       </main>

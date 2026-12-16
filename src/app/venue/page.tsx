@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Loading from "@/components/Loading";
 import { formatBooking } from "@/lib/booking";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -35,7 +36,7 @@ export default function VenuePage() {
         <p className="m-0 max-w-[560px] leading-normal text-muted">
           Listing on Salut is free. Add great photos: they are the first thing a group looks at.
         </p>
-        <Suspense fallback={<p className="mt-10 text-muted">Loading your venues…</p>}>
+        <Suspense fallback={<Loading label="Loading your venues…" />}>
           <Venues />
         </Suspense>
       </main>

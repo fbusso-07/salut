@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import Loading from "@/components/Loading";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PhotoBox from "@/components/PhotoBox";
@@ -18,7 +19,7 @@ export default function StartPage(props: PageProps<"/start">) {
     <div className="min-h-screen bg-ivory text-ink">
       <SiteHeader />
       <main className="mx-auto w-full max-w-[1080px] px-8 pt-4 pb-20">
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
+        <Suspense fallback={<Loading label="Loading…" />}>
           <Start searchParams={props.searchParams} />
         </Suspense>
       </main>
@@ -34,7 +35,7 @@ function twoWeeksFromToday() {
   return d.toISOString().slice(0, 10);
 }
 
-type Row = { id: string; slug: string; title: string; city: string; country: string; tier: Tier; price_cents: number; photo_url: string | null };
+type Row = { id: string; slug: string; title: string; city: string; country: string; tier: Tier; kind: string; price_cents: number; guests: number; price_per_person_cents: number | null; min_guests: number; max_guests: number | null; photo_url: string | null };
 
 async function Start({ searchParams }: { searchParams: PageProps<"/start">["searchParams"] }) {
   const sp = await searchParams;
@@ -43,7 +44,7 @@ async function Start({ searchParams }: { searchParams: PageProps<"/start">["sear
 
   const { data: main } = await supabase
     .from("catalog_items")
-    .select("id, slug, title, city, country, tier, price_cents, photo_url")
+    .select("id, slug, title, city, country, tier, kind, price_cents, guests, price_per_person_cents, min_guests, max_guests, photo_url")
     .eq("slug", itemSlug)
     .eq("active", true)
     .maybeSingle<Row>();
@@ -68,15 +69,15 @@ async function Start({ searchParams }: { searchParams: PageProps<"/start">["sear
     );
   }
 
-  // Vote options: same country, similar price (±20%), so friends' amounts don't change
+  // Vote options: same country and kind. The form keeps only those within ±20% of the price
+  // for the chosen number of people, so friends' amounts don't change.
   const { data: alts } = await supabase
     .from("catalog_items")
-    .select("id, slug, title, city, country, tier, price_cents, photo_url")
+    .select("id, slug, title, city, country, tier, kind, price_cents, guests, price_per_person_cents, min_guests, max_guests, photo_url")
     .eq("active", true)
     .eq("country", main.country)
+    .eq("kind", main.kind)
     .neq("id", main.id)
-    .gte("price_cents", Math.round(main.price_cents * 0.8))
-    .lte("price_cents", Math.round(main.price_cents * 1.2))
     .order("price_cents");
 
   const deadline = twoWeeksFromToday();
@@ -88,7 +89,7 @@ async function Start({ searchParams }: { searchParams: PageProps<"/start">["sear
         <div className="flex flex-col gap-2 p-5">
           <div className="text-xs font-semibold text-gold"><TierBadge tier={main.tier} /></div>
           <div className="font-serif text-[28px] leading-tight">{main.title}</div>
-          <div className="text-sm text-muted">{main.city} · {formatUSD(main.price_cents)} all-inclusive</div>
+          <div className="text-sm text-muted">{main.city} · from {formatUSD(main.price_cents)} for {main.guests === 1 ? "1 person" : `${main.guests} people`}, all-inclusive</div>
           <Link href="/gifts" className="text-sm text-muted">Change gift</Link>
         </div>
       </aside>
@@ -98,8 +99,8 @@ async function Start({ searchParams }: { searchParams: PageProps<"/start">["sear
           <h1 className="mt-3 mb-0 font-serif text-[44px] leading-[1.05] font-medium">Set it up in one minute</h1>
         </div>
         <StartForm
-          main={{ id: main.id, title: main.title, city: main.city, tier: main.tier, price_cents: main.price_cents }}
-          alternatives={(alts ?? []).map((a) => ({ id: a.id, title: a.title, city: a.city, tier: a.tier as Tier, price_cents: a.price_cents }))}
+          main={main}
+          alternatives={(alts ?? []) as Row[]}
           defaultDeadline={deadline}
         />
       </div>

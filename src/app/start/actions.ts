@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { newGiftSlug } from "@/lib/gifts";
+import { clampGuests, priceForGuests } from "@/lib/catalog";
 
 export type StartState = { error?: string };
 
@@ -25,14 +26,17 @@ export async function createGift(_prev: StartState, form: FormData): Promise<Sta
   if (optionIds.length === 0) return { error: "Choose at least one gift." };
 
   // Prices come from the database, never from the form, so nobody can change them in the browser
-  const { data: items } = await supabase.from("catalog_items").select("id, price_cents").in("id", optionIds).eq("active", true);
+  const { data: items } = await supabase.from("catalog_items").select("id, kind, price_cents, guests, price_per_person_cents, min_guests, max_guests").in("id", optionIds).eq("active", true);
   if (!items || items.length !== optionIds.length) return { error: "One of the gifts is no longer available." };
-  const goal = Math.max(...items.map((i) => i.price_cents as number)); // enough for whichever option wins
+  // How many people will enjoy it (the selector). Each option is priced for that many people.
+  const main = items.find((i) => i.id === optionIds[0])!;
+  const guests = clampGuests(main, Number(form.get("guests") ?? main.guests));
+  const goal = Math.max(...items.map((i) => priceForGuests(i, guests))); // enough for whichever option wins
 
   const slug = newGiftSlug();
   const { data: gift, error } = await supabase
     .from("group_gifts")
-    .insert({ slug, organizer_id: user.id, recipient_name: recipient, occasion, mode, deadline, goal_cents: goal, expected_people: people })
+    .insert({ slug, organizer_id: user.id, recipient_name: recipient, occasion, mode, deadline, goal_cents: goal, expected_people: people, guests })
     .select("id")
     .single();
   if (error || !gift) return { error: "We couldn't create the gift. Please try again." };
