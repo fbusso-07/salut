@@ -102,3 +102,161 @@ html {
     padding-block: 112px;
   }
 }
+
+/* ------------------------------------------------------------------
+   Motion: subtle, one-shot, always off for prefers-reduced-motion
+   ------------------------------------------------------------------ */
+
+@layer components {
+  /* reveal: fades and rises when scrolled into view.
+     <RevealOnScroll/> (mounted once in layout) adds .is-visible.
+     Hidden only when scripts run, so content never stays invisible without JS. */
+  .reveal {
+    transition:
+      opacity 900ms cubic-bezier(0.2, 0.6, 0.2, 1),
+      translate 900ms cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .reveal:not(.is-visible) {
+      opacity: 0;
+      translate: 0 24px;
+    }
+  }
+
+  /* heart-pop: one-shot scale pulse (add the class when a heart is tapped) */
+  .heart-pop {
+    animation: salut-heart-pop 450ms cubic-bezier(0.3, 1.4, 0.5, 1) 1;
+  }
+
+  /* shimmer: one-shot gold light sweeping across the element */
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      color-mix(in srgb, var(--color-gold-light) 55%, transparent) 50%,
+      transparent 70%
+    );
+    translate: -100% 0;
+    animation: salut-shimmer 1400ms ease-out 200ms 1 forwards;
+  }
+
+  /* zoom-slow: the child image grows slightly while the parent is hovered */
+  .zoom-slow {
+    overflow: hidden;
+  }
+  .zoom-slow img {
+    transition: transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  .zoom-slow:hover img,
+  .zoom-slow:focus-visible img,
+  .zoom-slow:focus-within img {
+    transform: scale(1.05);
+  }
+
+  /* Home hero: three stacked photos. The first is always shown; the other two fade over it. */
+  .hero-slide-2,
+  .hero-slide-3 {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-slide-1 {
+      animation: salut-hero-drift 18s ease-out 1 both;
+    }
+    .hero-slide-2 {
+      animation: salut-hero-2 18s ease-in-out infinite;
+    }
+    .hero-slide-3 {
+      animation: salut-hero-3 18s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes salut-heart-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.28); }
+  65% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+
+@keyframes salut-shimmer {
+  to { translate: 100% 0; }
+}
+
+@keyframes salut-hero-drift {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+@keyframes salut-hero-2 {
+  0%, 30% { opacity: 0; }
+  37%, 70% { opacity: 1; }
+  77%, 100% { opacity: 0; }
+}
+
+@keyframes salut-hero-3 {
+  0%, 63% { opacity: 0; }
+  70%, 93% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Room for the phone tab bar, including the iPhone home indicator */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Page transitions (React <ViewTransition> in layout): a short, quiet crossfade */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(*) {
+  animation-duration: 280ms;
+}
+::view-transition-group(salut-tabbar) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(salut-tabbar) {
+  display: none;
+}
+::view-transition-new(salut-tabbar) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .heart-pop,
+  .shimmer::after {
+    animation: none;
+  }
+  .shimmer::after {
+    display: none;
+  }
+  .zoom-slow img {
+    transition: none;
+  }
+  .zoom-slow:hover img,
+  .zoom-slow:focus-visible img,
+  .zoom-slow:focus-within img {
+    transform: none;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

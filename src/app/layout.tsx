@@ -1,5 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Suspense, ViewTransition } from "react";
 import { Cormorant_Garamond, Inter } from "next/font/google";
+import TabBar from "@/components/TabBar";
+import RevealOnScroll from "@/components/RevealOnScroll";
+import { createClient } from "@/lib/supabase/server";
 import "./globals.css";
 
 // Fonts: elegant serif for titles, clean sans for text
@@ -18,10 +22,35 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Salut", type: "website" },
 };
 
+// viewport-fit=cover lets the phone tab bar sit above the iPhone home indicator (safe-area insets)
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#FAF7F0",
+};
+
+// Reads the signed-in person (if any) so the Profile tab can show their avatar
+async function TabBarWithUser() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const avatar = (user?.user_metadata?.avatar_url as string | undefined) ?? null;
+  const name = (user?.user_metadata?.full_name as string | undefined) ?? user?.email ?? "";
+  const initial = user ? name.trim().charAt(0).toUpperCase() || "S" : null;
+  return <TabBar avatar={avatar} initial={initial} />;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${cormorant.variable} ${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        {/* Quiet crossfade between pages where the browser supports View Transitions */}
+        <ViewTransition>{children}</ViewTransition>
+        <Suspense fallback={null}>
+          <TabBarWithUser />
+        </Suspense>
+        <RevealOnScroll />
+      </body>
     </html>
   );
 }

@@ -31,7 +31,8 @@ async function AccountShell({ children }: { children: React.ReactNode }) {
   }
 
   const items: NavItem[] = [
-    { href: "/account", label: "Overview" },
+    { href: "/account", label: "My profile" },
+    { href: "/account/wishlist", label: "Wishlist" },
     { href: "/account/gifts", label: "My gifts" },
     { href: "/account/settings", label: "Settings" },
     ...(ownsVenue ? [{ href: "/venue", label: "Venue panel" }] : []),

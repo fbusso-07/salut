@@ -10,6 +10,7 @@ import { getSameVenueOptions, getSurprise, giftPeople, recipientEmail } from "@/
 import { formatBooking } from "@/lib/booking";
 import { claimState } from "@/lib/claim";
 import ClaimBox from "./ClaimBox";
+import ShareMoment from "@/components/social/ShareMoment";
 import { maskEmail } from "@/lib/gifts";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canChoosePeople, formatUSD, peopleLabel } from "@/lib/catalog";
@@ -116,6 +117,9 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
               </a>
             </div>
           )}
+
+          {/* Social: after the experience, the recipient can share a Moment (ShareMoment renders nothing before) */}
+          <ShareMoment token={token} voucher={voucher} />
 
           {voucher.status !== "redeemed" && hasOptions && (
             <div className="flex flex-col gap-2 border-t border-line pt-4">

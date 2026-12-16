@@ -6,11 +6,13 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
-import ProgressBar from "@/components/ProgressBar";
 import { amountChips, maskEmail, minContributionCents } from "@/lib/gifts";
 import { formatUSD } from "@/lib/catalog";
 import PayForm from "./PayForm";
 import PayGate from "./PayGate";
+import PaySheet from "./PaySheet";
+import AnimatedProgress from "./AnimatedProgress";
+import Link from "next/link";
 import ContactCheck from "./ContactCheck";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -34,8 +36,9 @@ export async function generateMetadata({ params }: PageProps<"/g/[slug]">): Prom
 }
 
 export default function GiftPage(props: PageProps<"/g/[slug]">) {
+  // Phone: room at the bottom for the sticky "Chip in" bar when it is shown (PaySheet marks it with data-pay-bar)
   return (
-    <div className="min-h-screen bg-ivory text-ink">
+    <div className="min-h-screen bg-ivory text-ink max-lg:has-[[data-pay-bar]]:pb-[76px]">
       <SiteHeader />
       <main className="mx-auto w-full max-w-[720px] px-6 pt-2 pb-20">
         <Suspense fallback={<Loading label="Loading the gift…" />}>
@@ -84,6 +87,9 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
             Your payment of <b className="text-ivory">{formatUSD(justPaid.amount_cents)}</b> is confirmed. You don&apos;t need to do anything else.
           </p>
           <p className="m-0 text-sm text-[#D3DDD6]">Stripe sent you a receipt by email. The bar below updates in a few seconds.</p>
+          <Link href="/account/wishlist" className="mt-1 text-sm text-gold-light underline underline-offset-4 hover:text-ivory">
+            Make your own wishlist →
+          </Link>
         </section>
       )}
       <header className="flex flex-col gap-3 text-center">
@@ -125,18 +131,20 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
         )
       )}
 
-      <ProgressBar raised={raised} goal={gift.goal_cents} paidCount={paidCount} people={gift.expected_people} />
+      <AnimatedProgress raised={raised} goal={gift.goal_cents} paidCount={paidCount} people={gift.expected_people} celebrate={!!justPaid} />
 
 
       {gift.status === "collecting" ? (
         <section className="flex flex-col gap-4 border border-line bg-white p-5">
           <PayGate slug={gift.slug} justPaid={justPaid}>
-            <PayForm
-              slug={gift.slug}
-              chips={chips}
-              minCents={minCents}
-              options={gift.gift_options.map((o) => ({ id: o.id, title: o.catalog_items.title }))}
-            />
+            <PaySheet suggested={formatUSD(chips[0])}>
+              <PayForm
+                slug={gift.slug}
+                chips={chips}
+                minCents={minCents}
+                options={gift.gift_options.map((o) => ({ id: o.id, title: o.catalog_items.title }))}
+              />
+            </PaySheet>
           </PayGate>
           {contact?.recipient_email && <ContactCheck slug={gift.slug} masked={maskEmail(contact.recipient_email)} name={gift.recipient_name} />}
           <p className="m-0 text-center text-xs text-muted">

@@ -70,7 +70,7 @@ export default function Venues() {
         </section>
 
         {/* How it works for venues */}
-        <section className="section-wrap section-pad">
+        <section className="reveal section-wrap section-pad">
           <div className="mb-12 flex flex-col gap-4 md:mb-16">
             <div className="label-caps text-gold">How it works</div>
             <h2 className="m-0 font-serif text-[36px] leading-[1.05] font-medium md:text-[52px]">Three steps, no paperwork.</h2>
@@ -87,7 +87,7 @@ export default function Venues() {
         </section>
 
         {/* CTA */}
-        <section className="bg-forest text-ivory">
+        <section className="reveal bg-forest text-ivory">
           <div className="section-wrap section-pad flex flex-col items-center gap-8 text-center">
             <h2 className="m-0 max-w-[760px] font-serif text-[40px] leading-[1.05] font-medium md:text-[60px]">
               Your venue, on the most generous wish lists in town.

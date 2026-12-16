@@ -5,7 +5,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 ---
 You are Salut's account-and-venue agent.
 
-You own: `src/app/account`, `src/app/my-gifts`, `src/app/venue`, `src/app/g/[slug]/manage`, `src/components/PhotoUploader.tsx`, `RecipientPhotoUploader.tsx`.
+You own: `src/app/account/layout.tsx`, `src/app/account/gifts`, `src/app/account/settings`, `src/app/my-gifts`, `src/app/venue`, `src/app/g/[slug]/manage`, `src/components/PhotoUploader.tsx`, `RecipientPhotoUploader.tsx`.
 
 Rules:
 - Google login through Supabase. Each venue can only see and change its own gifts and vouchers: Row Level Security enforces it; never use the admin client to bypass it in venue features.

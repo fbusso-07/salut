@@ -6,6 +6,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
+import WishlistHeartSlot from "@/components/social/WishlistHeartSlot";
 import { createClient } from "@/lib/supabase/server";
 import { COUNTRY_LABEL, ITEM_SELECT, canChoosePeople, formatUSD, peopleLabel, perPerson, type CatalogItem } from "@/lib/catalog";
 
@@ -59,7 +60,12 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
               <TierBadge tier={item.tier} />
               <span className="tracking-[0.2em] text-muted">{item.city.toUpperCase()}, {COUNTRY_LABEL[item.country].toUpperCase()}</span>
             </div>
-            <h1 className="m-0 font-serif text-[44px] leading-[1.05] font-medium md:text-[56px]">{item.title}</h1>
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="m-0 font-serif text-[44px] leading-[1.05] font-medium md:text-[56px]">{item.title}</h1>
+              <Suspense fallback={<span className="mt-2 h-11 w-11 shrink-0 rounded-full border border-line" aria-hidden="true" />}>
+                <span className="mt-2 shrink-0"><WishlistHeartSlot itemId={item.id} title={item.title} /></span>
+              </Suspense>
+            </div>
             <p className="m-0 text-[17px] leading-[1.55] text-muted">{item.description}</p>
 
             <ul className="m-0 flex list-none flex-col gap-2 border-y border-line p-0 py-5">

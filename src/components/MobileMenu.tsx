@@ -5,8 +5,9 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 type NavLink = { href: string; label: string };
 
-// Phone-only menu button that opens a full-screen list of links.
-// children = the account links (signed in or not), rendered on the server.
+// Phone-only menu button that opens a full-screen list of secondary links
+// (the bottom tab bar already covers Home, Explore, Wishlist, My gifts and Profile).
+// children = Sign in / Sign out (and Venue panel for owners), rendered on the server.
 export default function MobileMenu({ links, children }: { links: NavLink[]; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
 
@@ -46,7 +47,7 @@ export default function MobileMenu({ links, children }: { links: NavLink[]; chil
         aria-controls={id}
         aria-label="Open menu"
         onClick={() => setOpen(true)}
-        className="-ml-2 flex h-10 w-10 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-ink"
+        className="-ml-2 flex h-10 w-10 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-current"
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
           <path d="M3 7h18M3 12h18M3 17h18" />
@@ -54,7 +55,7 @@ export default function MobileMenu({ links, children }: { links: NavLink[]; chil
       </button>
 
       {open && (
-        <div id={id} role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 overflow-y-auto bg-ivory">
+        <div id={id} role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 overflow-y-auto bg-ivory text-ink">
           <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center border-b border-line px-5 md:h-[84px] md:px-8">
             <button
               ref={closeRef}
@@ -94,9 +95,6 @@ export default function MobileMenu({ links, children }: { links: NavLink[]; chil
               </Link>
             ))}
             {children}
-            <Link href="/how-it-works#guarantee" onClick={close} className="label-caps mt-10 text-muted no-underline">
-              The Salut Guarantee
-            </Link>
           </nav>
         </div>
       )}

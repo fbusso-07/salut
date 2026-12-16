@@ -8,7 +8,16 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { href: "/how-it-works", label: "How it works" },
       { href: "/how-it-works#guarantee", label: "Salut Guarantee" },
+      { href: "/moments", label: "Moments" },
       { href: "/quiz", label: "Concierge" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { href: "/account", label: "My profile" },
+      { href: "/account/wishlist", label: "My wishlist" },
+      { href: "/account/settings", label: "Settings" },
     ],
   },
   {
@@ -40,7 +49,7 @@ export default function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-line bg-sand">
       <div className="section-wrap pt-16 pb-10 md:pt-24">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.2fr_2fr]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_2.6fr]">
           <div className="flex flex-col gap-4">
             <Link href="/" className="pl-[0.3em] font-serif text-[44px] leading-none font-semibold tracking-[0.3em] text-ink no-underline md:text-[64px]">
               SALUT
@@ -49,7 +58,7 @@ export default function SiteFooter() {
               Group gifts of real experiences and pieces to keep. Everyone chips in, Salut takes care of the rest.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 xl:grid-cols-5">
             {COLUMNS.map((col) => (
               <div key={col.title} className="flex flex-col gap-4">
                 <div className="label-caps text-ink">{col.title}</div>

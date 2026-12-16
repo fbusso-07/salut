@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { formatUSD } from "@/lib/catalog";
+import { OpenSheetOnMount } from "./PaySheet";
 
 // Remembers on this phone that you already paid, so you don't pay twice by mistake.
 // If someone else uses the same phone, they can still open the form.
@@ -38,5 +39,6 @@ export default function PayGate({ slug, justPaid, children }: { slug: string; ju
       </div>
     );
   }
-  return <>{children}</>;
+  // Reached via "Open the form": on a phone, open the sheet straight away
+  return <OpenSheetOnMount value={showForm}>{children}</OpenSheetOnMount>;
 }

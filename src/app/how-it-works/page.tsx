@@ -91,7 +91,7 @@ export default function HowItWorks() {
         </section>
 
         {/* Safety */}
-        <section id="safety" className="section-wrap section-pad">
+        <section id="safety" className="reveal section-wrap section-pad">
           <div className="mb-12 flex flex-col gap-4 md:mb-16">
             <div className="label-caps text-gold">Safety</div>
             <h2 className="m-0 max-w-[640px] font-serif text-[36px] leading-[1.05] font-medium md:text-[52px]">
@@ -109,7 +109,7 @@ export default function HowItWorks() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="border-t border-line bg-sand">
+        <section id="faq" className="reveal border-t border-line bg-sand">
           <div className="section-wrap section-pad grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
             <div className="flex flex-col gap-4">
               <div className="label-caps text-gold">FAQ</div>
@@ -133,7 +133,7 @@ export default function HowItWorks() {
         </section>
 
         {/* CTA */}
-        <section className="section-wrap section-pad flex flex-col items-center gap-8 text-center">
+        <section className="reveal section-wrap section-pad flex flex-col items-center gap-8 text-center">
           <h2 className="m-0 max-w-[720px] font-serif text-[40px] leading-[1.05] font-medium md:text-[60px]">Ready to give something unforgettable?</h2>
           <div className="flex flex-wrap justify-center gap-4">
             <Link href="/gifts" className="btn-primary">Browse the gifts</Link>
