@@ -9,11 +9,15 @@ export default async function UserMenu() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return <SignInButton />;
 
+  // Only accounts that manage a venue see the Venue panel link
+  const { count } = await supabase.from("venues").select("id", { count: "exact", head: true }).eq("owner_id", user.id);
+
   const name = (user.user_metadata?.full_name as string | undefined) ?? user.email ?? "You";
   const avatar = user.user_metadata?.avatar_url as string | undefined;
   return (
     <div className="flex items-center gap-4 text-sm">
-      <Link href="/venue" className="text-ink no-underline hover:text-forest">Venue panel</Link>
+      <Link href="/my-gifts" className="text-ink no-underline hover:text-forest">My gifts</Link>
+      {!!count && <Link href="/venue" className="text-ink no-underline hover:text-forest">Venue panel</Link>}
       <span className="flex items-center gap-2">
         {avatar && <img src={avatar} alt="" className="h-8 w-8 rounded-full" referrerPolicy="no-referrer" />}
         <span>{name.split(" ")[0]}</span>

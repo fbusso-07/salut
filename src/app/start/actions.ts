@@ -1,0 +1,46 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { newGiftSlug } from "@/lib/gifts";
+
+export type StartState = { error?: string };
+
+// Creates the group gift and its options, then sends the organizer to the share screen.
+export async function createGift(_prev: StartState, form: FormData): Promise<StartState> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Please sign in first." };
+
+  const recipient = String(form.get("recipient") ?? "").trim();
+  const occasion = String(form.get("occasion") ?? "").trim() || null;
+  const mode = form.get("mode") === "all_together" ? "all_together" : "for_recipient";
+  const deadline = String(form.get("deadline") ?? "");
+  const people = Number(form.get("people") ?? 10);
+  const optionIds = form.getAll("options").map(String).filter(Boolean).slice(0, 3);
+
+  if (!recipient) return { error: "Who is the gift for?" };
+  if (!deadline || new Date(deadline) < new Date(new Date().toDateString())) return { error: "Pick a date in the future." };
+  if (!Number.isInteger(people) || people < 2 || people > 100) return { error: "Friends must be between 2 and 100." };
+  if (optionIds.length === 0) return { error: "Choose at least one gift." };
+
+  // Prices come from the database, never from the form, so nobody can change them in the browser
+  const { data: items } = await supabase.from("catalog_items").select("id, price_cents").in("id", optionIds).eq("active", true);
+  if (!items || items.length !== optionIds.length) return { error: "One of the gifts is no longer available." };
+  const goal = Math.max(...items.map((i) => i.price_cents as number)); // enough for whichever option wins
+
+  const slug = newGiftSlug();
+  const { data: gift, error } = await supabase
+    .from("group_gifts")
+    .insert({ slug, organizer_id: user.id, recipient_name: recipient, occasion, mode, deadline, goal_cents: goal, expected_people: people })
+    .select("id")
+    .single();
+  if (error || !gift) return { error: "We couldn't create the gift. Please try again." };
+
+  const { error: optErr } = await supabase
+    .from("gift_options")
+    .insert(optionIds.map((item_id, i) => ({ gift_id: gift.id, item_id, position: i + 1 })));
+  if (optErr) return { error: "We couldn't save the gift options. Please try again." };
+
+  redirect(`/g/${slug}/manage?new=1`);
+}

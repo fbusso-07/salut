@@ -1,0 +1,106 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { createGift, type StartState } from "./actions";
+import { formatUSD, TIER_LABEL, type Tier } from "@/lib/catalog";
+
+type Option = { id: string; title: string; city: string; tier: Tier; price_cents: number };
+
+const inputCls = "w-full rounded border border-line bg-white px-4 py-3 text-base text-ink focus:border-forest focus:outline-none";
+const labelCls = "flex flex-col gap-2 text-sm font-medium";
+
+export default function StartForm({ main, alternatives, defaultDeadline }: { main: Option; alternatives: Option[]; defaultDeadline: string }) {
+  const [state, action, pending] = useActionState<StartState, FormData>(createGift, {});
+  const [recipient, setRecipient] = useState("");
+  const [mode, setMode] = useState<"for_recipient" | "all_together">("for_recipient");
+  const [people, setPeople] = useState(10);
+  const [extra, setExtra] = useState<string[]>([]);
+
+  const name = recipient.trim() || "them";
+  const each = Math.ceil(main.price_cents / Math.max(people, 1) / 100) * 100;
+
+  function toggleExtra(id: string) {
+    setExtra((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length < 2 ? [...cur, id] : cur));
+  }
+
+  return (
+    <form action={action} className="flex flex-col gap-7">
+      <input type="hidden" name="options" value={main.id} />
+      {extra.map((id) => <input key={id} type="hidden" name="options" value={id} />)}
+
+      <label className={labelCls}>
+        Who is the gift for?
+        <input name="recipient" required maxLength={60} placeholder="Sofía" className={inputCls} value={recipient} onChange={(e) => setRecipient(e.target.value)} />
+      </label>
+
+      <label className={labelCls}>
+        Occasion
+        <select name="occasion" className={inputCls} defaultValue="Birthday">
+          <option>Birthday</option>
+          <option>Anniversary</option>
+          <option>Graduation</option>
+          <option>Wedding</option>
+          <option>Farewell</option>
+          <option>Just because</option>
+        </select>
+      </label>
+
+      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+        <legend className="mb-2 text-sm font-medium">Who&apos;s going?</legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([
+            ["for_recipient", `A gift for ${name}`, `${name} enjoys it (with someone they choose).`],
+            ["all_together", "We all go together", "The group shares the experience."],
+          ] as const).map(([value, title, text]) => (
+            <label key={value} className={`flex cursor-pointer flex-col gap-1 rounded border p-4 ${mode === value ? "border-forest bg-forest/5" : "border-line bg-white"}`}>
+              <span className="flex items-center gap-2 font-medium">
+                <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} />
+                {title}
+              </span>
+              <span className="text-sm text-muted">{text}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className={labelCls}>
+          How many friends will chip in?
+          <input name="people" type="number" min={2} max={100} required className={inputCls} value={people} onChange={(e) => setPeople(Number(e.target.value))} />
+          <span className="text-xs font-normal text-muted">About {formatUSD(each)} each. Anyone can give more or less.</span>
+        </label>
+        <label className={labelCls}>
+          Collect until
+          <input name="deadline" type="date" required defaultValue={defaultDeadline} className={inputCls} />
+          <span className="text-xs font-normal text-muted">Salut sends the reminders, not you.</span>
+        </label>
+      </div>
+
+      {alternatives.length > 0 && (
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className="mb-1 text-sm font-medium">Let friends vote? <span className="font-normal text-muted">(optional, up to 2 more options at a similar price)</span></legend>
+          <p className="m-0 mb-2 text-sm text-muted">Friends vote with the same tap they pay. The most voted option wins; a tie goes to you.</p>
+          <div className="flex flex-col gap-2">
+            {alternatives.map((a) => (
+              <label key={a.id} className={`flex cursor-pointer items-center justify-between gap-3 rounded border px-4 py-3 ${extra.includes(a.id) ? "border-forest bg-forest/5" : "border-line bg-white"}`}>
+                <span className="flex items-center gap-3">
+                  <input type="checkbox" checked={extra.includes(a.id)} onChange={() => toggleExtra(a.id)} />
+                  <span>
+                    {a.title} <span className="text-sm text-muted">· {a.city} · {TIER_LABEL[a.tier]}</span>
+                  </span>
+                </span>
+                <span className="text-sm">{formatUSD(a.price_cents)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {state.error && <p className="m-0 text-red-800" role="alert">{state.error}</p>}
+
+      <button type="submit" disabled={pending} className="cursor-pointer rounded-full border-0 bg-forest px-[30px] py-[18px] text-base font-medium text-ivory hover:bg-ink disabled:opacity-60">
+        {pending ? "Creating…" : "Create the group gift"}
+      </button>
+    </form>
+  );
+}

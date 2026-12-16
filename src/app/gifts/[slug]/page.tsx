@@ -75,10 +75,12 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
               </div>
             </div>
 
-            {/* Creating the group gift arrives in step 4 */}
-            <span className="mt-2 rounded-full bg-forest px-[30px] py-[18px] text-center font-medium text-ivory opacity-60">
-              Start a group gift · coming soon
-            </span>
+            <Link
+              href={`/start?item=${item.slug}`}
+              className="mt-2 rounded-full bg-forest px-[30px] py-[18px] text-center font-medium text-ivory no-underline hover:bg-ink"
+            >
+              Start a group gift
+            </Link>
 
             {item.venues && (
               <p className="m-0 text-sm text-muted">

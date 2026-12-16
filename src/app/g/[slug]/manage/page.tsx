@@ -1,0 +1,127 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import ProgressBar from "@/components/ProgressBar";
+import CopyButton from "@/components/CopyButton";
+import SignInButton from "@/components/SignInButton";
+import { createClient } from "@/lib/supabase/server";
+import { formatUSD } from "@/lib/catalog";
+import { siteUrl, suggestedCents, whatsappShareUrl } from "@/lib/gifts";
+import { formatDeadline, getGiftBySlug } from "@/lib/giftData";
+
+// Screen 8: organizer panel. Share the link, see who paid (amounts private to the organizer), send reminders.
+
+export const metadata = { title: "Your group gift — Salut" };
+
+export default function ManagePage(props: PageProps<"/g/[slug]/manage">) {
+  return (
+    <div className="min-h-screen bg-ivory text-ink">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-[820px] px-6 pt-2 pb-20">
+        <Suspense fallback={<p className="text-muted">Loading…</p>}>
+          <Manage params={props.params} searchParams={props.searchParams} />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
+
+type Contribution = { id: string; contributor_name: string; amount_cents: number; note: string | null; created_at: string };
+
+async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/manage">["params"]; searchParams: PageProps<"/g/[slug]/manage">["searchParams"] }) {
+  const { slug } = await params;
+  const isNew = (await searchParams).new === "1";
+  const data = await getGiftBySlug(slug);
+  if (!data) notFound();
+  const { gift, raised, paidCount } = data;
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return (
+      <div className="flex flex-col items-start gap-4 pt-8">
+        <h1 className="m-0 font-serif text-[40px] font-medium">Sign in to manage this gift</h1>
+        <SignInButton next={`/g/${slug}/manage`} label="Continue with Google" />
+      </div>
+    );
+  }
+  if (user.id !== gift.organizer_id) {
+    return <p className="pt-8">Only the organizer can see this page. <Link href={`/g/${slug}`}>Open the gift</Link></p>;
+  }
+
+  // Security rules let only the organizer read these rows
+  const { data: rows } = await supabase
+    .from("contributions")
+    .select("id, contributor_name, amount_cents, note, created_at")
+    .eq("gift_id", gift.id)
+    .eq("status", "paid")
+    .order("created_at", { ascending: false });
+  const contributions = (rows ?? []) as Contribution[];
+
+  const link = `${siteUrl()}/g/${gift.slug}`;
+  const each = formatUSD(suggestedCents(gift.goal_cents, gift.expected_people));
+  const title = gift.gift_options[0]?.catalog_items.title ?? "a gift";
+  const invite = `We're giving ${gift.recipient_name} ${gift.gift_options.length > 1 ? "an unforgettable gift (vote for your favorite!)" : title.toLowerCase()} 🎁 Chip in here, about ${each} each, by ${formatDeadline(gift.deadline)}: ${link}`;
+  const reminder = `Quick reminder: we're ${formatUSD(Math.max(gift.goal_cents - raised, 0))} away from ${gift.recipient_name}'s gift. It takes one tap: ${link}`;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-2">
+        <div className="text-xs font-semibold tracking-[0.24em] text-gold">{isNew ? "YOUR GROUP GIFT IS READY" : "YOUR GROUP GIFT"}</div>
+        <h1 className="m-0 font-serif text-[40px] leading-[1.05] font-medium md:text-[48px]">
+          {gift.recipient_name}&apos;s {gift.occasion?.toLowerCase() ?? "gift"}
+        </h1>
+        <p className="m-0 text-muted">
+          {gift.gift_options.map((o) => o.catalog_items.title).join(" · ")} · collecting until {formatDeadline(gift.deadline)}
+        </p>
+      </header>
+
+      <ProgressBar raised={raised} goal={gift.goal_cents} paidCount={paidCount} people={gift.expected_people} />
+
+      <section className="flex flex-col gap-4 border border-line bg-white p-6">
+        <h2 className="m-0 font-serif text-[28px] font-medium">Share one link</h2>
+        <div className="break-all rounded bg-sand px-4 py-3 font-mono text-sm">{link}</div>
+        <div className="flex flex-wrap gap-3">
+          <a href={whatsappShareUrl(invite)} target="_blank" rel="noopener noreferrer" className="rounded-full bg-forest px-5 py-3 text-sm text-ivory no-underline hover:bg-ink">
+            Send on WhatsApp
+          </a>
+          <CopyButton text={link} label="Copy link" />
+          <Link href={`/g/${gift.slug}`} className="rounded-full border border-line px-5 py-3 text-sm text-ink no-underline">See what friends see</Link>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="m-0 font-serif text-[28px] font-medium">Who&apos;s in</h2>
+        {contributions.length === 0 ? (
+          <p className="m-0 text-muted">No one yet. Send the link and this list fills up by itself.</p>
+        ) : (
+          <ul className="m-0 flex list-none flex-col divide-y divide-line border border-line bg-white p-0">
+            {contributions.map((c) => (
+              <li key={c.id} className="flex justify-between gap-4 px-5 py-3">
+                <span>
+                  {c.contributor_name}
+                  {c.note && <span className="block text-sm text-muted">“{c.note}”</span>}
+                </span>
+                <span className="font-medium">{formatUSD(c.amount_cents)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="m-0 text-xs text-muted">Only you can see these amounts.</p>
+      </section>
+
+      <section className="flex flex-col gap-3 border border-line bg-white p-6">
+        <h2 className="m-0 font-serif text-[28px] font-medium">Nudge the group</h2>
+        <p className="m-0 text-sm text-muted">A friendly reminder, ready to paste in the group chat.</p>
+        <div className="rounded bg-sand px-4 py-3 text-sm">{reminder}</div>
+        <div className="flex gap-3">
+          <a href={whatsappShareUrl(reminder)} target="_blank" rel="noopener noreferrer" className="rounded-full bg-forest px-5 py-3 text-sm text-ivory no-underline hover:bg-ink">Send reminder</a>
+          <CopyButton text={reminder} />
+        </div>
+      </section>
+    </div>
+  );
+}
