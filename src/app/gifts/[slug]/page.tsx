@@ -28,7 +28,7 @@ export async function generateMetadata(props: PageProps<"/gifts/[slug]">) {
 
 export default function GiftDetail(props: PageProps<"/gifts/[slug]">) {
   return (
-    <div className="min-h-screen bg-ivory text-ink">
+    <div className="min-h-screen bg-ivory text-ink max-lg:has-[[data-pay-bar]]:pb-[84px]">
       <SiteHeader />
       <main className="section-wrap pt-4 pb-20 md:pt-8 md:pb-28">
         <Suspense fallback={<Loading variant="detail" label="Loading the gift" />}>
@@ -154,6 +154,16 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
             <Link href={`/start?item=${item.slug}`} className="btn-primary w-full">
               Start a group gift
             </Link>
+            {/* Phone: price + the main action always in reach (like Airbnb's Reserve bar) */}
+            <div data-pay-bar className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-4 border-t border-line bg-ivory/95 px-5 py-3 backdrop-blur-md lg:hidden">
+              <div className="flex flex-col leading-tight">
+                <span className="font-serif text-[22px] text-forest">{each} <span className="font-sans text-[12px] text-muted">each</span></span>
+                <span className="text-[12px] text-muted">{formatUSD(item.price_cents)} with 10 friends</span>
+              </div>
+              <Link href={`/start?item=${item.slug}`} className="btn-primary shrink-0 px-6">
+                Start a group gift
+              </Link>
+            </div>
             <p className="m-0 -mt-2 text-center text-[13px] text-muted">Takes a minute. Only you need an account.</p>
           </div>
 

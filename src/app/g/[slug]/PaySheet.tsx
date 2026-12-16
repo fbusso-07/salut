@@ -94,7 +94,7 @@ export default function PaySheet({ suggested, children }: { suggested: string; c
   return (
     <>
       {/* Phone: sticky bar above the tab bar (64px + safe area). data-pay-bar lets the page add bottom room for it (:has) */}
-      <div data-pay-bar className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-ivory/95 px-4 py-3 backdrop-blur-md lg:hidden">
+      <div data-pay-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory/95 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
         <button
           ref={triggerRef}
           type="button"

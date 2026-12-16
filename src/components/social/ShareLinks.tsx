@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "@/lib/toast";
 
 // "Share my wishlist": copy the link or open WhatsApp with a ready message.
 export default function ShareLinks({ url, text }: { url: string; text: string }) {
@@ -11,6 +12,7 @@ export default function ShareLinks({ url, text }: { url: string; text: string })
         type="button"
         onClick={async () => {
           await navigator.clipboard.writeText(url);
+          toast("Link copied ✓");
           setCopied(true);
           setTimeout(() => setCopied(false), 2000);
         }}

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { toggleWishlist } from "./actions";
+import { toast } from "@/lib/toast";
 
 // ♡ Save to my wishlist. Signed-out visitors are sent to Google sign-in and come back to this page.
 export default function WishlistHeart({ itemId, initialSaved, signedIn, title }: { itemId: string; initialSaved: boolean; signedIn: boolean; title: string }) {
@@ -31,6 +32,7 @@ export default function WishlistHeart({ itemId, initialSaved, signedIn, title }:
       if (r.error === "signin") return void signIn();
       setSaved(r.saved);
       if (r.error) setError(r.error);
+      else toast(r.saved ? "Saved to your wishlist ♡" : "Removed from your wishlist");
     });
   }
 

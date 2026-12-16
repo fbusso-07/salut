@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/g/[slug]">): Prom
   const data = await getGiftBySlug((await params).slug);
   if (!data) return { title: "A group gift on Salut" };
   const main = data.gift.gift_options[0]?.catalog_items;
-  const title = `Join ${data.gift.recipient_name}'s group gift on Salut`;
+  const title = `Join ${data.gift.recipient_name.trim().split(/\s+/)[0]}'s group gift on Salut`;
   const description = `${main?.title ?? "A special gift"}. Chip in what you want in one tap, no account needed.`;
   return {
     title,
@@ -106,7 +106,7 @@ function CheckIcon({ className = "" }: { className?: string }) {
 
 // Row of circles: one per friend who has paid (anonymous: the public page never shows names or amounts),
 // then dashed circles for the places still open. The person who just paid sees their own initial first.
-function WhoIsIn({ paidCount, people, you }: { paidCount: number; people: number; you: string | null }) {
+function WhoIsIn({ paidCount, people, you, collecting }: { paidCount: number; people: number; you: string | null; collecting: boolean }) {
   const shownPaid = Math.min(paidCount, 6);
   const extraPaid = paidCount - shownPaid;
   const open = Math.max(0, Math.min(people - paidCount, 6 - shownPaid));
@@ -137,7 +137,7 @@ function WhoIsIn({ paidCount, people, you }: { paidCount: number; people: number
         ) : (
           <>
             <b className="font-medium text-ink">{paidCount} {paidCount === 1 ? "friend is" : "friends are"} in</b>
-            {people > paidCount && <> · {people - paidCount} still to join</>}
+            {collecting && people > paidCount && <> · {people - paidCount} still to join</>}
           </>
         )}
       </p>
@@ -195,6 +195,8 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
 
   const together = gift.mode === "all_together";
   const collecting = gift.status === "collecting";
+  // First name only, like the big apps ("Joaquín", not "Joaquín Merajver"): warmer and fits on a phone
+  const first = gift.recipient_name.trim().split(/\s+/)[0] || gift.recipient_name;
 
   return (
     <div className="flex flex-col gap-10 md:gap-14">
@@ -224,10 +226,12 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
 
       <header className="flex max-w-[820px] flex-col gap-4 md:gap-5">
         <div className="label-caps text-gold">
-          {gift.occasion ?? "A gift"} <span aria-hidden="true">·</span> {together ? "We all go together" : `For ${gift.recipient_name}`}
+          {gift.occasion ?? "A gift"} <span aria-hidden="true">·</span> {together ? "We all go together" : `For ${first}`}
         </div>
         <h1 className="m-0 font-serif text-[42px] leading-[1.02] font-medium md:text-[64px] lg:text-[72px]">
-          {together ? `Let's celebrate ${gift.recipient_name} together` : `Let's give ${gift.recipient_name} something unforgettable`}
+          {!collecting && gift.status !== "cancelled"
+            ? together ? `We're celebrating ${first} together` : `${first}'s gift is on its way`
+            : together ? `Let's celebrate ${first} together` : `Let's give ${first} something unforgettable`}
         </h1>
         <p className="m-0 text-[16px] leading-relaxed text-muted md:text-[17px]">
           {collecting ? (
@@ -289,7 +293,7 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
 
           <section aria-label="Progress" className="flex flex-col gap-6">
             <AnimatedProgress raised={raised} goal={gift.goal_cents} paidCount={paidCount} people={gift.expected_people} celebrate={!!justPaid} />
-            <WhoIsIn paidCount={paidCount} people={gift.expected_people} you={justPaid?.name ?? null} />
+            <WhoIsIn paidCount={paidCount} people={gift.expected_people} you={justPaid?.name ?? null} collecting={collecting} />
           </section>
         </div>
 
@@ -341,7 +345,7 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
                     <div className="flex h-12 w-12 items-center justify-center rounded-full border border-gold-light text-gold-light"><CheckIcon /></div>
                     <div className="label-caps text-gold-light">Fully funded</div>
                     <h2 className="m-0 font-serif text-[34px] leading-[1.05] font-medium md:text-[40px]">
-                      {together ? "It's happening" : `${gift.recipient_name}'s gift is complete`}
+                      {together ? "It's happening" : `${first}'s gift is complete`}
                     </h2>
                     <p className="m-0 text-[15px] leading-relaxed text-ivory/80">Thank you to everyone who chipped in. Salut is booking it now.</p>
                     <Link

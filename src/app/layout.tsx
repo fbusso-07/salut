@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense, ViewTransition } from "react";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import TabBar from "@/components/TabBar";
+import Toaster from "@/components/Toaster";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import { Analytics } from "@vercel/analytics/next";
 import { createClient } from "@/lib/supabase/server";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <TabBarWithUser />
         </Suspense>
+        <Toaster />
         <RevealOnScroll />
         <Analytics />
       </body>

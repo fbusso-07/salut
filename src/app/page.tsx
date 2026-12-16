@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import MomentsStrip from "@/components/social/MomentsStrip";
+import { getPublicMoments } from "@/lib/socialData";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import TierBadge from "@/components/TierBadge";
@@ -22,7 +23,7 @@ const HERO: { slug: string; label: string }[] = [
 ];
 
 const experiences: Showcase[] = [
-  { tier: "prestige", slug: "private-chef-dinner-at-home", title: "Private chef dinner at home", text: "A menu designed for her, wine pairing, service included." },
+  { tier: "prestige", slug: "private-chef-dinner-at-home", title: "Private chef dinner at home", text: "A menu designed around them, wine pairing, service included." },
   { tier: "grand_cru", slug: "sunrise-balloon-flight", title: "Sunrise balloon flight", text: "Above the clouds at dawn, with a champagne breakfast after landing." },
   { tier: "reserve", slug: "spa-day-for-two-nyc", title: "Spa day", text: "Massages, thermal circuit and lunch, on a booked date." },
   { tier: "brut", slug: "tasting-menu-for-two-nyc", title: "Tasting menu", text: "Seven courses at a chef's table, drinks included." },
@@ -96,6 +97,23 @@ function MagazineTile({ item, big = false, className = "" }: { item: Showcase; b
   );
 }
 
+async function HomeMoments() {
+  const moments = await getPublicMoments(4);
+  if (moments.length === 0) return null;
+  return (
+    <section id="moments" className="border-t border-line">
+      <div className="section-wrap section-pad">
+        <SectionHead eyebrow="Salut Moments" title="Real gifts, really lived">
+          <Link href="/moments" className="label-caps text-ink underline underline-offset-[6px] decoration-line hover:text-gold">
+            See all moments
+          </Link>
+        </SectionHead>
+        <MomentsStrip />
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-ivory text-ink">
@@ -163,19 +181,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Salut Moments: real gifts shared by the people who received them */}
-      <section id="moments" className="reveal border-t border-line">
-        <div className="section-wrap section-pad">
-          <SectionHead eyebrow="Salut Moments" title="Real gifts, really lived">
-            <Link href="/moments" className="label-caps text-ink underline underline-offset-[6px] decoration-line hover:text-gold">
-              See all moments
-            </Link>
-          </SectionHead>
-          <Suspense fallback={<div className="h-[320px] animate-pulse bg-sand" />}>
-            <MomentsStrip />
-          </Suspense>
-        </div>
-      </section>
+      {/* Salut Moments: real gifts shared by the people who received them. Hidden until real Moments exist. */}
+      <Suspense fallback={null}>
+        <HomeMoments />
+      </Suspense>
 
       {/* Your Salut profile: wishlist + birthday reminders */}
       <section id="wishlist" className="reveal bg-sand">

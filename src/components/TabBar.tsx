@@ -47,7 +47,7 @@ const icons = {
 };
 
 export function hidesTabBar(pathname: string) {
-  return pathname === "/venue" || pathname.startsWith("/venue/") || pathname.startsWith("/surprise");
+  return pathname === "/venue" || pathname.startsWith("/venue/") || pathname.startsWith("/surprise") || /^\/g\/[^/]+\/?$/.test(pathname);
 }
 
 export default function TabBar({ avatar, initial }: { avatar?: string | null; initial?: string | null }) {
