@@ -89,7 +89,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
 
           {voucher.status !== "redeemed" && hasOptions && (
             <div className="flex flex-col gap-2 border-t border-line pt-4">
-              <span className="text-sm text-muted">Not quite right? See other ways to enjoy it at the same place.</span>
+              <span className="text-sm text-muted">Want to make it yours? Go with fewer or more people, or pick another experience at the same place.</span>
               <Link href={`/surprise/${token}/change`} className="w-fit rounded-full border border-forest px-5 py-2.5 text-sm font-medium text-forest no-underline hover:bg-forest hover:text-ivory">
                 Change my gift
               </Link>

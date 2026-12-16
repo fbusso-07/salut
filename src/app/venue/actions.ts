@@ -42,8 +42,16 @@ export async function addItem(_prev: VenueState, form: FormData): Promise<VenueS
   if (!venue) return { error: "Venue not found." };
   const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-${Math.random().toString(36).slice(2, 6)}`;
 
+  // "Version of" links sizes of the same experience (used by Change my gift). Empty = a new experience.
+  const versionOf = String(form.get("version_of") ?? "");
+  let family = slug;
+  if (versionOf) {
+    const { data: base } = await supabase.from("catalog_items").select("family, slug").eq("id", versionOf).eq("venue_id", venueId).single();
+    if (base) family = base.family ?? base.slug;
+  }
+
   const { error } = await supabase.from("catalog_items").insert({
-    slug, venue_id: venueId, kind, tier, title, description, includes, city: venue.city, country: venue.country, price_cents: price, guests,
+    slug, family, venue_id: venueId, kind, tier, title, description, includes, city: venue.city, country: venue.country, price_cents: price, guests,
   });
   if (error) return { error: "Couldn't publish. Is this your venue?" };
   revalidatePath("/venue");

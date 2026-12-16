@@ -32,7 +32,7 @@ export function EditItemForm({ id, price, description, active }: { id: string; p
   );
 }
 
-export function AddItemForm({ venueId }: { venueId: string }) {
+export function AddItemForm({ venueId, items }: { venueId: string; items: { id: string; title: string }[] }) {
   const [state, action, pending] = useActionState<VenueState, FormData>(addItem, {});
   const [open, setOpen] = useState(false);
   if (!open) {
@@ -48,6 +48,12 @@ export function AddItemForm({ venueId }: { venueId: string }) {
       <div className="font-serif text-[22px]">New gift</div>
       <input name="title" required maxLength={80} placeholder="Title, e.g. Sunset dinner for two" className={inputCls} />
       <textarea name="description" required rows={3} maxLength={400} placeholder="What makes it special" className={inputCls} />
+      <label className="text-xs text-muted">Is it a different size of a gift you already have?
+        <select name="version_of" className={inputCls} defaultValue="">
+          <option value="">No, it&apos;s a new experience</option>
+          {items.map((i) => <option key={i.id} value={i.id}>Yes, a version of: {i.title}</option>)}
+        </select>
+      </label>
       <input name="includes" placeholder="What's included, separated by commas" className={inputCls} />
       <div className="grid grid-cols-2 gap-2">
         <select name="kind" className={inputCls} defaultValue="experience"><option value="experience">Experience</option><option value="product">Gift to keep</option></select>

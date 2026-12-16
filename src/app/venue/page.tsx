@@ -143,7 +143,7 @@ async function Venues() {
                 </div>
               </div>
             ))}
-            <AddItemForm venueId={v.id} />
+            <AddItemForm venueId={v.id} items={v.catalog_items.map((i) => ({ id: i.id, title: i.title }))} />
           </div>
         </section>
       ))}
