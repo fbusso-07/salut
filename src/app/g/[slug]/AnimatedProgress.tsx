@@ -62,7 +62,7 @@ export default function AnimatedProgress({
           <span className="sr-only">{formatUSD(raised)} of {formatUSD(goal)}</span>
           <span aria-hidden="true">
             <b className="text-ink tabular-nums">
-              <span className="motion-reduce:hidden [@media(scripting:none)]:hidden">{formatUSD(done ? raised : Math.round(raised * eased))}</span>
+              <span className="motion-reduce:hidden [@media(scripting:none)]:hidden">{formatUSD(done ? raised : Math.round((raised * eased) / 100) * 100)}</span>
               <span className="hidden motion-reduce:inline [@media(scripting:none)]:inline">{formatUSD(raised)}</span>
             </b>{" "}
             of {formatUSD(goal)}

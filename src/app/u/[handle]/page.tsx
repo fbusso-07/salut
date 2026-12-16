@@ -57,7 +57,7 @@ async function Profile({ params }: { params: PageProps<"/u/[handle]">["params"] 
           {cover && <img src={cover} alt="" className="h-full w-full object-cover opacity-90" />}
           <div className="absolute inset-0 bg-gradient-to-t from-[color-mix(in_srgb,var(--color-ink)_45%,transparent)] to-transparent" />
         </div>
-        <div className="-mt-12 flex flex-col gap-3 px-2 md:-mt-14 md:px-6">
+        <div className="relative z-10 -mt-12 flex flex-col gap-3 px-2 md:-mt-14 md:px-6">
           <Avatar name={name} url={p.avatar_url} size={104} />
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="m-0 font-serif text-[40px] leading-[1.05] font-medium md:text-[52px]">{name}</h1>

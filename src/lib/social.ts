@@ -91,6 +91,13 @@ export function parseHandle(raw: string) {
 }
 
 // "Caro, Juli and 6 more" (first names only)
+// "franco busso" -> "Franco Busso" (names typed all lowercase look careless on a luxury page; mixed case is kept)
+export function niceName(name: string) {
+  const t = name.trim();
+  if (t !== t.toLowerCase()) return t;
+  return t.replace(/(^|[\s'-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
+}
+
 export function giversText(names: string[]) {
   const first = names.map((n) => n.trim().split(/\s+/)[0]).filter(Boolean);
   if (first.length === 0) return "friends";

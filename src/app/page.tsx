@@ -5,6 +5,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import TierBadge from "@/components/TierBadge";
 import ItemPhoto from "@/components/ItemPhoto";
+import ItemPrice from "@/components/ItemPrice";
 import type { Tier } from "@/lib/catalog";
 
 // Home. Layout follows the approved sketch: full-screen photo hero, magazine grid, Moments,
@@ -12,7 +13,7 @@ import type { Tier } from "@/lib/catalog";
 // The cards are showcase examples (texts fixed here); photos come from Supabase Storage via ItemPhoto,
 // so every slug below must exist in catalog_items. The full live catalog is at /gifts.
 
-type Showcase = { slug: string; tier: Tier; title: string; text: string; from: string; each: string };
+type Showcase = { slug: string; tier: Tier; title: string; text: string };
 
 const HERO: { slug: string; label: string }[] = [
   { slug: "private-chef-dinner-at-home", label: "Private chef dinner at home" },
@@ -21,17 +22,17 @@ const HERO: { slug: string; label: string }[] = [
 ];
 
 const experiences: Showcase[] = [
-  { tier: "prestige", slug: "private-chef-dinner-at-home", title: "Private chef dinner at home", text: "A menu designed for her, wine pairing, service included.", from: "US$1,500", each: "US$150" },
-  { tier: "grand_cru", slug: "sunrise-balloon-flight", title: "Sunrise balloon flight", text: "For two, with a champagne breakfast after landing.", from: "US$600", each: "US$60" },
-  { tier: "reserve", slug: "spa-day-for-two-nyc", title: "Spa day for two", text: "Massages, thermal circuit and lunch, on a booked date.", from: "US$300", each: "US$30" },
-  { tier: "brut", slug: "tasting-menu-for-two-nyc", title: "Tasting menu for two", text: "Seven courses at a chef's table, drinks included.", from: "US$150", each: "US$15" },
+  { tier: "prestige", slug: "private-chef-dinner-at-home", title: "Private chef dinner at home", text: "A menu designed for her, wine pairing, service included." },
+  { tier: "grand_cru", slug: "sunrise-balloon-flight", title: "Sunrise balloon flight", text: "Above the clouds at dawn, with a champagne breakfast after landing." },
+  { tier: "reserve", slug: "spa-day-for-two-nyc", title: "Spa day", text: "Massages, thermal circuit and lunch, on a booked date." },
+  { tier: "brut", slug: "tasting-menu-for-two-nyc", title: "Tasting menu", text: "Seven courses at a chef's table, drinks included." },
 ];
 
 const products: Showcase[] = [
-  { tier: "prestige", slug: "fine-swiss-watch", title: "Fine Swiss watch", text: "Engraved on the back with a line from the group.", from: "US$1,500", each: "US$150" },
-  { tier: "grand_cru", slug: "leather-weekender-bag", title: "Leather weekender", text: "Full-grain leather, her initials stamped in gold.", from: "US$600", each: "US$60" },
-  { tier: "reserve", slug: "cashmere-robe", title: "Cashmere robe", text: "Pure cashmere in ivory, made to last for years.", from: "US$300", each: "US$30" },
-  { tier: "brut", slug: "champagne-and-crystal-set", title: "Champagne and crystal", text: "A vintage bottle and two hand-cut flutes.", from: "US$150", each: "US$15" },
+  { tier: "prestige", slug: "fine-swiss-watch", title: "Fine Swiss watch", text: "Engraved on the back with a line from the group." },
+  { tier: "grand_cru", slug: "leather-weekender-bag", title: "Leather weekender", text: "Full-grain leather, her initials stamped in gold." },
+  { tier: "reserve", slug: "cashmere-robe", title: "Cashmere robe", text: "Pure cashmere in ivory, made to last for years." },
+  { tier: "brut", slug: "champagne-and-crystal-set", title: "Champagne and crystal", text: "A vintage bottle and two hand-cut flutes." },
 ];
 
 const steps = [
@@ -80,9 +81,15 @@ function MagazineTile({ item, big = false, className = "" }: { item: Showcase; b
         <div className={`font-serif leading-[1.05] ${big ? "text-[34px] md:text-[48px]" : "text-[28px] md:text-[32px]"}`}>{item.title}</div>
         {big && <p className="m-0 max-w-[420px] text-[15px] leading-relaxed text-ivory/85">{item.text}</p>}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ivory/25 pt-3 text-[13px] tracking-[0.02em] text-ivory/90">
-          <span>From {item.from}</span>
-          <span aria-hidden="true" className="text-gold-light">·</span>
-          <span>{item.each} each for 10 friends</span>
+          <ItemPrice slug={item.slug}>
+            {(from, each) => (
+              <>
+                <span>From {from}</span>
+                <span aria-hidden="true" className="text-gold-light">·</span>
+                <span>{each} each for 10 friends</span>
+              </>
+            )}
+          </ItemPrice>
         </div>
       </div>
     </Link>
@@ -246,7 +253,7 @@ export default function Home() {
                   </div>
                   <div className="font-serif text-[21px] leading-[1.1] md:text-[26px]">{p.title}</div>
                   <div className="text-[13px] text-muted">
-                    From {p.from} · <span className="font-medium text-forest">{p.each} each</span>
+                    <ItemPrice slug={p.slug}>{(from, each) => <>From {from} · <span className="font-medium text-forest">{each} each</span></>}</ItemPrice>
                   </div>
                 </div>
               </Link>

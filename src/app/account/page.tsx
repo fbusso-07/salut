@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Loading from "@/components/Loading";
 import { getAccount } from "./data";
 import { siteUrl } from "@/lib/gifts";
-import { LEVEL_LABEL, LEVEL_RANK, birthdayLabel, levelFor, nextLevelText, type Level } from "@/lib/social";
+import { niceName, LEVEL_LABEL, LEVEL_RANK, birthdayLabel, levelFor, nextLevelText, type Level } from "@/lib/social";
 import { fundedGiftsOrganized, getOrganizerMoments, getPerks, getWishlist, giftsChippedIn, type Perk } from "@/lib/socialData";
 import { Avatar, LevelBadge, MomentsGrid, WishlistRow } from "@/components/social/ui";
 import ShareLinks from "@/components/social/ShareLinks";
@@ -48,7 +48,7 @@ async function MyProfile() {
     getPerks(),
   ]);
   const profile = (data as ProfileRow | null) ?? null;
-  const name = profile?.full_name?.trim() || (user.user_metadata?.full_name as string | undefined) || user.email?.split("@")[0] || "You";
+  const name = niceName(profile?.full_name?.trim() || (user.user_metadata?.full_name as string | undefined) || user.email?.split("@")[0] || "You");
   const handle = profile?.handle ?? null;
   const isPublic = profile?.profile_public !== false;
   const level = levelFor(funded);

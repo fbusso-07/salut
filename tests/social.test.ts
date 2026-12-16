@@ -78,3 +78,10 @@ test("a Moment needs the experience to have happened", () => {
   assert.equal(experienceHappened({ status: "booked", booking_at: "2026-12-20T20:00:00Z" }, now), false);
   assert.equal(experienceHappened({ status: "issued", booking_at: null }, now), false);
 });
+
+test("niceName capitalizes all-lowercase names only", async () => {
+  const { niceName } = await import("../src/lib/social");
+  assert.equal(niceName("franco busso"), "Franco Busso");
+  assert.equal(niceName("maría josé o'neil"), "María José O'Neil");
+  assert.equal(niceName("Juan de la Torre"), "Juan de la Torre");
+});

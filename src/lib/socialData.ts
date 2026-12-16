@@ -2,7 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ITEM_SELECT, type CatalogItem } from "@/lib/catalog";
-import { experienceHappened, giversText, type LevelKey } from "@/lib/social";
+import { experienceHappened, giversText, niceName, type LevelKey } from "@/lib/social";
 
 // Server-side reads for the social layer. Public pages read with the admin client and return only
 // what anyone may see (never emails, amounts or private Moments).
@@ -26,10 +26,10 @@ export async function getPublicProfile(handle: string): Promise<PublicProfile | 
 }
 
 export function displayName(p: { full_name: string | null; handle: string }) {
-  return p.full_name?.trim() || `@${p.handle}`;
+  return p.full_name?.trim() ? niceName(p.full_name) : `@${p.handle}`;
 }
 export function firstName(p: { full_name: string | null; handle: string }) {
-  return p.full_name?.trim().split(/\s+/)[0] || `@${p.handle}`;
+  return p.full_name?.trim() ? niceName(p.full_name).split(/\s+/)[0] : `@${p.handle}`;
 }
 
 export type WishlistEntry = { id: string; created_at: string; item: CatalogItem };
