@@ -72,7 +72,7 @@ function SectionHead({ eyebrow, title, children }: { eyebrow: string; title: str
 function MagazineTile({ item, big = false, className = "" }: { item: Showcase; big?: boolean; className?: string }) {
   return (
     <Link href={`/gifts/${item.slug}`} className={`zoom-slow group relative block min-w-0 bg-sand text-ivory no-underline ${className}`}>
-      <ItemPhoto slug={item.slug} label={item.title} className="absolute inset-0 h-full" />
+      <ItemPhoto slug={item.slug} label={item.title} className="absolute inset-0 h-full" loading="lazy" sizes="(min-width: 1024px) 50vw, 100vw" />
       <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/15 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2.5 p-6 md:p-8">
         <div className="text-[11px] text-gold-light">
@@ -106,7 +106,7 @@ export default function Home() {
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           {HERO.map((h, i) => (
             <div key={h.slug} className={`hero-slide-${i + 1} absolute inset-0`}>
-              <ItemPhoto slug={h.slug} label={h.label} className="h-full" />
+              <ItemPhoto slug={h.slug} label={h.label} className="h-full" priority={i === 0} loading={i === 0 ? undefined : "lazy"} />
             </div>
           ))}
           <div className="absolute inset-0 bg-linear-to-b from-ink/55 via-ink/10 to-transparent" />
@@ -210,7 +210,7 @@ export default function Home() {
       <section id="how" className="reveal section-wrap section-pad">
         <SectionHead eyebrow="How it works" title="Three steps, one unforgettable gift">
           <Link href="/how-it-works" className="label-caps text-ink underline underline-offset-[6px] decoration-line hover:text-gold">
-            Learn more
+            How Salut works
           </Link>
         </SectionHead>
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
@@ -245,7 +245,7 @@ export default function Home() {
             {products.map((p) => (
               <Link key={p.slug} href={`/gifts/${p.slug}`} className="group flex min-w-0 flex-col gap-4 text-ink no-underline">
                 <div className="zoom-slow relative aspect-[4/5] bg-sand">
-                  <ItemPhoto slug={p.slug} label={p.title} className="absolute inset-0 h-full" />
+                  <ItemPhoto slug={p.slug} label={p.title} className="absolute inset-0 h-full" loading="lazy" sizes="(min-width: 1024px) 33vw, 50vw" />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <div className="text-[10px] font-semibold text-gold md:text-[11px]">

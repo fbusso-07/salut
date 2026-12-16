@@ -38,7 +38,7 @@ export function WishlistRow({ item, action }: { item: CatalogItem; action?: Reac
   return (
     <li className="flex gap-4 border-b border-line py-4 last:border-b-0">
       <Link href={`/gifts/${item.slug}`} className="zoom-slow block h-24 w-24 shrink-0 overflow-hidden md:h-28 md:w-32">
-        <PhotoBox src={item.photo_url} label={item.title} className="h-full" />
+        <PhotoBox src={item.photo_url} label={item.title} className="h-full" loading="lazy" sizes="(min-width: 1024px) 33vw, 100vw" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="text-[11px] font-semibold text-gold"><TierBadge tier={item.tier} withTagline={false} /></div>
@@ -63,7 +63,7 @@ export function WishlistCard({ item, overlay }: { item: CatalogItem; overlay?: R
           aria-hidden="true"
           className="zoom-slow relative block aspect-[4/5] bg-sand"
         >
-          <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" />
+          <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" loading="lazy" sizes="(min-width: 1024px) 33vw, 100vw" />
         </Link>
         {overlay && <div className="absolute top-2.5 right-2.5">{overlay}</div>}
       </div>

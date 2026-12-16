@@ -49,7 +49,7 @@ async function Gifts() {
                 <li key={item.id} className="border border-line bg-white p-4 md:p-5">
                   <div className="grid grid-cols-[88px_1fr] gap-4 md:grid-cols-[128px_1fr_auto] md:gap-6">
                     <div className={`relative aspect-square overflow-hidden bg-sand md:aspect-[4/3] ${item.active ? "" : "opacity-60"}`}>
-                      <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" />
+                      <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" loading="lazy" sizes="(min-width: 1024px) 33vw, 100vw" />
                     </div>
                     <div className="flex min-w-0 flex-col gap-1.5">
                       <div className="text-[10px] font-semibold text-gold md:text-[11px]"><TierBadge tier={item.tier} withTagline={false} /></div>

@@ -114,7 +114,7 @@ async function List() {
               className="group grid grid-cols-1 border border-line bg-white text-ink no-underline transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest md:grid-cols-[260px_1fr]"
             >
               <div className="zoom-slow relative aspect-[16/9] bg-sand md:aspect-auto md:min-h-[220px]">
-                <PhotoBox src={photo} label={title} className="absolute inset-0 h-full" />
+                <PhotoBox src={photo} label={title} className="absolute inset-0 h-full" loading="lazy" sizes="(min-width: 1024px) 33vw, 100vw" />
                 <span className={`absolute top-3 left-3 rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase shadow-[0_1px_6px_rgba(20,20,20,0.12)] ${status.cls}`}>
                   {status.label}
                 </span>

@@ -168,7 +168,7 @@ export default function QuizForm() {
             {state.picks.map((p) => (
               <article key={p.slug} className="flex min-w-0 flex-col gap-5">
                 <Link href={`/gifts/${p.slug}`} className={`zoom-slow relative block aspect-[4/5] bg-sand ${focusRing}`}>
-                  <PhotoBox src={p.photo_url} label={p.title} className="absolute inset-0 h-full" />
+                  <PhotoBox src={p.photo_url} label={p.title} className="absolute inset-0 h-full" loading="lazy" sizes="(min-width: 1024px) 33vw, 100vw" />
                 </Link>
                 <div className="flex grow flex-col gap-3">
                   <div className="text-[11px] font-semibold text-gold">

@@ -76,7 +76,7 @@ async function Change({ params }: { params: PageProps<"/surprise/[token]/change"
         </div>
         <div className="flex items-center gap-4 border border-line bg-white p-4">
           <div className="relative h-20 w-20 shrink-0 bg-sand">
-            <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" />
+            <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" loading="lazy" sizes="(min-width: 1024px) 33vw, 100vw" />
           </div>
           <div className="flex min-w-0 flex-col gap-1">
             <span className="label-caps text-muted">Your gift today</span>
@@ -126,7 +126,7 @@ async function Change({ params }: { params: PageProps<"/surprise/[token]/change"
               return (
                 <article key={o.id} className="group flex min-w-0 flex-col border border-line bg-white">
                   <div className="zoom-slow relative aspect-[4/3] bg-sand">
-                    <PhotoBox src={o.photo_url} label={o.title} className="absolute inset-0 h-full" />
+                    <PhotoBox src={o.photo_url} label={o.title} className="absolute inset-0 h-full" loading="lazy" sizes="(min-width: 1024px) 33vw, 100vw" />
                   </div>
                   <div className="flex grow flex-col gap-3 p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-gold">

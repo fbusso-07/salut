@@ -127,7 +127,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
       <section className="relative isolate flex min-h-[92svh] flex-col overflow-hidden bg-ink text-ivory">
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           <div className="hero-slide-1 absolute inset-0">
-            <PhotoBox src={item.photo_url} label={item.title} className="h-full" />
+            <PhotoBox src={item.photo_url} label={item.title} className="h-full" priority />
           </div>
           <div className="absolute inset-0 bg-linear-to-b from-ink/60 via-ink/10 to-transparent" />
           <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/45 to-ink/10" />
@@ -200,7 +200,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
           {/* The experience itself */}
           <div className="reveal flex min-w-0 flex-col gap-6">
             <div className="zoom-slow relative aspect-[4/3] bg-sand lg:aspect-[4/5]">
-              <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" />
+              <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" loading="lazy" sizes="(min-width: 1024px) 50vw, 100vw" />
             </div>
             <div className="flex flex-col gap-4">
               <div className="text-[11px] font-medium text-gold">

@@ -9,13 +9,15 @@ const getPhotos = cache(async () => {
   return new Map((data ?? []).map((r) => [r.slug as string, r.photo_url as string | null]));
 });
 
-async function Photo({ slug, label, className }: { slug: string; label: string; className?: string }) {
+type Props = { slug: string; label: string; className?: string; sizes?: string; priority?: boolean; loading?: "lazy" | "eager" };
+
+async function Photo({ slug, ...rest }: Props) {
   const photos = await getPhotos();
-  return <PhotoBox src={photos.get(slug) ?? null} label={label} className={className} />;
+  return <PhotoBox src={photos.get(slug) ?? null} {...rest} />;
 }
 
 // Photo of a catalog item by its slug; shows the placeholder while loading or if there is no photo yet
-export default function ItemPhoto(props: { slug: string; label: string; className?: string }) {
+export default function ItemPhoto(props: Props) {
   return (
     <Suspense fallback={<PhotoBox src={null} label={props.label} className={props.className} />}>
       <Photo {...props} />

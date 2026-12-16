@@ -11,7 +11,7 @@ export default function GiftCard({ item, eager = false }: { item: CatalogItem; e
       className="group flex min-w-0 flex-col gap-5 text-ink no-underline focus-visible:outline-none"
     >
       <div className="zoom-slow relative aspect-[4/5] bg-sand ring-forest ring-offset-4 ring-offset-ivory group-focus-visible:ring-2">
-        <PhotoBox src={item.photo_url} label={item.title} loading={eager ? undefined : "lazy"} className="absolute inset-0 h-full" />
+        <PhotoBox src={item.photo_url} label={item.title} loading={eager ? undefined : "lazy"} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="absolute inset-0 h-full" />
         <span className="label-caps absolute top-4 left-4 bg-ivory px-3 py-1.5 text-[10px] text-ink">
           {item.kind === "experience" ? "Experience" : "Gift to keep"}
         </span>

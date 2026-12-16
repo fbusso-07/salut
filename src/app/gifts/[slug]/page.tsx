@@ -21,7 +21,9 @@ async function getItem(slug: string) {
 
 export async function generateMetadata(props: PageProps<"/gifts/[slug]">) {
   const item = await getItem((await props.params).slug);
-  return { title: item ? `${item.title} — Salut` : "Salut" };
+  return item
+    ? { title: `${item.title} — Salut`, description: item.description?.slice(0, 155) || "A group gift on Salut: friends chip in, Salut books it." }
+    : { title: "Salut" };
 }
 
 export default function GiftDetail(props: PageProps<"/gifts/[slug]">) {
@@ -111,7 +113,7 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
         {/* Photo: full-bleed on phones */}
         <div className="-mx-5 md:mx-0 lg:col-start-1 lg:row-start-1">
           <div className="relative aspect-[4/3] bg-sand md:aspect-[3/2] lg:aspect-[4/5]">
-            <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" />
+            <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" priority sizes="(min-width: 1024px) 60vw, 100vw" />
           </div>
         </div>
 

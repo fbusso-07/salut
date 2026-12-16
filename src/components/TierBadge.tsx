@@ -21,7 +21,7 @@ export default function TierBadge({ tier, withTagline = true, className = "" }: 
     <span className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 ${className}`}>
       <span className="tracking-[0.2em]">{TIER_LABEL[tier].toUpperCase()}</span>
       <TierDots tier={tier} />
-      {withTagline && <span className="font-normal tracking-normal opacity-80">· {TIER_TAGLINE[tier]}</span>}
+      {withTagline && <span className="font-normal tracking-normal">· {TIER_TAGLINE[tier]}</span>}
     </span>
   );
 }
