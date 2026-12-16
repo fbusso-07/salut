@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, PDFName, PDFString, StandardFonts, rgb, type PDFPage } from "pdf-lib";
 import QRCode from "qrcode";
 import { getSurprise, giftPeople } from "@/lib/surprise";
 import { formatUSD, peopleLabel } from "@/lib/catalog";
@@ -16,6 +16,21 @@ const IVORY = rgb(0xfa / 255, 0xf7 / 255, 0xf0 / 255);
 
 // The built-in PDF fonts only know Latin characters: drop anything else so the PDF never fails.
 const safe = (t: string) => t.replace(/[→←✓]/g, "").replace(/[^\x20-\xFF–—‘’“”•]/g, "");
+
+// A clickable link inside the PDF (opens in the phone's or computer's browser / Maps app).
+function addLink(pdf: PDFDocument, page: PDFPage, url: string, x: number, y: number, w: number, h: number) {
+  const annot = pdf.context.obj({
+    Type: "Annot",
+    Subtype: "Link",
+    Rect: [x, y, x + w, y + h],
+    Border: [0, 0, 0],
+    A: { Type: "Action", S: "URI", URI: PDFString.of(url) },
+  });
+  const ref = pdf.context.register(annot);
+  const annots = page.node.lookup(PDFName.of("Annots"));
+  if (annots && "push" in annots) (annots as unknown as { push: (r: typeof ref) => void }).push(ref);
+  else page.node.set(PDFName.of("Annots"), pdf.context.obj([ref]));
+}
 
 export async function GET(_req: Request, ctx: RouteContext<"/surprise/[token]/ticket">) {
   const { token } = await ctx.params;
@@ -79,6 +94,17 @@ export async function GET(_req: Request, ctx: RouteContext<"/surprise/[token]/ti
     page.drawText(label.toUpperCase(), { x: M, y, size: 8.5, font: bold, color: GOLD });
     page.drawText(safe(value), { x: M + 130, y, size: 11.5, font: sans, color: INK, maxWidth: W - 2 * M - 130, lineHeight: 14 });
     const lines = Math.ceil(sans.widthOfTextAtSize(safe(value), 11.5) / (W - 2 * M - 130));
+    // Under the address: "Open in Google Maps" (only for a real place, not "delivered to your door")
+    if (label === "Address" && venue?.address && /\d/.test(venue.address)) {
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue.name}, ${venue.address}`)}`;
+      const linkText = "Open in Google Maps";
+      const ly = y - 14 * Math.max(1, lines);
+      const lw = bold.widthOfTextAtSize(linkText, 10);
+      page.drawText(linkText, { x: M + 130, y: ly, size: 10, font: bold, color: FOREST });
+      page.drawLine({ start: { x: M + 130, y: ly - 2 }, end: { x: M + 130 + lw, y: ly - 2 }, thickness: 0.6, color: FOREST });
+      addLink(pdf, page, mapsUrl, M + 130, ly - 4, lw, 14);
+      y -= 14;
+    }
     y -= 14 * Math.max(1, lines) + 12;
     page.drawLine({ start: { x: M, y: y + 16 }, end: { x: W - M, y: y + 16 }, thickness: 0.5, color: LINE });
   }
