@@ -158,7 +158,7 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
             <div data-pay-bar className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-4 border-t border-line bg-ivory/95 px-5 py-3 backdrop-blur-md lg:hidden">
               <div className="flex flex-col leading-tight">
                 <span className="font-serif text-[22px] text-forest">{each} <span className="font-sans text-[12px] text-muted">each</span></span>
-                <span className="text-[12px] text-muted">{formatUSD(item.price_cents)} with 10 friends</span>
+                <span className="text-[12px] text-muted">with 10 friends · {formatUSD(item.price_cents)} total</span>
               </div>
               <Link href={`/start?item=${item.slug}`} className="btn-primary shrink-0 px-6">
                 Start a group gift
