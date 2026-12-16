@@ -148,11 +148,9 @@ export default function Home() {
           </div>
           {/* The live gift page, floating over the photo */}
           <div className="absolute -bottom-16 left-1/2 origin-bottom -translate-x-1/2 scale-[0.88] sm:left-auto sm:-left-8 sm:translate-x-0 sm:scale-100 md:bottom-10">
-            <div className="float-slow">
-              <GiftPhoneCard />
-            </div>
+            <GiftPhoneCard />
           </div>
-          <div className="toast-in absolute top-5 right-5 flex items-center gap-2.5 rounded-full bg-ink/85 py-2 pr-4 pl-2 text-[13px] text-ivory backdrop-blur md:top-8 md:right-8" aria-hidden="true">
+          <div className="toast-in absolute top-5 right-5 flex items-center gap-2.5 rounded-full bg-ink/90 py-2 pr-4 pl-2 text-[13px] text-ivory md:top-8 md:right-8" aria-hidden="true">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold-light text-[12px] font-semibold text-ink">A</span>
             Ana chipped in · just now
           </div>
