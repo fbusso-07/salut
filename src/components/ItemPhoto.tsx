@@ -1,13 +1,11 @@
-import { Suspense, cache } from "react";
+import { Suspense } from "react";
 import PhotoBox from "@/components/PhotoBox";
-import { createClient } from "@/lib/supabase/server";
+import { getPublicCatalog } from "@/lib/publicCatalog";
 
-// Loads every catalog photo once per page view (cache), so several photo slots share one database call.
-const getPhotos = cache(async () => {
-  const supabase = await createClient();
-  const { data } = await supabase.from("catalog_items").select("slug, photo_url").eq("active", true);
-  return new Map((data ?? []).map((r) => [r.slug as string, r.photo_url as string | null]));
-});
+// All catalog photos come from one cached read (see publicCatalog.ts)
+async function getPhotos() {
+  return new Map((await getPublicCatalog()).map((r) => [r.slug, r.photo]));
+}
 
 type Props = { slug: string; label: string; className?: string; sizes?: string; priority?: boolean; loading?: "lazy" | "eager" };
 

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { TIERS, type Tier } from "@/lib/catalog";
 
@@ -21,6 +21,7 @@ export async function updateItem(_prev: VenueState, form: FormData): Promise<Ven
   const { error, count } = await supabase.from("catalog_items").update({ price_cents: price, description, active, ...sizeFields(form, cur?.guests ?? 1) }, { count: "exact" }).eq("id", id);
   if (error || !count) return { error: "Couldn't save. Is this your item?" };
   revalidatePath("/venue", "layout");
+  updateTag("catalog"); // Home and showcase pages show the new photo/price right away
   return { ok: "Saved" };
 }
 
@@ -48,6 +49,7 @@ export async function addItem(_prev: VenueState, form: FormData): Promise<VenueS
   });
   if (error) return { error: "Couldn't publish. Is this your venue?" };
   revalidatePath("/venue", "layout");
+  updateTag("catalog"); // Home and showcase pages show the new photo/price right away
   return { ok: "Published! Now add a photo to it below." };
 }
 
@@ -55,6 +57,7 @@ export async function markRedeemed(form: FormData) {
   const supabase = await createClient();
   await supabase.from("vouchers").update({ status: "redeemed" }).eq("id", String(form.get("id")));
   revalidatePath("/venue", "layout");
+  updateTag("catalog"); // Home and showcase pages show the new photo/price right away
 }
 
 // Price per extra person + max people, for the "how many people" selector. Empty = fixed size.
@@ -72,6 +75,7 @@ export async function updateVenueContact(_prev: VenueState, form: FormData): Pro
   const { error, count } = await supabase.from("venues").update({ address, phone }, { count: "exact" }).eq("id", String(form.get("id")));
   if (error || !count) return { error: "Couldn't save. Is this your venue?" };
   revalidatePath("/venue", "layout");
+  updateTag("catalog"); // Home and showcase pages show the new photo/price right away
   return { ok: "Saved" };
 }
 
@@ -112,6 +116,7 @@ export async function addPerk(form: FormData) {
   const supabase = await createClient();
   await supabase.from("venue_perks").insert({ venue_id: venueId, title, min_level: level });
   revalidatePath("/venue", "layout");
+  updateTag("catalog"); // Home and showcase pages show the new photo/price right away
   revalidatePath("/account");
 }
 
@@ -119,5 +124,6 @@ export async function removePerk(form: FormData) {
   const supabase = await createClient();
   await supabase.from("venue_perks").delete().eq("id", String(form.get("id") ?? ""));
   revalidatePath("/venue", "layout");
+  updateTag("catalog"); // Home and showcase pages show the new photo/price right away
   revalidatePath("/account");
 }
