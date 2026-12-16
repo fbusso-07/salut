@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatBookingDate } from "@/lib/booking";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
@@ -98,7 +99,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
           <p className="m-0 text-[#D3DDD6]">
             {(voucher.catalog_items as unknown as { title: string } | null)?.title} · code <b className="font-mono text-ivory">{voucher.code}</b>
             {voucher.extra_credit_cents > 0 && <> · + {formatUSD(voucher.extra_credit_cents)} extra credit</>}
-            {voucher.booking_at && <> · booked for {new Date(voucher.booking_at).toLocaleDateString("en-US", { dateStyle: "medium" })}</>}
+            {voucher.booking_at && <> · booked for {formatBookingDate(voucher.booking_at)}</>}
           </p>
           <div className="flex flex-wrap items-center gap-4 rounded bg-ivory p-4 text-ink">
             {recipientPhoto ? (

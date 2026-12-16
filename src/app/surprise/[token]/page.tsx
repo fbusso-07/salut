@@ -6,6 +6,7 @@ import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
 import BookForm from "./BookForm";
 import { getSameVenueOptions, getSurprise, giftPeople } from "@/lib/surprise";
+import { formatBooking } from "@/lib/booking";
 import { canChoosePeople, formatUSD, peopleLabel } from "@/lib/catalog";
 
 // Screen 9: the surprise. The link the organizer sends to the birthday person.
@@ -79,13 +80,23 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
             <div className="flex flex-col gap-2 border-t border-line pt-4">
               {voucher.booking_at && (
                 <p className="m-0">
-                  Booked for <b>{new Date(voucher.booking_at).toLocaleString("en-US", { dateStyle: "full", timeStyle: "short" })}</b>
+                  Booking confirmed for <b>{formatBooking(voucher.booking_at)}</b>{voucher.booking_ref && <> · No. <b>{voucher.booking_ref}</b></>}
                 </p>
+              )}
+              {voucher.booking_at && (
+                <a href={`/surprise/${token}/ticket`} className="mt-1 flex w-fit items-center gap-2 rounded-full border-0 bg-gold px-5 py-2.5 text-sm font-medium text-ivory no-underline hover:bg-ink">
+                    ↓ Download my ticket (PDF)
+                </a>
               )}
               <BookForm token={token} current={voucher.booking_at} />
             </div>
           ) : (
-            <p className="m-0 border-t border-line pt-4 text-sm text-muted">Salut will contact you to deliver it, gift-wrapped, with a card from everyone.</p>
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
+              <p className="m-0 text-sm text-muted">Salut will contact you to deliver it, gift-wrapped, with a card from everyone.</p>
+              <a href={`/surprise/${token}/ticket`} className="flex w-fit items-center gap-2 rounded-full border-0 bg-gold px-5 py-2.5 text-sm font-medium text-ivory no-underline hover:bg-ink">
+                ↓ Download my gift voucher (PDF)
+              </a>
+            </div>
           )}
 
           {voucher.status !== "redeemed" && hasOptions && (

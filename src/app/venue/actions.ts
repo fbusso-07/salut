@@ -63,3 +63,14 @@ function sizeFields(form: FormData, guests: number) {
   const max = Math.max(guests, Math.min(30, Number(form.get("max_guests") || guests)));
   return pp > 0 ? { price_per_person_cents: pp, min_guests: 1, max_guests: max } : { price_per_person_cents: null, min_guests: 1, max_guests: guests };
 }
+
+// Address and phone go on the PDF ticket the recipient shows on the day.
+export async function updateVenueContact(_prev: VenueState, form: FormData): Promise<VenueState> {
+  const supabase = await createClient();
+  const address = String(form.get("address") ?? "").trim().slice(0, 160) || null;
+  const phone = String(form.get("phone") ?? "").trim().slice(0, 40) || null;
+  const { error, count } = await supabase.from("venues").update({ address, phone }, { count: "exact" }).eq("id", String(form.get("id")));
+  if (error || !count) return { error: "Couldn't save. Is this your venue?" };
+  revalidatePath("/venue");
+  return { ok: "Saved" };
+}

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { formatBooking } from "@/lib/booking";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PhotoBox from "@/components/PhotoBox";
@@ -7,7 +8,7 @@ import SignInButton from "@/components/SignInButton";
 import TierBadge from "@/components/TierBadge";
 import { createClient } from "@/lib/supabase/server";
 import { formatUSD, type Tier } from "@/lib/catalog";
-import { AddItemForm, EditItemForm } from "./VenueForms";
+import { AddItemForm, EditItemForm, VenueContactForm } from "./VenueForms";
 import { markRedeemed } from "./actions";
 
 // Venue panel: a spa, restaurant or shop manages its gifts (publish, edit, pause, photos in Supabase Storage)
@@ -19,6 +20,8 @@ type VenueRow = {
   id: string;
   name: string;
   city: string;
+  address: string | null;
+  phone: string | null;
   catalog_items: { id: string; title: string; description: string; active: boolean; price_per_person_cents: number | null; max_guests: number | null; tier: Tier; price_cents: number; photo_url: string | null }[];
 };
 
@@ -55,7 +58,7 @@ async function Venues() {
 
   const { data } = await supabase
     .from("venues")
-    .select("id, name, city, catalog_items(id, title, description, active, price_per_person_cents, max_guests, tier, price_cents, photo_url)")
+    .select("id, name, city, address, phone, catalog_items(id, title, description, active, price_per_person_cents, max_guests, tier, price_cents, photo_url)")
     .eq("owner_id", user.id)
     .order("name");
   const venues = (data ?? []) as VenueRow[];
@@ -67,7 +70,7 @@ async function Venues() {
   // Bookings: vouchers for this venue's items (security rules only return this venue's)
   const { data: vouchers } = await supabase
     .from("vouchers")
-    .select("id, code, status, booking_at, extra_credit_cents, guests, catalog_items!vouchers_item_id_fkey(title), group_gifts(recipient_name)")
+    .select("id, code, status, booking_at, booking_ref, extra_credit_cents, guests, catalog_items!vouchers_item_id_fkey(title), group_gifts(recipient_name)")
     .in("item_id", (venues ?? []).flatMap((v) => v.catalog_items.map((i) => i.id)))
     .order("booking_at", { ascending: true, nullsFirst: false });
 
@@ -84,7 +87,7 @@ async function Venues() {
           <div className="mt-4 overflow-x-auto border border-line bg-white">
             <table className="w-full border-collapse text-left text-sm">
               <thead className="bg-sand text-xs tracking-[0.12em] text-muted">
-                <tr><th className="px-4 py-3">CODE</th><th className="px-4 py-3">GIFT</th><th className="px-4 py-3">FOR</th><th className="px-4 py-3">PEOPLE</th><th className="px-4 py-3">DATE</th><th className="px-4 py-3">CREDIT</th><th className="px-4 py-3">STATUS</th></tr>
+                <tr><th className="px-4 py-3">CODE</th><th className="px-4 py-3">GIFT</th><th className="px-4 py-3">FOR</th><th className="px-4 py-3">PEOPLE</th><th className="px-4 py-3">DATE</th><th className="px-4 py-3">BOOKING NO.</th><th className="px-4 py-3">CREDIT</th><th className="px-4 py-3">STATUS</th></tr>
               </thead>
               <tbody>
                 {vouchers.map((v) => (
@@ -93,7 +96,8 @@ async function Venues() {
                     <td className="px-4 py-3">{(v.catalog_items as unknown as { title: string } | null)?.title}</td>
                     <td className="px-4 py-3">{(v.group_gifts as unknown as { recipient_name: string } | null)?.recipient_name}</td>
                     <td className="px-4 py-3">{v.guests ?? "—"}</td>
-                    <td className="px-4 py-3">{v.booking_at ? new Date(v.booking_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : <span className="text-muted">Not booked yet</span>}</td>
+                    <td className="px-4 py-3">{v.booking_at ? formatBooking(v.booking_at, "medium") : <span className="text-muted">Not booked yet</span>}</td>
+                    <td className="px-4 py-3 font-mono">{v.booking_ref ?? "—"}</td>
                     <td className="px-4 py-3">{v.extra_credit_cents > 0 ? formatUSD(v.extra_credit_cents) : "—"}</td>
                     <td className="px-4 py-3">
                       {v.status === "redeemed" ? (
@@ -128,6 +132,7 @@ async function Venues() {
         <section key={v.id}>
           <h2 className="m-0 font-serif text-[32px] font-medium">{v.name}</h2>
           <div className="mb-4 text-sm text-muted">{v.city}</div>
+          <VenueContactForm id={v.id} address={v.address} phone={v.phone} />
           <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
             {v.catalog_items.map((item) => (
               <div key={item.id} className="flex flex-col border border-line bg-white">

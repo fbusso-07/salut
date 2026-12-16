@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { addItem, updateItem, type VenueState } from "./actions";
+import { addItem, updateItem, updateVenueContact, type VenueState } from "./actions";
 import { TIERS, TIER_LABEL } from "@/lib/catalog";
 
 const inputCls = "w-full rounded border border-line bg-white px-3 py-2 text-sm text-ink focus:border-forest focus:outline-none";
@@ -67,6 +67,20 @@ export function AddItemForm({ venueId }: { venueId: string }) {
       </div>
       {state.error && <span className="text-xs text-red-800">{state.error}</span>}
       {state.ok && <span className="text-xs text-forest">{state.ok}</span>}
+    </form>
+  );
+}
+
+export function VenueContactForm({ id, address, phone }: { id: string; address: string | null; phone: string | null }) {
+  const [state, action, pending] = useActionState<VenueState, FormData>(updateVenueContact, {});
+  return (
+    <form action={action} className="mb-5 flex flex-wrap items-end gap-2">
+      <input type="hidden" name="id" value={id} />
+      <label className="min-w-[260px] grow text-xs text-muted">Address (shown on tickets)<input name="address" defaultValue={address ?? ""} className={inputCls} /></label>
+      <label className="w-[200px] text-xs text-muted">Phone<input name="phone" defaultValue={phone ?? ""} className={inputCls} /></label>
+      <button type="submit" disabled={pending} className="cursor-pointer rounded-full border border-forest bg-transparent px-4 py-2 text-sm text-forest disabled:opacity-60">{pending ? "Saving…" : "Save"}</button>
+      {state.error && <span className="w-full text-xs text-red-800">{state.error}</span>}
+      {state.ok && <span className="w-full text-xs text-forest">{state.ok}</span>}
     </form>
   );
 }

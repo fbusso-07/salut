@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 import { getSameVenueOptions, getSurprise, giftPeople } from "@/lib/surprise";
+import { newBookingRef, wallTimeToIso } from "@/lib/booking";
 import { clampGuests, peopleLabel, priceForGuests } from "@/lib/catalog";
 
 export type ActionState = { error?: string; ok?: string };
@@ -17,12 +18,14 @@ export async function bookDate(_prev: ActionState, form: FormData): Promise<Acti
   const s = await getSurprise(token);
   if (!s) return { error: "This gift link is not valid." };
   if (s.voucher.status === "redeemed") return { error: "This gift was already enjoyed." };
-  const date = new Date(when);
-  if (!when || Number.isNaN(date.getTime()) || date < new Date()) return { error: "Pick a future date and time." };
+  const date = wallTimeToIso(when);
+  if (!date || date.getTime() < Date.now() - 12 * 3600 * 1000) return { error: "Pick a future date and time." };
 
-  await createAdminClient().from("vouchers").update({ booking_at: date.toISOString(), status: "booked" }).eq("id", s.voucher.id);
+  // A confirmation number the venue and the recipient both see (kept if they only change the date).
+  const ref = s.voucher.booking_ref ?? newBookingRef();
+  await createAdminClient().from("vouchers").update({ booking_at: date.toISOString(), booking_ref: ref, status: "booked" }).eq("id", s.voucher.id);
   revalidatePath(`/surprise/${token}`);
-  return { ok: "Booked! The venue has your date." };
+  return { ok: `Booked! Confirmation number ${ref}. You can download your ticket now.` };
 }
 
 // Change the gift at the same venue: another number of people and/or another experience.
