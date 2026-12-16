@@ -1,0 +1,21 @@
+name: Lighthouse
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 14 * * 1"
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit the live site
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            https://salut-beta.vercel.app/
+            https://salut-beta.vercel.app/gifts
+            https://salut-beta.vercel.app/gifts/spa-day-for-two-nyc
+            https://salut-beta.vercel.app/how-it-works
+          runs: 1
+          uploadArtifacts: true
+          temporaryPublicStorage: true
