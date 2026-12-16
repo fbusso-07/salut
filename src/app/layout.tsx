@@ -3,6 +3,7 @@ import { Suspense, ViewTransition } from "react";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import TabBar from "@/components/TabBar";
 import RevealOnScroll from "@/components/RevealOnScroll";
+import { Analytics } from "@vercel/analytics/next";
 import { createClient } from "@/lib/supabase/server";
 import "./globals.css";
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <TabBarWithUser />
         </Suspense>
         <RevealOnScroll />
+        <Analytics />
       </body>
     </html>
   );
