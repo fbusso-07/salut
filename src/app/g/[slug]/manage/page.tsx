@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DeliveryForm from "./DeliveryForm";
+import { unlockClaim } from "./actions";
 import { formatBookingDate } from "@/lib/booking";
 import { Suspense } from "react";
 import Loading from "@/components/Loading";
@@ -68,7 +69,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
   // Voucher (exists once the gift is fully funded). Security rules let the organizer read it.
   const { data: voucher } = await supabase
     .from("vouchers")
-    .select("code, status, booking_at, extra_credit_cents, reveal_token, surprise_sent_at, surprise_opened_at, catalog_items!vouchers_item_id_fkey(title)")
+    .select("code, status, booking_at, extra_credit_cents, reveal_token, surprise_sent_at, surprise_opened_at, claimed_at, catalog_items!vouchers_item_id_fkey(title)")
     .eq("gift_id", gift.id)
     .maybeSingle();
   const { data: photoRow } = await supabase.from("group_gifts").select("recipient_photo_url, recipient_email, reveal_on").eq("id", gift.id).single();
@@ -137,6 +138,13 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
                 <>Not opened yet. Send it on WhatsApp, or let Salut email it:</>
               )}
             </div>
+            {voucher.claimed_at && (
+              <form action={unlockClaim} className="flex flex-wrap items-center gap-3 text-sm">
+                <input type="hidden" name="gift_id" value={gift.id} />
+                <span>🔒 Claimed on {gift.recipient_name}&apos;s phone. Changed phones?</span>
+                <button type="submit" className="cursor-pointer border-0 bg-transparent p-0 text-sm text-gold-light underline">Unlock it so they can claim it again</button>
+              </form>
+            )}
             {!voucher.surprise_sent_at && !voucher.surprise_opened_at && (
               <DeliveryForm giftId={gift.id} email={photoRow?.recipient_email ?? ""} revealOn={photoRow?.reveal_on ?? ""} />
             )}

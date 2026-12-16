@@ -8,6 +8,8 @@ import TierBadge from "@/components/TierBadge";
 import BookForm from "./BookForm";
 import { getSameVenueOptions, getSurprise, giftPeople } from "@/lib/surprise";
 import { formatBooking } from "@/lib/booking";
+import { claimState } from "@/lib/claim";
+import { claimGift } from "./actions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canChoosePeople, formatUSD, peopleLabel } from "@/lib/catalog";
 
@@ -29,11 +31,13 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
   const { token } = await params;
   const sp = await searchParams;
   const changed = sp.changed === "1";
+  const preview = sp.preview === "1";
   const s = await getSurprise(token);
   if (!s) notFound();
   const { gift, item, voucher, friends } = s;
+  const claim = await claimState(token, voucher.claim_hash);
   // First real visit (not the organizer's preview): remember it was opened, so the organizer sees "Opened ✓"
-  if (sp.preview !== "1" && !s.voucher.surprise_opened_at) {
+  if (!preview && !s.voucher.surprise_opened_at) {
     await createAdminClient().from("vouchers").update({ surprise_opened_at: new Date().toISOString() }).eq("id", voucher.id).is("surprise_opened_at", null);
   }
   const names = friends.map((f) => f.name);
@@ -69,6 +73,8 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
           </ul>
           {item.venues && <p className="m-0 text-sm text-muted">At <b className="text-ink">{item.venues.name}</b>, {item.venues.city}</p>}
 
+          {claim === "mine" ? (
+            <>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
             <div>
               <div className="text-xs tracking-[0.2em] text-muted">YOUR CODE</div>
@@ -116,6 +122,26 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
                 Change my gift
               </Link>
             </div>
+          )}
+            </>
+          ) : preview ? (
+            <p className="m-0 border-t border-line pt-4 text-sm text-muted">
+              Preview: this is what {gift.recipient_name} sees. The code, booking and ticket appear only on the phone that claims the gift.
+            </p>
+          ) : claim === "unclaimed" ? (
+            <form action={claimGift} className="flex flex-col gap-3 border-t border-line pt-4">
+              <input type="hidden" name="token" value={token} />
+              <p className="m-0 text-sm text-muted">
+                Are you {gift.recipient_name}? Claim your gift on this phone to see your code, book your date and download your ticket. Only one phone can claim it.
+              </p>
+              <button type="submit" className="w-fit cursor-pointer rounded-full border-0 bg-forest px-6 py-3 text-ivory hover:bg-ink">
+                This is me, {gift.recipient_name.split(" ")[0]} · Claim my gift
+              </button>
+            </form>
+          ) : (
+            <p className="m-0 border-t border-line pt-4 text-sm text-muted">
+              🔒 This gift was already claimed on another phone. If that was you on a different phone, ask the person who organized it to unlock it from their Salut panel.
+            </p>
           )}
         </div>
       </section>

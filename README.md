@@ -36,6 +36,10 @@ Final project for my AI class (HW6), by **Franco Busso**.
 
 The organizer can give the recipient's email and a day. When the gift is funded, Salut emails the organizer; on that day a Vercel Cron job (`vercel.json`, `src/app/api/cron/surprises`) emails the recipient the surprise link (Resend). If it isn't opened in 2 days, the organizer gets a reminder. The organizer panel shows "Opened ✓".
 
+## Only the recipient can use it
+
+The first phone that opens the surprise and taps "This is me" claims it (a secret in an httpOnly cookie; the database stores only its SHA-256 hash). Booking, changing the gift and downloading the ticket require that phone. The organizer can unlock it if the recipient changes phones. At the venue, the name on the ticket is checked against an ID, and the code works only once ("Check a code" in the venue panel).
+
 ## Money rules
 
 - Contributors pay any amount from half the suggestion (min US$5) up to the goal. Amounts are visible only to the organizer, never to the recipient.

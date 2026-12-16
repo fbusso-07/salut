@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import Loading from "@/components/Loading";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { claimState } from "@/lib/claim";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
 import ChangeOption from "./ChangeOption";
@@ -29,6 +30,7 @@ async function Change({ params }: { params: PageProps<"/surprise/[token]/change"
   const { token } = await params;
   const s = await getSurprise(token);
   if (!s) notFound();
+  if ((await claimState(token, s.voucher.claim_hash)) !== "mine") redirect(`/surprise/${token}`); // only the recipient's phone
   const item = s.item;
   const people = giftPeople(s);
   const value = priceForGuests(item, people) + s.voucher.extra_credit_cents;

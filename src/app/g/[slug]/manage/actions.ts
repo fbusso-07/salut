@@ -23,3 +23,14 @@ export async function saveDelivery(_prev: DeliveryState, form: FormData): Promis
   revalidatePath(`/g/${g.slug}/manage`);
   return { ok: sent ? "Sent! Check the inbox (and spam)." : revealOn ? "Scheduled. Salut will send it that morning." : "Saved, but the email couldn't be sent. Try WhatsApp." };
 }
+
+// The recipient changed phones: the organizer unlocks the gift so it can be claimed again.
+export async function unlockClaim(form: FormData) {
+  const giftId = String(form.get("gift_id"));
+  const supabase = await createClient();
+  const { data: g } = await supabase.from("group_gifts").select("slug, organizer_id").eq("id", giftId).single();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!g || !user || g.organizer_id !== user.id) return;
+  await createAdminClient().from("vouchers").update({ claim_hash: null, claimed_at: null }).eq("gift_id", giftId);
+  revalidatePath(`/g/${g.slug}/manage`);
+}

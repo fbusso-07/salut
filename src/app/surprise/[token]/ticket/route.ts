@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { getSurprise, giftPeople } from "@/lib/surprise";
 import { formatUSD, peopleLabel } from "@/lib/catalog";
 import { formatBooking } from "@/lib/booking";
+import { claimState } from "@/lib/claim";
 
 // GET /surprise/<token>/ticket -> a PDF ticket to show at the venue on the day.
 // Same key as the surprise page: only someone with the secret link can download it.
@@ -36,6 +37,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/surprise/[token]/ti
   const { token } = await ctx.params;
   const s = await getSurprise(token);
   if (!s) return new Response("Not found", { status: 404 });
+  // Only the phone that claimed the gift can download the ticket
+  if ((await claimState(token, s.voucher.claim_hash)) !== "mine") return Response.redirect(new URL(`/surprise/${token}`, _req.url), 303);
   const { voucher, gift, item, friends } = s;
   const isExperience = item.kind === "experience";
   const venue = item.venues;

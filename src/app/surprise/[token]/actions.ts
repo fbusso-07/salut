@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 import { getSameVenueOptions, getSurprise, giftPeople } from "@/lib/surprise";
+import { claimState, newClaimSecret } from "@/lib/claim";
 import { newBookingRef, wallTimeToIso } from "@/lib/booking";
 import { clampGuests, peopleLabel, priceForGuests } from "@/lib/catalog";
 
@@ -18,6 +19,7 @@ export async function bookDate(_prev: ActionState, form: FormData): Promise<Acti
   const s = await getSurprise(token);
   if (!s) return { error: "This gift link is not valid." };
   if (s.voucher.status === "redeemed") return { error: "This gift was already enjoyed." };
+  if ((await claimState(token, s.voucher.claim_hash)) !== "mine") return { error: "Only the person who received this gift can book it." };
   const date = wallTimeToIso(when);
   if (!date || date.getTime() < Date.now() - 12 * 3600 * 1000) return { error: "Pick a future date and time." };
 
@@ -36,6 +38,7 @@ export async function changeGift(_prev: ActionState, form: FormData): Promise<Ac
   const s = await getSurprise(token);
   if (!s) return { error: "This gift link is not valid." };
   if (s.voucher.status === "redeemed") return { error: "This gift was already enjoyed." };
+  if ((await claimState(token, s.voucher.claim_hash)) !== "mine") return { error: "Only the person who received this gift can change it." };
 
   const target = itemId === s.item.id ? s.item : (await getSameVenueOptions(s.item)).find((o) => o.id === itemId);
   if (!target) return { error: "That option isn't available at this venue." };
@@ -64,4 +67,14 @@ export async function changeGift(_prev: ActionState, form: FormData): Promise<Ac
     cancel_url: `${origin}/surprise/${token}/change`,
   });
   redirect(session.url!);
+}
+
+// "This is me": the first phone to tap it keeps the gift. If two phones tap at the same time, only one wins.
+export async function claimGift(form: FormData) {
+  const token = String(form.get("token") ?? "");
+  const s = await getSurprise(token);
+  if (!s || s.voucher.claim_hash) redirect(`/surprise/${token}`);
+  const hash = await newClaimSecret(token);
+  await createAdminClient().from("vouchers").update({ claim_hash: hash, claimed_at: new Date().toISOString() }).eq("id", s!.voucher.id).is("claim_hash", null);
+  redirect(`/surprise/${token}`);
 }
