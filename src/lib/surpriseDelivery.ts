@@ -1,11 +1,14 @@
 import "server-only";
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { emailLayout, sendEmail } from "@/lib/email";
-import { siteUrl } from "@/lib/gifts";
+import { siteUrl, whatsappShareUrl } from "@/lib/gifts";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
 const today = () => new Date().toISOString().slice(0, 10);
+// The ready-made WhatsApp message the organizer sends with one tap (same text as the gift panel button).
+const whatsappSurprise = (name: string, token: string) =>
+  whatsappShareUrl(`${name}, we have a surprise for you 🥂 Open it here: ${siteUrl()}/surprise/${token}`);
 const prettyDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 
 // The organizer's email, or null if they turned off Salut's emails in Settings (profiles.notify_emails).
@@ -20,12 +23,11 @@ async function organizerEmail(db: Admin, organizerId: string) {
 export async function onGiftFunded(db: Admin, giftId: string) {
   const { data: g } = await db.from("group_gifts").select("id, slug, organizer_id, recipient_name, recipient_email, reveal_on").eq("id", giftId).single();
   if (!g) return;
-  const to = await organizerEmail(db, g.organizer_id);
+  const sendsNow = !!g.recipient_email && !(g.reveal_on && g.reveal_on > today());
+  const to = sendsNow ? null : await organizerEmail(db, g.organizer_id); // when it goes out now, the "send it on WhatsApp too" email covers this
   if (to) {
     const plan = g.recipient_email
-      ? g.reveal_on && g.reveal_on > today()
-        ? `Salut will email ${g.recipient_name} the surprise on ${prettyDate(g.reveal_on)}. You don't need to do anything.`
-        : `Salut is emailing ${g.recipient_name} the surprise right now. You don't need to do anything.`
+      ? `Salut will email ${g.recipient_name} the surprise on ${prettyDate(g.reveal_on!)}, and remind you that day to send it on WhatsApp too. You don't need to do anything now.`
       : `Send ${g.recipient_name} the surprise from your gift panel with one tap on WhatsApp.`;
     await sendEmail(to, `It's funded! ${g.recipient_name}'s gift is ready 🥂`, emailLayout(`${g.recipient_name}'s gift is fully funded`, ["Everyone chipped in and the voucher is ready.", plan], { label: "Open my gift panel", url: `${siteUrl()}/g/${g.slug}/manage` }));
   }
@@ -53,10 +55,18 @@ export async function deliverDueSurprises(db: Admin, onlyGiftId?: string) {
     if (r.ok) {
       await db.from("vouchers").update({ surprise_sent_at: new Date().toISOString() }).eq("id", v.id);
       sent++;
+      // Today's the day: the organizer also sends it on WhatsApp with one tap (the recipient may not check email)
+      const to = await organizerEmail(db, g.organizer_id);
+      if (to)
+        await sendEmail(
+          to,
+          `Today's the day: send ${g.recipient_name} the surprise on WhatsApp 🥂`,
+          emailLayout(`${g.recipient_name}'s surprise is on its way`, [`Everyone chipped in and we just emailed ${g.recipient_name} the surprise.`, "Some people don't check email, so send it on WhatsApp too: one tap opens WhatsApp with the message and link ready. Just pick their chat."], { label: "Send on WhatsApp", url: whatsappSurprise(g.recipient_name, v.reveal_token) }),
+        );
     } else if (r.reason !== "no key") {
       // The email service refused it (bad address, blocked...): tell the organizer so they can fix it
       const to = await organizerEmail(db, g.organizer_id);
-      if (to) await sendEmail(to, `We couldn't send ${g.recipient_name}'s surprise`, emailLayout(`We couldn't email ${g.recipient_name}`, [`The email service refused ${g.recipient_email}.`, "Check the address in your gift panel, or send the surprise on WhatsApp."], { label: "Open my gift panel", url: `${siteUrl()}/g/${g.slug}/manage` }));
+      if (to) await sendEmail(to, `We couldn't send ${g.recipient_name}'s surprise`, emailLayout(`We couldn't email ${g.recipient_name}`, [`The email service refused ${g.recipient_email}.`, "Send it on WhatsApp now with one tap, and fix the address in your gift panel."], { label: "Send on WhatsApp", url: whatsappSurprise(g.recipient_name, v.reveal_token) }));
     }
   }
   return sent;
