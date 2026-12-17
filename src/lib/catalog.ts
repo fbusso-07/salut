@@ -19,6 +19,8 @@ export type CatalogItem = {
   min_guests: number;
   max_guests: number | null;
   photo_url: string | null;
+  category: Category | null;
+  occasions: string[];
   venues: { name: string; verified: boolean } | null;
 };
 
@@ -47,7 +49,7 @@ export function perPerson(cents: number, friends = 10) {
   return formatUSD(Math.ceil(cents / friends / 100) * 100);
 }
 
-export const ITEM_SELECT = "id, slug, kind, tier, title, description, includes, city, country, price_cents, guests, price_per_person_cents, min_guests, max_guests, photo_url, venues(name, verified)";
+export const ITEM_SELECT = "id, slug, kind, tier, title, description, includes, city, country, price_cents, guests, price_per_person_cents, min_guests, max_guests, photo_url, category, occasions, venues(name, verified)";
 
 // How high each tier is (4 = highest) and a short phrase, so anyone can tell the order at a glance
 export const TIER_LEVEL: Record<Tier, number> = { prestige: 4, grand_cru: 3, reserve: 2, brut: 1 };
@@ -75,3 +77,52 @@ export function priceForGuests(i: Sizable, n: number) {
 export function peopleLabel(n: number) {
   return n === 1 ? "1 person" : `${n} people`;
 }
+
+// Browse by type, occasion and city (like Virgin Experience Gifts / Airbnb)
+export type Category = "spa" | "dining" | "wine" | "sky" | "outdoors" | "keep";
+export const CATEGORIES: { id: Category; label: string }[] = [
+  { id: "spa", label: "Spa" },
+  { id: "dining", label: "Dining" },
+  { id: "wine", label: "Wine" },
+  { id: "sky", label: "In the sky" },
+  { id: "outdoors", label: "Outdoors" },
+  { id: "keep", label: "To keep" },
+];
+
+export type Occasion = { id: string; label: string; title: string; text: string };
+export const OCCASIONS: Occasion[] = [
+  { id: "birthday", label: "Birthday", title: "Birthday gifts, given together", text: "The big birthday everyone chips in for: a real day out, booked, not another thing in a drawer." },
+  { id: "wedding", label: "Wedding", title: "Wedding and engagement gifts", text: "Skip the registry blender. Give the couple a day they'll remember, from all of you." },
+  { id: "anniversary", label: "Anniversary", title: "Anniversary gifts", text: "For parents, grandparents or friends: a celebration for two, from the whole family." },
+  { id: "farewell", label: "Farewell", title: "Farewell and retirement gifts", text: "The office collection, made beautiful. Everyone pays from one link, Salut books it." },
+  { id: "baby", label: "Baby shower", title: "Baby shower gifts", text: "A real rest for the parents-to-be, from all their friends." },
+  { id: "thanks", label: "Thank you", title: "Thank-you gifts", text: "For the boss, the teacher, the coach: a thank-you they'll actually enjoy." },
+  { id: "team", label: "For teams", title: "Gifts from the team", text: "Company milestones, promotions and goodbyes, paid together in one link." },
+];
+
+export type CityGroup = { id: string; label: string; cities: string[]; country: Country; text: string };
+export const CITIES: CityGroup[] = [
+  { id: "new-york", label: "New York", cities: ["New York", "Hudson Valley"], country: "US", text: "Spa suites, tasting menus and sunrise balloon flights over the Hudson Valley." },
+  { id: "buenos-aires", label: "Buenos Aires", cities: ["Buenos Aires", "Buenos Aires province"], country: "AR", text: "Malbec dinners, spa days and polo at an estancia an hour from the city." },
+  { id: "mendoza", label: "Mendoza", cities: ["Mendoza"], country: "AR", text: "Winery days under the Andes, and a night at the finca." },
+];
+
+// Guess the type of a new gift from its title, same rules as migration 0025 (the venue doesn't have to choose)
+export function guessCategory(kind: "experience" | "product", title: string): Category {
+  if (kind === "product") return "keep";
+  if (/spa|massage/i.test(title)) return "spa";
+  if (/balloon/i.test(title)) return "sky";
+  if (/wine|malbec|winery/i.test(title)) return "wine";
+  if (/polo|horse/i.test(title)) return "outdoors";
+  return "dining";
+}
+
+// Occasions each type is usually given for (same as migration 0025)
+export const CATEGORY_OCCASIONS: Record<Category, string[]> = {
+  spa: ["birthday", "anniversary", "baby", "thanks", "farewell"],
+  dining: ["birthday", "anniversary", "wedding", "farewell", "thanks"],
+  wine: ["birthday", "wedding", "farewell", "thanks", "team"],
+  sky: ["birthday", "anniversary", "wedding"],
+  outdoors: ["birthday", "wedding", "farewell", "team"],
+  keep: ["birthday", "wedding", "anniversary", "farewell", "thanks", "team"],
+};

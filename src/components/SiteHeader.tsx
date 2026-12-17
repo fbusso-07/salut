@@ -7,16 +7,18 @@ import HeaderShell from "@/components/HeaderShell";
 
 const LEFT = [
   { href: "/gifts?kind=experience", label: "Experiences" },
-  { href: "/gifts?kind=product", label: "Gifts" },
-  { href: "/moments", label: "Moments" },
-  { href: "/quiz", label: "Concierge" },
+  { href: "/gifts?type=keep", label: "Gifts" },
+  { href: "/occasions", label: "Occasions" },
+  { href: "/teams", label: "For teams" },
 ];
 
 // Phone menu: secondary links only (the bottom tab bar covers Home, Explore, Wishlist, My gifts, Profile)
 const PHONE_LINKS = [
   { href: "/how-it-works", label: "How it works" },
-  { href: "/moments", label: "Moments" },
+  { href: "/occasions", label: "Occasions" },
+  { href: "/teams", label: "For teams" },
   { href: "/quiz", label: "Concierge" },
+  { href: "/redeem", label: "Got a Salut gift?" },
   { href: "/venues", label: "For venues" },
   { href: "/how-it-works#guarantee", label: "The Salut Guarantee" },
 ];
@@ -63,7 +65,13 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             SALUT
           </Link>
 
-          <div className="flex items-center justify-end gap-7">
+          <div className="flex items-center justify-end gap-5 lg:gap-7">
+            <Link href="/gifts?focus=search#search" aria-label="Search gifts" className="inline-flex h-11 w-11 items-center justify-center rounded-full no-underline transition-opacity hover:opacity-60 lg:-mr-3">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+            </Link>
             <Link href="/how-it-works" className={`${navLink} hidden lg:inline`}>
               How it works
             </Link>

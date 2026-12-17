@@ -1,37 +1,55 @@
 import Link from "next/link";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
-import { COUNTRY_LABEL, formatUSD, perPerson, type CatalogItem } from "@/lib/catalog";
+import WishlistHeart from "@/components/social/WishlistHeart";
+import { COUNTRY_LABEL, perPerson, formatUSD, type CatalogItem } from "@/lib/catalog";
 
-// Photo-first catalog card: tall photo that slowly zooms on hover, then tier, title, place and price.
-export default function GiftCard({ item, eager = false }: { item: CatalogItem; eager?: boolean }) {
+export type HeartState = { signedIn: boolean; saved: Set<string> };
+
+// Photo-first catalog card: photo that slowly zooms on hover, ♡ on the photo (like Airbnb), then tier, title, place and price.
+// The heart sits next to the link (not inside it), so tapping it saves without opening the gift.
+// `viewTransitionName` lets the photo grow into the detail page's photo when the card is opened.
+export default function GiftCard({ item, eager = false, heart, compact = false }: { item: CatalogItem; eager?: boolean; heart?: HeartState; compact?: boolean }) {
   return (
-    <Link
-      href={`/gifts/${item.slug}`}
-      className="group flex min-w-0 flex-col gap-5 text-ink no-underline focus-visible:outline-none"
-    >
-      <div className="zoom-slow relative aspect-[4/5] bg-sand ring-forest ring-offset-4 ring-offset-ivory group-focus-visible:ring-2">
-        <PhotoBox src={item.photo_url} label={item.title} loading={eager ? undefined : "lazy"} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="absolute inset-0 h-full" />
-        <span className="label-caps absolute top-4 left-4 bg-ivory px-3 py-1.5 text-[10px] text-ink">
-          {item.kind === "experience" ? "Experience" : "Gift to keep"}
-        </span>
-      </div>
-      <div className="flex flex-col gap-2">
-        <div className="text-[11px] font-semibold text-gold">
-          <TierBadge tier={item.tier} withTagline={false} />
+    <div className="group relative flex min-w-0 flex-col">
+      <Link href={`/gifts/${item.slug}`} className="flex min-w-0 flex-col gap-4 text-ink no-underline focus-visible:outline-none">
+        <div
+          className="zoom-slow relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand ring-forest ring-offset-4 ring-offset-ivory group-focus-visible:ring-2"
+          style={{ viewTransitionName: `photo-${item.slug}` }}
+        >
+          <PhotoBox
+            src={item.photo_url}
+            label={item.title}
+            loading={eager ? undefined : "lazy"}
+            sizes={compact ? "(min-width: 1024px) 25vw, (min-width: 640px) 44vw, 72vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+            className="absolute inset-0 h-full"
+          />
+          <span className="label-caps absolute top-4 left-4 rounded-full bg-ivory/95 px-3 py-1.5 text-[10px] text-ink">
+            {item.kind === "experience" ? "Experience" : "Gift to keep"}
+          </span>
         </div>
-        <h2 className="m-0 font-serif text-[26px] leading-[1.1] font-medium transition-colors group-hover:text-forest md:text-[28px]">
-          {item.title}
-        </h2>
-        <p className="m-0 text-[13px] text-muted">
-          {item.city}, {COUNTRY_LABEL[item.country]}
-        </p>
-        <p className="m-0 mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-t border-line pt-3 text-[14px]">
-          <span>From {formatUSD(item.price_cents)}</span>
-          <span aria-hidden="true" className="text-gold">·</span>
-          <span className="font-medium text-forest">{perPerson(item.price_cents)} each for 10 friends</span>
-        </p>
-      </div>
-    </Link>
+        <div className="flex flex-col gap-1.5">
+          <div className="text-[11px] font-semibold text-gold">
+            <TierBadge tier={item.tier} withTagline={false} />
+          </div>
+          <h3 className={`m-0 font-serif leading-[1.1] font-medium transition-colors group-hover:text-forest ${compact ? "text-[22px]" : "text-[26px] md:text-[28px]"}`}>
+            {item.title}
+          </h3>
+          <p className="m-0 text-[13px] text-muted">
+            {item.city}, {COUNTRY_LABEL[item.country]}
+          </p>
+          <p className="m-0 mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px]">
+            <span className="font-medium text-forest">{perPerson(item.price_cents)} each</span>
+            <span aria-hidden="true" className="text-gold">·</span>
+            <span className="text-muted">{formatUSD(item.price_cents)} with 10 friends</span>
+          </p>
+        </div>
+      </Link>
+      {heart && (
+        <div className="absolute top-3 right-3">
+          <WishlistHeart itemId={item.id} initialSaved={heart.saved.has(item.id)} signedIn={heart.signedIn} title={item.title} />
+        </div>
+      )}
+    </div>
   );
 }

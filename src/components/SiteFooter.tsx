@@ -4,12 +4,31 @@ type FooterLink = { href: string; label: string; external?: boolean };
 
 const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
+    title: "Gifts for",
+    links: [
+      { href: "/occasions/birthday", label: "Birthdays" },
+      { href: "/occasions/wedding", label: "Weddings" },
+      { href: "/occasions/anniversary", label: "Anniversaries" },
+      { href: "/occasions/farewell", label: "Farewells" },
+      { href: "/occasions/thanks", label: "Thank you" },
+      { href: "/teams", label: "Teams & offices" },
+    ],
+  },
+  {
+    title: "Cities",
+    links: [
+      { href: "/cities/new-york", label: "New York" },
+      { href: "/cities/buenos-aires", label: "Buenos Aires" },
+      { href: "/cities/mendoza", label: "Mendoza" },
+    ],
+  },
+  {
     title: "Salut",
     links: [
       { href: "/how-it-works", label: "How it works" },
       { href: "/how-it-works#guarantee", label: "Salut Guarantee" },
-      { href: "/moments", label: "Moments" },
       { href: "/quiz", label: "Concierge" },
+      { href: "/redeem", label: "Got a Salut gift?" },
     ],
   },
   {
@@ -21,13 +40,6 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: "Help",
-    links: [
-      { href: "/how-it-works#faq", label: "FAQ" },
-      { href: "mailto:hello@maisonsalut.com", label: "Contact", external: true },
-    ],
-  },
-  {
     title: "Venues",
     links: [
       { href: "/venues", label: "List your experience" },
@@ -35,8 +47,10 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: "Legal",
+    title: "Help",
     links: [
+      { href: "/how-it-works#faq", label: "FAQ" },
+      { href: "mailto:hello@maisonsalut.com", label: "Contact", external: true },
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
     ],
@@ -58,7 +72,7 @@ export default function SiteFooter() {
               Group gifts of real experiences and pieces to keep. Everyone chips in, Salut takes care of the rest.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 xl:grid-cols-6">
             {COLUMNS.map((col) => (
               <div key={col.title} className="flex flex-col gap-4">
                 <div className="label-caps text-ink">{col.title}</div>

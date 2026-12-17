@@ -8,7 +8,7 @@ import TierBadge from "@/components/TierBadge";
 import ItemPhoto from "@/components/ItemPhoto";
 import ItemPrice from "@/components/ItemPrice";
 import PhotoBox from "@/components/PhotoBox";
-import type { Tier } from "@/lib/catalog";
+import { OCCASIONS, type Tier } from "@/lib/catalog";
 
 // Home, rebuilt from the approved sketch (Dec 16): show the PRODUCT (a live group gift on a phone),
 // people celebrating instead of objects, and sections that alternate light / dark / photo.
@@ -118,6 +118,10 @@ export default function Home() {
       {/* 1. Hero: promise on the left, people + the product on the right */}
       <section className="section-wrap grid grid-cols-1 items-center gap-12 pt-10 pb-24 md:pt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pb-24">
         <div className="flex flex-col gap-6">
+          {/* Seasonal note (December). Change or remove it when the season ends. */}
+          <Link href="/occasions" className="inline-flex items-center gap-2 self-start rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] text-muted no-underline hover:border-forest hover:text-ink">
+            <span aria-hidden="true">✦</span> Holiday season: a group gift link takes one minute <span aria-hidden="true" className="text-gold">→</span>
+          </Link>
           <div className="label-caps text-gold">Gifted together</div>
           <h1 className="m-0 font-serif text-[46px] leading-[1.02] font-medium md:text-[72px] lg:text-[80px]">
             The gift no one could give <em className="text-forest">alone.</em>
@@ -171,6 +175,22 @@ export default function Home() {
           ))}
         </ul>
       </section>
+
+      {/* 2b. Browse by occasion, like the top gifting sites */}
+      <section className="section-wrap pt-12 md:pt-16">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
+          <span className="label-caps shrink-0 text-gold">Gift for</span>
+          <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+            {OCCASIONS.map((o) => (
+              <Link key={o.id} href={o.id === "team" ? "/teams" : `/occasions/${o.id}`} className="inline-flex h-11 shrink-0 items-center rounded-full border border-line bg-white px-5 text-[14px] text-ink no-underline transition-colors hover:border-forest hover:text-forest">
+                {o.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="h-12 md:h-16" />
 
       {/* 3. How it works, shown with the real screens */}
       <section id="how" className="bg-forest text-ivory">

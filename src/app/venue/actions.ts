@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { TIERS, type Tier } from "@/lib/catalog";
+import { CATEGORY_OCCASIONS, TIERS, guessCategory, type Tier } from "@/lib/catalog";
 
 export type VenueState = { error?: string; ok?: string };
 
@@ -46,6 +46,7 @@ export async function addItem(_prev: VenueState, form: FormData): Promise<VenueS
 
   const { error } = await supabase.from("catalog_items").insert({
     slug, venue_id: venueId, kind, tier, title, description, includes, city: venue.city, country: venue.country, price_cents: price, guests, ...sizeFields(form, guests),
+    category: guessCategory(kind, title), occasions: CATEGORY_OCCASIONS[guessCategory(kind, title)],
   });
   if (error) return { error: "Couldn't publish. Is this your venue?" };
   revalidatePath("/venue", "layout");
