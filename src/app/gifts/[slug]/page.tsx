@@ -322,7 +322,8 @@ function Highlights({ item }: { item: DetailItem }) {
 function VenueBlock({ item }: { item: DetailItem }) {
   const v = item.venues!;
   const isExperience = item.kind === "experience";
-  const place = [v.address, v.city ?? item.city].filter(Boolean).join(", ");
+  const city = v.city ?? item.city;
+  const place = v.address ? (v.address.includes(city) ? v.address : `${v.address}, ${city}`) : city;
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name}, ${place}`)}`;
   return (
     <DetailSection eyebrow={isExperience ? "Where it happens" : "Who makes it"} title={v.name}>
