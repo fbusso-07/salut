@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const APPLY = "/venues/apply";
 
 const benefits = [
-  { title: "New customers, in groups", text: "Each gift is paid for by ten friends or more, and brings people who may never have found you on their own." },
+  { title: "New customers, in groups", text: "Each gift is paid for by a whole group of friends, and brings people who may never have found you on their own." },
   { title: "Free tools, forever", text: "Your listing, your bookings list and the code check at the door cost nothing. No subscription, no setup fee." },
   { title: "Pay only when you sell", text: "15% per experience sold, 12% per product. Nothing else, ever." },
   { title: "Guaranteed payment", text: "The group pays in full before the gift is sent, so every booking you receive is already paid for." },
@@ -21,7 +21,7 @@ const benefits = [
 
 const steps = [
   { n: "01", title: "Publish", text: "Describe your experience, add photos and set the price. We review it and it goes live in the catalog." },
-  { n: "02", title: "Receive the booking", text: "When a group gift is complete, the guest picks a date with you. You confirm it from the venue panel." },
+  { n: "02", title: "Receive the booking", text: "When a group gift is complete, the guest picks a date. It appears in your venue panel with a booking number." },
   { n: "03", title: "Check the code at the door", text: "The guest shows their ticket and ID. Enter the one-time code in the panel and the visit is marked as used." },
 ];
 

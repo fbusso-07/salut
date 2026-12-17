@@ -380,7 +380,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
                 {canChange && !(isExperience && voucher.booking_at) && (
                   <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
                     <p className="m-0 max-w-[340px] text-[15px] leading-relaxed text-muted">
-                      Want to make it yours? Choose how many people go, or pick another experience at the same place.
+                      {isExperience ? "Want to make it yours? Choose how many people go, or pick another experience at the same place." : "Want something else? Pick another piece from the same collection."}
                     </p>
                     <Link href={changeHref} className="btn-outline shrink-0">
                       Change my gift

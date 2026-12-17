@@ -13,7 +13,7 @@ const steps = [
   { n: "01", title: "Pick the gift", text: "A real experience with a real date, or a premium piece to keep. Not sure? Our concierge suggests the one that fits the group." },
   { n: "02", title: "Share one link", text: "Friends open it, pay their part and vote for their favorite option. No account, no app, no chasing anyone for money." },
   { n: "03", title: "Salut sends the surprise", text: "The birthday person gets a beautiful gift page and a code by email. Only they can claim it." },
-  { n: "04", title: "Book and enjoy", text: "They pick a date with the venue and receive a PDF ticket. At the venue they show the ticket and their ID." },
+  { n: "04", title: "Book and enjoy", text: "For an experience, they pick a date and get a PDF ticket to show at the door with their ID. A piece to keep is delivered to them." },
 ];
 
 const guarantee = [

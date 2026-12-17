@@ -71,7 +71,9 @@ async function Change({ params }: { params: PageProps<"/surprise/[token]/change"
           <div className="label-caps text-gold">Change my gift</div>
           <h1 className="m-0 font-serif text-[44px] leading-[1.02] font-medium md:text-[68px]">Make it yours</h1>
           <p className="m-0 max-w-[560px] text-[16px] leading-relaxed text-muted">
-            Same place, your way. Choose how many people go, or something different at {venueName}. If you already booked, your date and booking number stay the same.
+            {item.kind === "experience"
+              ? `Same place, your way. Choose how many people go, or something different at ${venueName}. If you already booked, your date and booking number stay the same.`
+              : `Prefer another piece? Pick anything from ${venueName}. Something smaller leaves you credit; something bigger, you only pay the difference.`}
           </p>
         </div>
         <div className="flex items-center gap-4 border border-line bg-white p-4">
@@ -82,7 +84,7 @@ async function Change({ params }: { params: PageProps<"/surprise/[token]/change"
             <span className="label-caps text-muted">Your gift today</span>
             <span className="font-serif text-[22px] leading-tight">{item.title}</span>
             <span className="text-[14px] text-muted">
-              For {peopleLabel(people)} · worth <span className="font-medium text-ink">{formatUSD(value)}</span>
+              {item.kind === "experience" ? `For ${peopleLabel(people)} · ` : ""}worth <span className="font-medium text-ink">{formatUSD(value)}</span>
             </span>
           </div>
         </div>
@@ -116,7 +118,7 @@ async function Change({ params }: { params: PageProps<"/surprise/[token]/change"
             <div className="label-caps text-gold">Also at {venueName}</div>
             <h2 className="m-0 font-serif text-[34px] leading-[1.05] font-medium md:text-[44px]">Something different at {venueName}</h2>
             <p className="m-0 max-w-[560px] text-[15px] leading-relaxed text-muted">
-              Prices shown for {peopleLabel(people)} when possible. You can change the number of people after switching.
+              {item.kind === "experience" ? `Prices shown for ${peopleLabel(people)} when possible. You can change the number of people after switching.` : "Each price is the full piece, delivered to you."}
             </p>
           </div>
           <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
