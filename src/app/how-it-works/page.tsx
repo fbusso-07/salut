@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import PhotoBox from "@/components/PhotoBox";
 
 export const metadata: Metadata = {
   title: "How it works — Salut",
@@ -28,7 +29,7 @@ const safety = [
 ];
 
 const faq = [
-  { q: "Do my friends need an account to chip in?", a: "No. They open the link, choose how much to give, pay by card and leave a message. That's all." },
+  { q: "Do my friends need an account to chip in?", a: "No. They open the link, choose how much to give, pay by card, Apple Pay or Google Pay, and leave a message. That's all." },
   { q: "How much does each person pay?", a: "Whatever they choose. The page shows a suggested amount per person, but every contribution counts towards the goal." },
   { q: "What happens if we don't reach the goal?", a: "The Salut Guarantee applies: if the gift doesn't happen, everyone gets their money back." },
   { q: "Can the birthday person see how much I gave?", a: "No. Amounts are private. Only the organizer sees who gave what; the birthday person sees the gift and your messages." },
@@ -54,6 +55,18 @@ export default function HowItWorks() {
             Salut gathers the group, collects every contribution and delivers the surprise. You only choose the gift.
           </p>
         </section>
+
+        {/* One warm photo so the page isn't only words */}
+        <div className="section-wrap pb-16 md:pb-24">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-sand md:aspect-[21/9]">
+            <PhotoBox
+              src="https://images.pexels.com/photos/10071288/pexels-photo-10071288.jpeg"
+              label="Friends toasting by candlelight"
+              className="absolute inset-0 h-full"
+              sizes="(min-width: 1240px) 1180px, 100vw"
+            />
+          </div>
+        </div>
 
         {/* Steps */}
         <section className="border-t border-line">

@@ -262,7 +262,7 @@ function faqFor(isExperience: boolean): [string, string][] {
   return [
     ["What if not everyone pays?", "The gift goes ahead when the total is reached. If the deadline comes and it isn't, everyone gets their money back with the Salut Guarantee. The organizer can also cover the rest."],
     ["Do my friends need an account?", "No. They open the link, choose an amount and pay with card, Apple Pay or Google Pay. Only the organizer signs in."],
-    ["Can anyone see how much I gave?", "No. The birthday person sees every name and note, never the amounts."],
+    ["Can the person receiving it see how much I gave?", "No. They see every name and note, never the amounts. Only the organizer sees who gave what."],
     isExperience
       ? ["Who picks the date?", "The person you're giving it to. They open their surprise page, choose a date that works and get a ticket with a booking code."]
       : ["How is it delivered?", "Gift-wrapped, with every friend's name on the card. The house arranges delivery directly with the recipient."],

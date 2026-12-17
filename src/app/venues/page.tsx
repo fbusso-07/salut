@@ -41,7 +41,7 @@ export default function Venues() {
             <p className="m-0 max-w-[500px] text-[17px] leading-relaxed text-muted md:text-[19px]">
               Restaurants, spas, ateliers and experiences: Salut brings you groups of friends who have already paid for a gift at your place.
             </p>
-            <div className="flex flex-wrap gap-4 pt-2">
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:gap-4">
               <a href={LIST_MAILTO} className="btn-primary">List your experience</a>
               <Link href="/venue" className="btn-outline">Open the venue panel</Link>
             </div>
