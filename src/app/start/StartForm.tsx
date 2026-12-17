@@ -49,6 +49,10 @@ export default function StartForm({
   const [state, action, pending] = useActionState<StartState, FormData>(createGift, {});
   const [recipient, setRecipient] = useState("");
   const [mode, setMode] = useState<"for_recipient" | "all_together">("for_recipient");
+  // "We all go together" only makes sense for an experience that fits a group
+  // Steps are numbered 01, 02… with no gap when the "experience" step is hidden for a piece to keep
+  const stepNo = (n: number) => String(main.kind === "experience" ? n : n - 1).padStart(2, "0");
+  const groupCanGo = main.kind === "experience" && (main.max_guests ?? main.guests) >= 3;
   const [people, setPeople] = useState(defaultPeople);
   const [extra, setExtra] = useState<string[]>([]);
   const [occasion, setOccasion] = useState(defaultOccasion);
@@ -163,12 +167,16 @@ export default function StartForm({
           )}
         </Section>
 
+        {/* A piece to keep has no "who's going" or people: only experiences show this step */}
+        {main.kind !== "experience" && <input type="hidden" name="mode" value="for_recipient" />}
+        {main.kind === "experience" && (
         <Section n="02" title="The experience">
+          {groupCanGo ? (
           <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
             <legend className="mb-2 p-0 text-[13px] font-medium">Who&apos;s going?</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               {([
-                ["for_recipient", `A gift for ${name}`, `${name === "them" ? "They enjoy" : `${name} enjoys`} it, with someone they choose.`],
+                ["for_recipient", `A gift for ${name}`, `${name === "them" ? "They enjoy" : `${name} enjoys`} it${(main.max_guests ?? main.guests) > 1 ? ", with someone they choose" : ""}.`],
                 ["all_together", "We all go together", "The group shares the experience."],
               ] as const).map(([value, title, text]) => (
                 <label
@@ -186,6 +194,9 @@ export default function StartForm({
               ))}
             </div>
           </fieldset>
+          ) : (
+            <input type="hidden" name="mode" value="for_recipient" />
+          )}
 
           {canChoosePeople(main) && (
             <div className="flex flex-col gap-3">
@@ -206,8 +217,9 @@ export default function StartForm({
             </div>
           )}
         </Section>
+        )}
 
-        <Section n="03" title="The group">
+        <Section n={stepNo(3)} title="The group">
           <div className="grid gap-6 sm:grid-cols-2">
             <div className={labelCls}>
               <label htmlFor="people">How many friends will chip in?</label>
@@ -238,7 +250,7 @@ export default function StartForm({
         </Section>
 
         <Section
-          n="04"
+          n={stepNo(4)}
           title="The surprise"
           hint={handDeliver ? <>When everyone has paid, you get {name === "them" ? "their" : `${name}'s`} link and a card to print or send.</> : <>When everyone has paid, Salut sends the surprise straight to {name}, on the day you choose.</>}
         >
@@ -295,7 +307,7 @@ export default function StartForm({
 
         {priced.length > 0 && (
           <Section
-            n="05"
+            n={stepNo(5)}
             title="Let friends vote"
             hint="Optional. Add up to 2 more options at a similar price. The most voted wins; a tie goes to you."
           >
