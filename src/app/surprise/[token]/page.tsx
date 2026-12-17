@@ -431,6 +431,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
           <ShieldIcon className="text-forest" />
           Gifted together on Salut · Protected by the Salut Guarantee
         </p>
+        <p className="m-0 font-serif text-[22px] italic text-forest">Salut — to you, from all of us.</p>
       </footer>
     </main>
   );

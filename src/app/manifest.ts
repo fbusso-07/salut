@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Salut — Gifted together",
     short_name: "Salut",
-    description: "Group gifts of accessible-luxury experiences and premium pieces. Everyone chips in, Salut books it.",
+    description: "Not a gift card. A date. Group gifts of accessible-luxury experiences with a real place, a real day and every friend's name on it.",
     id: "/",
     start_url: "/",
     scope: "/",

@@ -8,7 +8,7 @@ import Catalog from "@/app/gifts/Catalog";
 
 export const metadata = {
   title: "For teams & offices — Salut",
-  description: "Farewells, promotions, babies and retirements: the office collection, made beautiful. One link, everyone chips in, Salut books it.",
+  description: "Farewells, promotions, babies and retirements: the office collection, made beautiful. One link, everyone chips in, a real date to remember.",
 };
 
 // The most common group gift in the world is the office collection. Same Salut flow, team words.
@@ -19,7 +19,7 @@ const moments = ["Farewells", "Retirements", "Promotions", "New babies", "Weddin
 const steps = [
   { n: "I", title: "Pick the gift", text: "A real experience they'll remember, not another mug. The concierge can suggest three." },
   { n: "II", title: "Drop one link in the team chat", text: "Slack, Teams, email or WhatsApp. Everyone pays their part in one tap, no account. Amounts stay private." },
-  { n: "III", title: "Salut books it", text: "On the day, your colleague opens a page with every name and note. They pick the date." },
+  { n: "III", title: "They pick the date", text: "On the day, your colleague opens a page with every name and note. They pick the date." },
 ];
 
 export default function TeamsPage() {

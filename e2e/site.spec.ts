@@ -4,7 +4,7 @@ const isPhone = (name: string) => name === "phone";
 
 test("Home shows the promise, the guarantee and real prices", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "The gift no one could give alone." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Not a gift card. A date." })).toBeVisible();
   await expect(page.getByText("Salut Guarantee").first()).toBeVisible();
   await expect(page.getByText(/From US\$[0-9,]+/).first()).toBeAttached();
 });

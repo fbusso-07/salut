@@ -111,13 +111,13 @@ export const CATEGORIES: { id: Category; label: string }[] = [
 
 export type Occasion = { id: string; label: string; title: string; text: string };
 export const OCCASIONS: Occasion[] = [
-  { id: "birthday", label: "Birthday", title: "Birthday gifts, given together", text: "The big birthday everyone chips in for: a real day out, booked, not another thing in a drawer." },
+  { id: "birthday", label: "Birthday", title: "Birthday gifts, given together", text: "The big birthday everyone chips in for: not a gift card, a real day out with a date and all your names on it." },
   { id: "wedding", label: "Wedding", title: "Wedding and engagement gifts", text: "Skip the registry blender. Give the couple a day they'll remember, from all of you." },
   { id: "anniversary", label: "Anniversary", title: "Anniversary gifts", text: "For parents, grandparents or friends: a celebration for two, from the whole family." },
-  { id: "farewell", label: "Farewell", title: "Farewell and retirement gifts", text: "The office collection, made beautiful. Everyone pays from one link, Salut books it." },
+  { id: "farewell", label: "Farewell", title: "Farewell and retirement gifts", text: "The office collection, made beautiful: one link, a real date, and a last toast together." },
   { id: "baby", label: "Baby shower", title: "Baby shower gifts", text: "A real rest for the parents-to-be, from all their friends." },
   { id: "thanks", label: "Thank you", title: "Thank-you gifts", text: "For the boss, the teacher, the coach: a thank-you they'll actually enjoy." },
-  { id: "team", label: "For teams", title: "Gifts from the team", text: "Company milestones, promotions and goodbyes, paid together in one link." },
+  { id: "team", label: "For teams", title: "Gifts from the team", text: "Promotions, milestones and goodbyes: a real date they'll remember, paid together in one link." },
 ];
 
 export type CityGroup = { id: string; label: string; cities: string[]; country: Country; text: string };

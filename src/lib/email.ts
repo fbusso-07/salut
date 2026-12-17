@@ -25,6 +25,7 @@ export function emailLayout(title: string, paragraphs: string[], button?: { labe
     <h1 style="font-family:Georgia,serif;font-weight:normal;font-size:32px;line-height:1.15;margin:28px 0 16px">${esc(title)}</h1>
     ${paragraphs.map((p) => `<p style="font-size:16px;line-height:1.5;color:#4A4843;margin:0 0 14px">${esc(p)}</p>`).join("")}
     ${button ? `<a href="${button.url}" style="display:inline-block;margin-top:12px;background:#1F3D2F;color:#FAF7F0;text-decoration:none;padding:16px 28px;border-radius:999px;font-size:16px">${esc(button.label)}</a>` : ""}
-    <p style="font-size:12px;color:#4A4843;margin-top:40px">Maison Salut · Gifted together${footerLink ? ` · <a href="${footerLink.url}" style="color:#4A4843">${esc(footerLink.label)}</a>` : ""}</p>
+    <p style="font-family:Georgia,serif;font-style:italic;font-size:18px;color:#1F3D2F;margin:36px 0 0">Salut!</p>
+    <p style="font-size:12px;color:#4A4843;margin-top:16px">Maison Salut · Gifted together${footerLink ? ` · <a href="${footerLink.url}" style="color:#4A4843">${esc(footerLink.label)}</a>` : ""}</p>
   </div></body></html>`;
 }

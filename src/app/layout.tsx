@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://salut-beta.vercel.app"),
   title: "Salut — Gifted together",
   description:
-    "Group gifts of accessible-luxury experiences and premium pieces. Everyone chips in, Salut books it.",
+    "Not a gift card. A date. Group gifts of accessible-luxury experiences with a real place, a real day and every friend's name on it.",
   openGraph: { siteName: "Salut", type: "website" },
   // Installable app (manifest in src/app/manifest.ts, icons in icon.tsx / apple-icon.tsx)
   applicationName: "Salut",

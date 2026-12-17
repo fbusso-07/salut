@@ -125,10 +125,10 @@ export default function Home() {
           </Link>
           <div className="label-caps text-gold">Gifted together</div>
           <h1 className="m-0 font-serif text-[46px] leading-[1.02] font-medium md:text-[72px] lg:text-[80px]">
-            The gift no one could give <em className="text-forest">alone.</em>
+            Not a gift card. <em className="text-forest">A date.</em>
           </h1>
           <p className="m-0 max-w-[480px] text-[17px] leading-[1.6] text-muted md:text-[19px]">
-            Ten friends, one link, one unforgettable day. Everyone chips in from their phone. Salut books it.
+            A real place, a real day, and every friend&apos;s name on it. Everyone chips in from one link, they pick the day, and you raise a glass together.
           </p>
           <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:gap-4">
             <Link href="/gifts" className="btn-primary">
@@ -258,7 +258,7 @@ export default function Home() {
               </MiniPhone>
               <div className="flex flex-col gap-2 text-center">
                 <span className="font-serif text-[28px] leading-none text-gold-light">III</span>
-                <span className="font-serif text-[26px] leading-[1.1]">Salut books it</span>
+                <span className="font-serif text-[26px] leading-[1.1]">They pick the date. Salut!</span>
                 <span className="text-[15px] leading-relaxed text-ivory/75">The birthday person opens a surprise page, picks the date and gets the ticket.</span>
               </div>
             </li>

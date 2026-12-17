@@ -27,7 +27,7 @@ async function getItem(slug: string) {
 export async function generateMetadata(props: PageProps<"/gifts/[slug]">) {
   const item = await getItem((await props.params).slug);
   return item
-    ? { title: `${item.title} — Salut`, description: item.description?.slice(0, 155) || "A group gift on Salut: friends chip in, Salut books it." }
+    ? { title: `${item.title} — Salut`, description: item.description?.slice(0, 155) || "A group gift on Salut: not a gift card, a real date, from all of you." }
     : { title: "Salut" };
 }
 
