@@ -128,7 +128,7 @@ export default function HowItWorks() {
               <div className="label-caps text-gold">FAQ</div>
               <h2 className="m-0 font-serif text-[36px] leading-[1.05] font-medium md:text-[52px]">Questions, answered.</h2>
               <p className="m-0 text-[15px] leading-relaxed text-muted">
-                Something else? Write to <a href="mailto:hello@maisonsalut.com" className="text-ink">hello@maisonsalut.com</a>.
+                Something else? <Link href="/contact" className="text-ink">Write to us</Link>.
               </p>
             </div>
             <div className="border-t border-line">

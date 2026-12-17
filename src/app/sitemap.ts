@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
   const base = siteUrl();
-  const fixed = ["", "/gifts", "/occasions", "/teams", "/how-it-works", "/venues", "/quiz", "/redeem", "/moments", "/privacy", "/terms"];
+  const fixed = ["", "/gifts", "/occasions", "/teams", "/how-it-works", "/venues", "/quiz", "/redeem", "/contact", "/moments", "/privacy", "/terms"];
   const db = createSupabase(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const { data } = await db.from("catalog_items").select("slug").eq("active", true);
   return [

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
-import { formatUSD, perPerson, type CatalogItem } from "@/lib/catalog";
+import { formatUSD, perPerson, suggestedFriends, type CatalogItem } from "@/lib/catalog";
 import type { Level } from "@/lib/social";
 import type { MomentView } from "@/lib/socialData";
 
@@ -44,7 +44,7 @@ export function WishlistRow({ item, action }: { item: CatalogItem; action?: Reac
         <div className="text-[11px] font-semibold text-gold"><TierBadge tier={item.tier} withTagline={false} /></div>
         <Link href={`/gifts/${item.slug}`} className="font-serif text-[22px] leading-tight text-ink no-underline hover:underline">{item.title}</Link>
         <div className="text-sm text-muted">
-          {formatUSD(item.price_cents)} · about {perPerson(item.price_cents)} each for 10
+          {formatUSD(item.price_cents)} · about {perPerson(item.price_cents)} each for {suggestedFriends(item.price_cents)}
         </div>
         {action && <div className="mt-1 flex flex-wrap items-center gap-3">{action}</div>}
       </div>
@@ -76,7 +76,7 @@ export function WishlistCard({ item, overlay }: { item: CatalogItem; overlay?: R
           {item.title}
         </Link>
         <div className="text-[13px] text-muted">
-          From {formatUSD(item.price_cents)} · <span className="font-medium text-forest">{perPerson(item.price_cents)} each</span> for 10
+          From {formatUSD(item.price_cents)} · <span className="font-medium text-forest">{perPerson(item.price_cents)} each</span> for {suggestedFriends(item.price_cents)}
         </div>
       </div>
     </li>

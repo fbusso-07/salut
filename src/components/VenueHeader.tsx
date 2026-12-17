@@ -32,7 +32,7 @@ export default function VenueHeader() {
             <span className="sm:hidden">Shop</span>
             <span className="hidden sm:inline">Visit Salut ↗</span>
           </Link>
-          <a href="mailto:hello@maisonsalut.com?subject=Venue%20help" className={`${link} hidden sm:inline-flex`}>Help</a>
+          <Link href="/contact?topic=venue" className={`${link} hidden sm:inline-flex`}>Help</Link>
           <Suspense fallback={null}>
             <SignOut />
           </Suspense>

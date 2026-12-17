@@ -26,7 +26,7 @@ export default function GiftsPage(props: PageProps<"/gifts">) {
               <div className="label-caps text-gold">The collection</div>
               <h1 className="m-0 font-serif text-[44px] leading-[1.02] font-medium md:text-[72px]">Choose the gift</h1>
               <p className="m-0 max-w-[540px] text-[16px] leading-relaxed text-muted md:text-[17px]">
-                Experiences with a real date and pieces to keep, from houses we trust. Prices are all-inclusive; the amount each assumes 10 friends chip in.
+                Experiences with a real date and pieces to keep, from houses we trust. Prices are all-inclusive; the amount each is a suggestion, and every friend can give what they like.
               </p>
             </div>
             <Link

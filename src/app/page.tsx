@@ -305,9 +305,9 @@ export default function Home() {
               <div className="font-serif text-[22px] leading-[1.1] md:text-[26px]">{l.title}</div>
               <div className="text-[14px] text-muted">
                 <ItemPrice slug={l.slug}>
-                  {(_from, each) => (
+                  {(_from, each, friends) => (
                     <>
-                      <span className="font-medium text-forest">{each} each</span> · 10 friends
+                      <span className="font-medium text-forest">{each} each</span> · {friends} friends
                     </>
                   )}
                 </ItemPrice>

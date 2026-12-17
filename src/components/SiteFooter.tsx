@@ -50,7 +50,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     title: "Help",
     links: [
       { href: "/how-it-works#faq", label: "FAQ" },
-      { href: "mailto:hello@maisonsalut.com", label: "Contact", external: true },
+      { href: "/contact", label: "Contact" },
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
     ],

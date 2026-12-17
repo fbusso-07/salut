@@ -6,7 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import SignInButton from "@/components/SignInButton";
 import StartForm from "./StartForm";
 import { createClient } from "@/lib/supabase/server";
-import type { Tier } from "@/lib/catalog";
+import { suggestedFriends, type Tier } from "@/lib/catalog";
 
 // Screen 6: the organizer sets up the group gift for the item they chose.
 
@@ -59,7 +59,7 @@ const OCCASION_LABEL: Record<string, string> = {
 };
 function friendsParam(v: string | string[] | undefined) {
   const n = Number(typeof v === "string" ? v : NaN);
-  return Number.isInteger(n) && n >= 2 && n <= 50 ? n : 10;
+  return Number.isInteger(n) && n >= 2 && n <= 50 ? n : null;
 }
 
 async function Start({ searchParams }: { searchParams: PageProps<"/start">["searchParams"] }) {
@@ -131,7 +131,7 @@ async function Start({ searchParams }: { searchParams: PageProps<"/start">["sear
         main={main}
         alternatives={(alts ?? []) as Row[]}
         defaultDeadline={deadline}
-        defaultPeople={friendsParam(sp.friends)}
+        defaultPeople={friendsParam(sp.friends) ?? suggestedFriends(main.price_cents)}
         defaultOccasion={OCCASION_LABEL[typeof sp.occasion === "string" ? sp.occasion : ""] ?? "Birthday"}
       />
     </div>

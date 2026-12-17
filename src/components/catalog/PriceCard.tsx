@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { formatUSD } from "@/lib/catalog";
+import { formatUSD, suggestedFriends } from "@/lib/catalog";
 import { toast } from "@/lib/toast";
 
 // Gift page price card: total, a "− 10 friends +" selector that shows what each friend puts in,
@@ -26,7 +26,7 @@ export default function PriceCard({
   priceCents: number;
   forWhom: string;
 }) {
-  const [friends, setFriends] = useState(10);
+  const [friends, setFriends] = useState(() => suggestedFriends(priceCents));
   const each = eachFor(priceCents, friends);
   const startHref = `/start?item=${slug}&friends=${friends}`;
 

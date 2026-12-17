@@ -4,7 +4,7 @@ import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
 import WishlistHeart from "@/components/social/WishlistHeart";
 import type { ItemStat } from "@/lib/itemStats";
-import { COUNTRY_LABEL, perPerson, formatUSD, type CatalogItem } from "@/lib/catalog";
+import { placeLabel, perPerson, suggestedFriends, formatUSD, type CatalogItem } from "@/lib/catalog";
 
 export type HeartState = { signedIn: boolean; saved: Set<string> };
 
@@ -41,7 +41,7 @@ export default function GiftCard({ item, eager = false, heart, compact = false, 
             {item.title}
           </h3>
           <p className="m-0 text-[13px] text-muted">
-            {item.city}, {COUNTRY_LABEL[item.country]}
+            {placeLabel(item)}
             {stat && stat.reviews > 0 && stat.rating != null && (
               <>
                 {" "}· <span className="text-ink" aria-label={`Rated ${stat.rating} out of 5 by ${stat.reviews} recipients`}>★ {stat.rating.toFixed(1)}</span> ({stat.reviews})
@@ -51,7 +51,7 @@ export default function GiftCard({ item, eager = false, heart, compact = false, 
           <p className="m-0 mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px]">
             <span className="font-medium text-forest">{perPerson(item.price_cents)} each</span>
             <span aria-hidden="true" className="text-gold">·</span>
-            <span className="text-muted">{formatUSD(item.price_cents)} split 10 ways</span>
+            <span className="text-muted">{formatUSD(item.price_cents)} split {suggestedFriends(item.price_cents)} ways</span>
           </p>
         </div>
       </Link>

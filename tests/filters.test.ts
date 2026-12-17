@@ -24,3 +24,10 @@ test("bad values in the link are ignored and the count skips search text", () =>
   assert.deepEqual([f.price, f.people, f.city], [undefined, undefined, undefined]);
   assert.equal(countFilters(f), 1);
 });
+
+import { suggestedFriends } from "../src/lib/catalog";
+test("suggested friends: about US$40 each, between 3 and 10", () => {
+  assert.equal(suggestedFriends(9000), 3); // tango class US$90
+  assert.equal(suggestedFriends(24000), 6); // US$240
+  assert.equal(suggestedFriends(160000), 10); // balloon US$1,600
+});

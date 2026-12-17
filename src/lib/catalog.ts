@@ -63,7 +63,16 @@ export function formatUSD(cents: number) {
 }
 
 // "US$24 each for 10 friends": the number that makes luxury feel accessible
-export function perPerson(cents: number, friends = 10) {
+// How many friends we suggest for a gift: enough that each puts in about US$40, between 3 and 10 people.
+// (A US$90 class "split 10 ways" at US$9 each looks odd; a US$1,600 balloon flight still says 10.)
+// Where a gift is: experiences show their city; pieces to keep are shipped, so they show the country they ship to.
+export function placeLabel(i: { kind: string; city: string; country: Country }) {
+  return i.kind === "product" ? (i.country === "US" ? "Ships across the US" : "Ships across Argentina") : `${i.city}, ${COUNTRY_LABEL[i.country]}`;
+}
+export function suggestedFriends(cents: number) {
+  return Math.min(10, Math.max(3, Math.round(cents / 4000)));
+}
+export function perPerson(cents: number, friends = suggestedFriends(cents)) {
   return formatUSD(Math.ceil(cents / friends / 100) * 100);
 }
 

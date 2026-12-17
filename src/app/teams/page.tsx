@@ -75,7 +75,7 @@ export default function TeamsPage() {
             <Catalog filters={{ occasion: "team" }} showFilters={false} />
           </Suspense>
           <p className="mt-14 mb-0 text-center text-[15px] text-muted">
-            Paying with a company card or need an invoice? <a href="mailto:hello@maisonsalut.com?subject=Team%20gift" className="text-ink underline decoration-line underline-offset-4">Write to us</a>.
+            Paying with a company card or need an invoice? <Link href="/contact?topic=teams" className="text-ink underline decoration-line underline-offset-4">Write to us</Link>.
           </p>
         </section>
       </main>

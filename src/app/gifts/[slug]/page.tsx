@@ -12,7 +12,7 @@ import WishlistHeartSlot from "@/components/social/WishlistHeartSlot";
 import GiftRow from "@/components/catalog/GiftRow";
 import GiftCard from "@/app/gifts/GiftCard";
 import { createClient } from "@/lib/supabase/server";
-import { CITIES, COUNTRY_LABEL, DETAIL_SELECT, ITEM_SELECT, canChoosePeople, formatUSD, peopleLabel, type CatalogItem, type DetailItem } from "@/lib/catalog";
+import { CITIES, placeLabel, DETAIL_SELECT, ITEM_SELECT, canChoosePeople, formatUSD, peopleLabel, type CatalogItem, type DetailItem } from "@/lib/catalog";
 
 // Detail page of one gift, built like a top travel/experience site: gallery, key facts at a glance, the day step by step,
 // the venue, good-to-know facts, the price, real reviews, FAQ, and three rows of related gifts as you scroll.
@@ -129,7 +129,7 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
                 <TierBadge tier={item.tier} />
               </div>
               <div className="label-caps text-muted">
-                {item.city}, {COUNTRY_LABEL[item.country]}
+                {placeLabel(item)}
               </div>
             </div>
             <div className="flex items-start justify-between gap-4">
