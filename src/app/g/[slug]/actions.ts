@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 import { minContributionCents, siteUrl } from "@/lib/gifts";
@@ -28,6 +27,7 @@ export async function startPayment(_prev: PayState, form: FormData): Promise<Pay
     .eq("slug", slug)
     .maybeSingle();
   if (!gift) return { error: "This gift doesn't exist." };
+  if (gift.status === "cancelled") return { error: "This gift was closed and everyone was refunded." };
   if (gift.status !== "collecting") return { error: "This gift is already complete. Thank you!" };
 
   // Flexible amount: at least half the suggestion (and US$5), at most the whole gift
@@ -55,8 +55,7 @@ export async function startPayment(_prev: PayState, form: FormData): Promise<Pay
     .single();
   if (error || !contribution) return { error: "We couldn't start the payment. Please try again." };
 
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+  const origin = siteUrl(); // never built from request headers, so a forged Host can't change where Stripe sends people
   const stripe = getStripe();
   const line_items = [
     {
