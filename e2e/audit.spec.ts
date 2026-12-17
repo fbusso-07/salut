@@ -28,7 +28,8 @@ test("audit every public page", async ({ page, request }, info) => {
     const onConsole = (m: { type: () => string; text: () => string }) => {
       if (m.type() === "error" && !/favicon|Failed to load resource: the server responded with a status of 40[134]/.test(m.text())) errors.push(m.text().slice(0, 160));
     };
-    const onError = (e: Error) => errors.push(`pageerror: ${e.message.slice(0, 160)}`);
+    // "Transition was skipped" is the browser cancelling a page animation when a new one starts: harmless.
+    const onError = (e: Error) => { if (!/Transition was skipped/.test(e.message)) errors.push(`pageerror: ${e.message.slice(0, 160)}`); };
     page.on("console", onConsole);
     page.on("pageerror", onError);
     const res = await page.goto(path, { waitUntil: "networkidle" }).catch((e) => (errors.push(`goto: ${String(e).slice(0, 120)}`), null));
