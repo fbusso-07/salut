@@ -9,16 +9,19 @@ import TierBadge from "@/components/TierBadge";
 import PriceCard from "@/components/catalog/PriceCard";
 import TrackView from "@/components/catalog/TrackView";
 import WishlistHeartSlot from "@/components/social/WishlistHeartSlot";
+import GiftRow from "@/components/catalog/GiftRow";
+import GiftCard from "@/app/gifts/GiftCard";
 import { createClient } from "@/lib/supabase/server";
-import { COUNTRY_LABEL, ITEM_SELECT, canChoosePeople, formatUSD, peopleLabel, type CatalogItem } from "@/lib/catalog";
+import { CITIES, COUNTRY_LABEL, DETAIL_SELECT, ITEM_SELECT, canChoosePeople, formatUSD, peopleLabel, type CatalogItem, type DetailItem } from "@/lib/catalog";
 
-// Detail page of one gift: big photo, what's included, how the price works, and a summary card
-// (sticky on desktop) with the one primary action: start a group gift.
+// Detail page of one gift, built like a top travel/experience site: gallery, key facts at a glance, the day step by step,
+// the venue, good-to-know facts, the price, real reviews, FAQ, and three rows of related gifts as you scroll.
+// The summary card (sticky on desktop) keeps the one primary action: start a group gift.
 
 async function getItem(slug: string) {
   const supabase = await createClient();
-  const { data } = await supabase.from("catalog_items").select(ITEM_SELECT).eq("slug", slug).eq("active", true).maybeSingle();
-  return data as unknown as CatalogItem | null;
+  const { data } = await supabase.from("catalog_items").select(DETAIL_SELECT).eq("slug", slug).eq("active", true).maybeSingle();
+  return data as unknown as DetailItem | null;
 }
 
 export async function generateMetadata(props: PageProps<"/gifts/[slug]">) {
@@ -93,6 +96,7 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
       ? `Priced for ${peopleLabel(item.guests)}`
       : `For ${peopleLabel(item.guests)}`;
   const verified = Boolean(item.venues?.verified);
+  const steps = item.details?.steps ?? [];
 
   return (
     <article className="flex flex-col gap-8">
@@ -173,6 +177,25 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
 
         {/* The details, under the photo on desktop */}
         <div className="flex flex-col gap-12 lg:col-start-1 lg:row-start-2">
+          <Highlights item={item} />
+
+          {steps.length > 0 && (
+            <DetailSection eyebrow="How it goes" title="Your day, step by step">
+              <ol className="m-0 flex list-none flex-col p-0">
+                {steps.map((st, i) => (
+                  <li key={st.title} className="relative flex gap-5 pb-7 last:pb-0">
+                    {i < steps.length - 1 && <span aria-hidden="true" className="absolute top-10 bottom-1 left-[19px] w-px bg-line" />}
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold font-serif text-[18px] text-gold">{i + 1}</span>
+                    <span className="flex flex-col gap-1 pt-1.5">
+                      <span className="text-[16px] font-medium">{st.title}</span>
+                      <span className="text-[15px] leading-relaxed text-muted">{st.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </DetailSection>
+          )}
+
           {item.includes.length > 0 && (
             <DetailSection eyebrow="The details" title="What's included">
               <ul className="m-0 grid list-none grid-cols-1 gap-x-10 p-0 md:grid-cols-2">
@@ -185,6 +208,10 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
               </ul>
             </DetailSection>
           )}
+
+          {item.venues && <VenueBlock item={item} />}
+
+          <GoodToKnow item={item} />
 
           <DetailSection eyebrow="The price" title="How the price works">
             <ul className="m-0 flex list-none flex-col gap-3 p-0 text-[15px] leading-relaxed text-muted">
@@ -235,7 +262,7 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
             <Reviews itemId={item.id} />
           </Suspense>
 
-          <DetailSection eyebrow="Good to know" title="Questions people ask">
+          <DetailSection eyebrow="FAQ" title="Questions people ask">
             <div className="flex flex-col border-t border-line">
               {faqFor(isExperience).map(([q, a]) => (
                 <details key={q} className="group border-b border-line">
@@ -253,7 +280,156 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
           </DetailSection>
         </div>
       </div>
+
+      <Suspense fallback={null}>
+        <Related item={item} />
+      </Suspense>
     </article>
+  );
+}
+
+// Four facts at a glance under the photo, like the icon row on Airbnb Experiences. Only facts we actually have.
+function Highlights({ item }: { item: DetailItem }) {
+  const d = item.details ?? {};
+  const isExperience = item.kind === "experience";
+  const facts: [string, string][] = isExperience
+    ? [
+        ["Duration", d.duration ?? ""],
+        ["People", canChoosePeople(item) ? `${item.min_guests}–${item.max_guests} people` : peopleLabel(item.guests)],
+        ["Price", "All-inclusive"],
+        ["Where", d.area ?? item.city],
+      ]
+    : [
+        ["Made", d.made ?? ""],
+        ["Delivery", d.area ?? "Gift-wrapped"],
+        ["Card", "Every friend's name"],
+        ["Price", "All-inclusive"],
+      ];
+  const shown = facts.filter(([, v]) => v);
+  return (
+    <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+      {shown.map(([k, v]) => (
+        <div key={k} className="flex flex-col gap-1 bg-ivory p-4 md:p-5">
+          <dt className="label-caps text-[10px] text-muted">{k}</dt>
+          <dd className="m-0 text-[15px] leading-snug font-medium">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// The place itself: who runs it, where it is, and a free Google Maps link (no paid map API, no tracking iframe).
+function VenueBlock({ item }: { item: DetailItem }) {
+  const v = item.venues!;
+  const isExperience = item.kind === "experience";
+  const place = [v.address, v.city ?? item.city].filter(Boolean).join(", ");
+  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name}, ${place}`)}`;
+  return (
+    <DetailSection eyebrow={isExperience ? "Where it happens" : "Who makes it"} title={v.name}>
+      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 md:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          {v.verified && (
+            <span className="label-caps inline-flex items-center gap-1.5 rounded-full bg-forest/10 px-3 py-1.5 text-[10px] text-forest">
+              <SealIcon /> Verified by Salut
+            </span>
+          )}
+          <span className="label-caps rounded-full bg-sand px-3 py-1.5 text-[10px] text-ink">{item.details?.area ?? item.city}</span>
+        </div>
+        {v.description && <p className="m-0 text-[15px] leading-relaxed text-muted">{v.description}</p>}
+        {isExperience && place && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+            <span className="text-[14px]">{place}</span>
+            <a href={maps} target="_blank" rel="noopener noreferrer" className="label-caps inline-flex min-h-11 items-center text-ink underline decoration-line underline-offset-[6px] hover:text-gold">
+              Open in Maps <span aria-hidden="true" className="ml-1">↗</span>
+            </a>
+          </div>
+        )}
+        {isExperience && (
+          <p className="m-0 text-[13px] text-muted">The exact address and booking code are on the ticket the recipient gets.</p>
+        )}
+      </div>
+    </DetailSection>
+  );
+}
+
+// Practical facts people check before giving. The change rules are Salut's real ones (see the surprise page), nothing invented.
+function GoodToKnow({ item }: { item: DetailItem }) {
+  const d = item.details ?? {};
+  const isExperience = item.kind === "experience";
+  const rows: [string, string | undefined][] = isExperience
+    ? [
+        ["Best for", d.best_for],
+        ["Duration", d.duration],
+        ["What to wear", d.dress],
+        ["Date", "The recipient picks it on their surprise page, then gets a ticket with a booking code."],
+        ["Changes", "They can change the number of people or choose something else at the same venue. Date changes go through the venue, ideally 48 hours ahead."],
+      ]
+    : [
+        ["Best for", d.best_for],
+        ["Made", d.made],
+        ["Delivery", "Gift-wrapped, arranged directly with the recipient."],
+        ["Changes", "They can choose another piece from the same house; any difference stays as credit."],
+      ];
+  const shown = rows.filter((r): r is [string, string] => Boolean(r[1]));
+  return (
+    <DetailSection eyebrow="Before you give" title="Good to know">
+      <dl className="m-0 grid grid-cols-1 gap-x-10 md:grid-cols-2">
+        {shown.map(([k, v]) => (
+          <div key={k} className="flex flex-col gap-1 border-b border-line py-4">
+            <dt className="label-caps text-[10px] text-muted">{k}</dt>
+            <dd className="m-0 text-[15px] leading-relaxed">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </DetailSection>
+  );
+}
+
+// Three rows that keep people exploring as they scroll, each from real catalog data:
+// more at the same venue, something that pairs well (another kind of gift in the same country), and others in the same city.
+async function Related({ item }: { item: DetailItem }) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("catalog_items")
+    .select(`${ITEM_SELECT}, venue_id`)
+    .eq("active", true)
+    .eq("country", item.country)
+    .neq("id", item.id)
+    .limit(60);
+  const pool = (data ?? []) as unknown as (CatalogItem & { venue_id: string | null })[];
+  const used = new Set<string>();
+  const take = (list: typeof pool, n = 8) => {
+    const out = list.filter((x) => !used.has(x.id)).slice(0, n);
+    out.forEach((x) => used.add(x.id));
+    return out;
+  };
+
+  const sameVenue = take(pool.filter((x) => item.venue_id && x.venue_id === item.venue_id));
+  const group = CITIES.find((c) => c.cities.includes(item.city));
+  const pairs = take(
+    item.kind === "experience"
+      ? [...pool.filter((x) => x.kind === "product"), ...pool.filter((x) => x.kind === "experience" && x.category !== item.category)]
+      : pool.filter((x) => x.kind === "experience"),
+  );
+  const sameCity = group ? take(pool.filter((x) => x.kind === "experience" && group.cities.includes(x.city))) : [];
+
+  const rows = [
+    { title: `More at ${item.venues?.name ?? "this venue"}`, items: sameVenue, href: undefined },
+    { title: item.kind === "experience" ? "Pairs well with" : "Make it an experience", items: pairs, href: undefined },
+    { title: `Others in ${group?.label ?? item.city}`, items: sameCity, href: group ? `/cities/${group.id}` : undefined },
+  ].filter((r) => r.items.length >= 2);
+  if (rows.length === 0) return null;
+
+  return (
+    <div className="flex flex-col gap-14 border-t border-line pt-12 md:gap-16 md:pt-16">
+      {rows.map((r) => (
+        <GiftRow key={r.title} title={r.title} href={r.href}>
+          {r.items.map((x) => (
+            <GiftCard key={x.id} item={x} compact />
+          ))}
+        </GiftRow>
+      ))}
+    </div>
   );
 }
 

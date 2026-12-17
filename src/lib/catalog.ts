@@ -25,6 +25,23 @@ export type CatalogItem = {
   venues: { name: string; verified: boolean } | null;
 };
 
+// Extra facts for the gift page (catalog_items.details). Every field is optional: a venue may fill only some.
+export type GiftDetails = {
+  duration?: string;
+  area?: string;
+  best_for?: string;
+  dress?: string;
+  made?: string;
+  steps?: { title: string; text: string }[];
+};
+
+// The gift page reads a bit more than the lists: the details and the venue's own description and address.
+export type DetailItem = Omit<CatalogItem, "venues"> & {
+  venue_id: string | null;
+  details: GiftDetails | null;
+  venues: { name: string; verified: boolean; description: string | null; address: string | null; city: string | null } | null;
+};
+
 // Order shown on screen: from most to least exclusive (design test winner)
 export const TIERS: Tier[] = ["prestige", "grand_cru", "reserve", "brut"];
 
@@ -51,6 +68,7 @@ export function perPerson(cents: number, friends = 10) {
 }
 
 export const ITEM_SELECT = "id, slug, kind, tier, title, description, includes, city, country, price_cents, guests, price_per_person_cents, min_guests, max_guests, photo_url, category, occasions, gallery, venues(name, verified)";
+export const DETAIL_SELECT = ITEM_SELECT.replace("venues(name, verified)", "venue_id, details, venues(name, verified, description, address, city)");
 
 // How high each tier is (4 = highest) and a short phrase, so anyone can tell the order at a glance
 export const TIER_LEVEL: Record<Tier, number> = { prestige: 4, grand_cru: 3, reserve: 2, brut: 1 };
