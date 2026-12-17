@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "List your experience on Salut and become the gift groups chip in for. Free tools, guaranteed payment, pay only per gift sold.",
 };
 
-const LIST_MAILTO = "mailto:hello@maisonsalut.com?subject=List%20my%20experience%20on%20Salut";
+const APPLY = "/venues/apply";
 
 const benefits = [
   { title: "New customers, in groups", text: "Each gift is paid for by ten friends or more, and brings people who may never have found you on their own." },
@@ -42,7 +42,7 @@ export default function Venues() {
               Restaurants, spas, ateliers and experiences: Salut brings you groups of friends who have already paid for a gift at your place.
             </p>
             <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:gap-4">
-              <a href={LIST_MAILTO} className="btn-primary">List your experience</a>
+              <Link href={APPLY} className="btn-primary">Apply to list your venue</Link>
               <Link href="/venue" className="btn-outline">Open the venue panel</Link>
             </div>
           </div>
@@ -94,7 +94,7 @@ export default function Venues() {
             </h2>
             <div className="flex flex-wrap justify-center gap-4">
               <Link href="/venue" className="inline-flex items-center justify-center rounded-full bg-ivory px-[30px] py-4 text-[15px] font-medium tracking-[0.02em] text-forest no-underline transition-colors hover:bg-white">Open the venue panel</Link>
-              <a href={LIST_MAILTO} className="inline-flex items-center justify-center rounded-full border border-ivory px-[29px] py-[15px] text-[15px] font-medium tracking-[0.02em] text-ivory no-underline transition-colors hover:bg-ivory hover:text-forest">List your experience</a>
+              <Link href={APPLY} className="inline-flex items-center justify-center rounded-full border border-ivory px-[29px] py-[15px] text-[15px] font-medium tracking-[0.02em] text-ivory no-underline transition-colors hover:bg-ivory hover:text-forest">Apply to list your venue</Link>
             </div>
           </div>
         </section>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import SiteHeader from "@/components/SiteHeader";
-import SiteFooter from "@/components/SiteFooter";
+import VenueHeader, { VenueFooter } from "@/components/VenueHeader";
 import { NavLinks, SignInPrompt, type NavItem } from "../account/AccountNav";
 import { getMyVenues } from "./data";
 import { focusRing } from "./ui";
@@ -21,14 +20,14 @@ const TABS: NavItem[] = [
 
 export default function VenueLayout(props: LayoutProps<"/venue">) {
   return (
-    <div className="min-h-screen bg-ivory text-ink">
-      <SiteHeader />
-      <main className="section-wrap pt-8 pb-24 md:pt-12">
+    <div className="flex min-h-screen flex-col bg-ivory text-ink">
+      <VenueHeader />
+      <main className="section-wrap w-full flex-1 pt-8 pb-24 md:pt-12">
         <Suspense fallback={<ShellSkeleton />}>
           <VenueShell>{props.children}</VenueShell>
         </Suspense>
       </main>
-      <SiteFooter />
+      <VenueFooter />
     </div>
   );
 }
@@ -57,8 +56,8 @@ async function VenueShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-[560px] flex-col items-center gap-4 border border-line bg-white px-6 py-14 text-center md:px-12">
           <div className="label-caps text-gold">Venue panel</div>
           <p className="m-0 font-serif text-[30px] leading-[1.1] md:text-[36px]">Your account doesn&apos;t manage a venue yet.</p>
-          <p className="m-0 max-w-[400px] text-[15px] leading-relaxed text-muted">Write to us to list your experience. Listing on Salut is free.</p>
-          <Link href="/venues" className="btn-primary mt-2">List your experience</Link>
+          <p className="m-0 max-w-[400px] text-[15px] leading-relaxed text-muted">Apply in two minutes and we&apos;ll set up your panel. Listing on Salut is free.</p>
+          <Link href="/venues/apply" className="btn-primary mt-2">Apply to list your venue</Link>
         </div>
       </div>
     );
@@ -73,7 +72,6 @@ async function VenueShell({ children }: { children: React.ReactNode }) {
       <header className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="label-caps text-gold">Venue panel</div>
-          <BackLink />
         </div>
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="flex min-w-0 items-center gap-4 md:gap-5">
