@@ -52,7 +52,6 @@ export default function QuizForm() {
   const results = useRef<HTMLElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const last = step === STEPS.length - 1;
-  const who = name.trim() || "them";
 
   // Bring the suggestions into view when they arrive
   useEffect(() => {
@@ -144,7 +143,7 @@ export default function QuizForm() {
           </div>
         </Step>
 
-        <Step active={step === 2} title={`What does ${who} love?`} hint="Pick as many as you like.">
+        <Step active={step === 2} title={name.trim() ? `What does ${name.trim()} love?` : "What do they love?"} hint="Pick as many as you like.">
           <div className="flex flex-wrap gap-2">
             {LOVES.map((l) => (
               <button
