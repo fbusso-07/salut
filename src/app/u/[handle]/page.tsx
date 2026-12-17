@@ -7,7 +7,7 @@ import Loading from "@/components/Loading";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { birthdayLabel, daysUntilBirthday, inDaysText, levelFor } from "@/lib/social";
-import { displayName, firstName, fundedGiftsOrganized, getOrganizerMoments, getPublicProfile, getWishlist } from "@/lib/socialData";
+import { displayName, firstName, getProfileStats, getOrganizerMoments, getPublicProfile, getWishlist } from "@/lib/socialData";
 import { Avatar, LevelBadge, MomentsGrid, WishlistRow } from "@/components/social/ui";
 import RemindForm from "@/components/social/RemindForm";
 
@@ -39,9 +39,10 @@ async function Profile({ params }: { params: PageProps<"/u/[handle]">["params"] 
   const p = await getPublicProfile(handle);
   if (!p) notFound();
 
-  const [wishlist, funded, moments] = await Promise.all([getWishlist(p.id), fundedGiftsOrganized(p.id), getOrganizerMoments(p.id, false, 12)]);
+  const [wishlist, stats, moments] = await Promise.all([getWishlist(p.id), getProfileStats(p.id), getOrganizerMoments(p.id, false, 12)]);
   const name = displayName(p);
   const first = firstName(p);
+  const funded = stats.organized;
   const level = levelFor(funded);
   const cover = wishlist.find((w) => w.item.photo_url)?.item.photo_url ?? null;
 
@@ -68,6 +69,22 @@ async function Profile({ params }: { params: PageProps<"/u/[handle]">["params"] 
             {p.city && <> · {p.city}</>}
           </div>
           {p.bio && <p className="m-0 max-w-[560px] text-[16px] leading-normal text-muted">{p.bio}</p>}
+          {/* Public numbers: never amounts */}
+          {stats.organized > 0 && (
+            <dl className="m-0 mt-2 flex flex-wrap gap-x-8 gap-y-3">
+              {[
+                [stats.organized, stats.organized === 1 ? "gift organized" : "gifts organized"],
+                [stats.friends, stats.friends === 1 ? "friend brought together" : "friends brought together"],
+                [stats.cities.length, stats.cities.length === 1 ? "city" : "cities"],
+              ].map(([n, label]) => (
+                <div key={String(label)} className="flex items-baseline gap-2">
+                  <dt className="sr-only">{label}</dt>
+                  <dd className="m-0 font-serif text-[28px] leading-none">{n}</dd>
+                  <span aria-hidden="true" className="text-[13px] text-muted">{label}</span>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </section>
 

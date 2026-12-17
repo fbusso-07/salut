@@ -3,7 +3,9 @@ import { Suspense } from "react";
 import { getAccount } from "./data";
 import { siteUrl } from "@/lib/gifts";
 import { niceName, LEVEL_LABEL, LEVEL_RANK, birthdayLabel, levelFor, nextLevelText, type Level } from "@/lib/social";
-import { fundedGiftsOrganized, getOrganizerMoments, getPerks, getWishlist, giftsChippedIn, type Perk } from "@/lib/socialData";
+import { getProfileStats, type ProfileStats, getOrganizerMoments, getPerks, getWishlist, giftsChippedIn, type Perk } from "@/lib/socialData";
+import MemberCard from "@/components/social/MemberCard";
+import { formatUSD } from "@/lib/catalog";
 import { Avatar, LevelBadge, MomentsGrid, WishlistCard } from "@/components/social/ui";
 import ShareLinks from "@/components/social/ShareLinks";
 import ProfileTabs from "@/components/social/ProfileTabs";
@@ -37,10 +39,10 @@ async function MyProfile() {
   const { supabase, user } = await getAccount();
   if (!user) return null; // the layout shows the sign-in prompt
 
-  const [{ data }, { count: active }, funded, chipped, wishlist, moments, perks] = await Promise.all([
+  const [{ data }, { count: active }, stats, chipped, wishlist, moments, perks] = await Promise.all([
     supabase.from("profiles").select("full_name, avatar_url, handle, bio, city, birth_month, birth_day, profile_public").eq("id", user.id).maybeSingle(),
     supabase.from("group_gifts").select("id", { count: "exact", head: true }).eq("organizer_id", user.id).eq("status", "collecting"),
-    fundedGiftsOrganized(user.id),
+    getProfileStats(user.id),
     giftsChippedIn(user.email),
     getWishlist(user.id),
     getOrganizerMoments(user.id, true),
@@ -50,6 +52,7 @@ async function MyProfile() {
   const name = niceName(profile?.full_name?.trim() || (user.user_metadata?.full_name as string | undefined) || user.email?.split("@")[0] || "You");
   const handle = profile?.handle ?? null;
   const isPublic = profile?.profile_public !== false;
+  const funded = stats.organized;
   const level = levelFor(funded);
   const avatar = profile?.avatar_url ?? (user.user_metadata?.avatar_url as string | undefined) ?? null;
   const shareUrl = handle ? `${siteUrl()}/u/${handle}` : null;
@@ -70,6 +73,7 @@ async function MyProfile() {
           </svg>
         </Link>
 
+        <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-[1fr_auto]">
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
           <Avatar name={name} url={avatar} size={96} className="border-sand shadow-[0_0_0_1px_var(--color-line)]" />
           <div className="flex min-w-0 flex-col gap-2 pr-10">
@@ -93,15 +97,27 @@ async function MyProfile() {
             {profile?.bio && <p className="m-0 max-w-[520px] text-[15px] leading-relaxed text-muted">{profile.bio}</p>}
           </div>
         </div>
+        <MemberCard name={name} level={level} memberNo={stats.memberNo} since={stats.memberSince} />
+        </div>
 
         <LevelProgress level={level} />
       </header>
 
-      {/* Stats */}
-      <section aria-label="My numbers" className="grid grid-cols-3 border border-line bg-white">
-        <StatCard label="Organized" value={funded} text="Fully funded by the group" href="/account/gifts" />
-        <StatCard label="Collecting" value={active ?? 0} text="Gifts still open" href="/account/gifts" />
-        <StatCard label="Chipped in" value={chipped} text="Paid with your email" />
+      {/* My Salut in numbers (real data only) */}
+      <section aria-labelledby="numbers-title" className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="numbers-title" className="m-0 font-serif text-[30px] leading-[1.05] font-medium md:text-[38px]">My Salut in numbers</h2>
+          <span className="text-[13px] text-muted">Amounts are only visible to you</span>
+        </div>
+        <div className="grid grid-cols-2 border border-line bg-white md:grid-cols-3">
+          <StatCard label="Gifts organized" value={stats.organized} text="Fully funded by the group" href="/account/gifts" />
+          <StatCard label="Friends brought together" value={stats.friends} text="Everyone who chipped in" />
+          <StatCard label="Given together" value={formatUSD(stats.givenCents)} text="By your groups, all gifts" />
+          <StatCard label="Collecting now" value={active ?? 0} text="Gifts still open" href="/account/gifts" />
+          <StatCard label="Chipped in" value={chipped} text="Gifts you paid into" />
+          <StatCard label={stats.cities.length === 1 ? "City" : "Cities"} value={stats.cities.length} text={stats.cities.join(" · ") || "Where your gifts happen"} />
+        </div>
+        <YearStrip stats={stats} />
       </section>
 
       {/* Share + edit */}
@@ -285,15 +301,15 @@ function Perks({ level, perks }: { level: Level; perks: Perk[] }) {
   );
 }
 
-function StatCard({ label, value, text, href }: { label: string; value: number; text: string; href?: string }) {
+function StatCard({ label, value, text, href }: { label: string; value: number | string; text: string; href?: string }) {
   const body = (
     <>
-      <span className="font-serif text-[36px] leading-none tabular-nums md:text-[52px]">{value}</span>
+      <span className="truncate font-serif text-[34px] leading-none tabular-nums md:text-[48px]">{value}</span>
       <span className="text-[11px] font-semibold tracking-[0.14em] text-gold uppercase md:text-[12px]">{label}</span>
       <span className="hidden text-[13px] text-muted sm:block">{text}</span>
     </>
   );
-  const cls = "flex min-w-0 flex-col gap-2 border-l border-line p-4 text-ink no-underline first:border-l-0 sm:p-6 md:p-8";
+  const cls = "flex min-w-0 flex-col gap-2 border-b border-l border-line p-4 text-ink no-underline -ml-px -mb-px sm:p-6 md:p-8";
   return href ? (
     <Link href={href} className={`${cls} transition-colors hover:bg-ivory focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-forest`}>{body}</Link>
   ) : (
@@ -335,6 +351,30 @@ function ProfileSkeleton() {
         ))}
       </div>
       <span className="sr-only">Loading your profile…</span>
+    </div>
+  );
+}
+
+// "Your year with Salut": one sentence from real numbers, like a yearly recap
+function YearStrip({ stats }: { stats: ProfileStats }) {
+  const year = new Date().getUTCFullYear();
+  const { organized, friends } = stats.thisYear;
+  return (
+    <div className="relative overflow-hidden bg-forest px-6 py-7 text-ivory md:px-10 md:py-9">
+      <span aria-hidden="true" className="pointer-events-none absolute -right-10 -bottom-16 font-serif text-[160px] leading-none text-ivory/[0.06] md:text-[220px]">{year}</span>
+      <div className="relative flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-8">
+        <div className="flex flex-col gap-2">
+          <span className="label-caps text-gold-light">Your {year} with Salut</span>
+          <p className="m-0 max-w-[620px] font-serif text-[24px] leading-[1.2] md:text-[30px]">
+            {organized
+              ? `You brought ${friends} ${friends === 1 ? "friend" : "friends"} together for ${organized} ${organized === 1 ? "gift" : "gifts"}${stats.cities.length ? ` in ${stats.cities.length === 1 ? stats.cities[0] : `${stats.cities.length} cities`}` : ""}.`
+              : "Your year starts with your first group gift."}
+          </p>
+        </div>
+        <Link href="/gifts" className="inline-flex h-12 shrink-0 items-center justify-center self-start rounded-full bg-ivory px-6 text-[14px] font-medium text-forest no-underline hover:bg-white md:self-auto">
+          {organized ? "Plan the next one" : "Start a group gift"}
+        </Link>
+      </div>
     </div>
   );
 }

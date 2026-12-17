@@ -151,3 +151,54 @@ export async function getPerks(): Promise<Perk[]> {
   const { data } = await createAdminClient().from("venue_perks").select("id, title, min_level, venues(name, city)").order("min_level").order("created_at");
   return (data ?? []).map((p) => ({ id: p.id as string, title: p.title as string, min_level: p.min_level as Perk["min_level"], venue: p.venues as unknown as Perk["venue"] }));
 }
+
+// ---------- Profile stats (all from real data) ----------
+export type ProfileStats = {
+  organized: number; // fully funded group gifts organized
+  friends: number; // distinct friends who paid into those gifts
+  givenCents: number; // total the groups gave (private: only the owner sees it)
+  cities: string[]; // cities of the gifts organized
+  enjoyed: number; // gifts already used (experience happened / piece delivered)
+  thisYear: { organized: number; friends: number };
+  memberNo: number;
+  memberSince: string | null; // ISO
+};
+
+export async function getProfileStats(profileId: string): Promise<ProfileStats> {
+  const db = createAdminClient();
+  const year = new Date().getUTCFullYear();
+  const [{ data: gifts }, { data: me }] = await Promise.all([
+    db
+      .from("group_gifts")
+      .select("id, created_at, status, vouchers(status, catalog_items!vouchers_item_id_fkey(city))")
+      .eq("organizer_id", profileId)
+      .in("status", ["funded", "redeemed"]),
+    db.from("profiles").select("created_at").eq("id", profileId).maybeSingle(),
+  ]);
+  const list = (gifts ?? []) as unknown as { id: string; created_at: string; status: string; vouchers: { status: string; catalog_items: { city: string } | null } | { status: string; catalog_items: { city: string } | null }[] | null }[];
+  const ids = list.map((g) => g.id);
+  const { data: pays } = ids.length
+    ? await db.from("contributions").select("gift_id, contributor_name, contributor_email, amount_cents").eq("status", "paid").in("gift_id", ids)
+    : { data: [] as { gift_id: string; contributor_name: string; contributor_email: string | null; amount_cents: number }[] };
+  const who = (c: { contributor_name: string; contributor_email: string | null }) => (c.contributor_email ?? c.contributor_name).trim().toLowerCase();
+  const thisYearIds = new Set(list.filter((g) => new Date(g.created_at).getUTCFullYear() === year).map((g) => g.id));
+  const cities = new Set<string>();
+  let enjoyed = 0;
+  for (const g of list) {
+    const v = Array.isArray(g.vouchers) ? g.vouchers[0] : g.vouchers;
+    if (v?.catalog_items?.city) cities.add(v.catalog_items.city);
+    if (g.status === "redeemed" || v?.status === "redeemed") enjoyed++;
+  }
+  const createdAt = (me?.created_at as string | undefined) ?? null;
+  const { count: before } = createdAt ? await db.from("profiles").select("id", { count: "exact", head: true }).lte("created_at", createdAt) : { count: 0 };
+  return {
+    organized: list.length,
+    friends: new Set((pays ?? []).map(who)).size,
+    givenCents: (pays ?? []).reduce((n, c) => n + c.amount_cents, 0),
+    cities: [...cities].sort(),
+    enjoyed,
+    thisYear: { organized: thisYearIds.size, friends: new Set((pays ?? []).filter((c) => thisYearIds.has(c.gift_id)).map(who)).size },
+    memberNo: before ?? 1,
+    memberSince: createdAt,
+  };
+}
