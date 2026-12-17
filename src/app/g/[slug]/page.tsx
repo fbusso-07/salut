@@ -135,10 +135,16 @@ function WhoIsIn({ paidCount, people, you, collecting }: { paidCount: number; pe
         {paidCount === 0 ? (
           <>Be the first to chip in.</>
         ) : (
-          <>
-            <b className="font-medium text-ink">{paidCount} {paidCount === 1 ? "friend is" : "friends are"} in</b>
-            {collecting && people > paidCount && <> · {people - paidCount} still to join</>}
-          </>
+          // The progress bar above already says how many are in; this line adds what's next
+          !collecting ? (
+            <b className="font-medium text-ink">Thank you, all of you</b>
+          ) : people > paidCount ? (
+            <>
+              <b className="font-medium text-ink">{people - paidCount} still to join</b> · every part counts
+            </>
+          ) : (
+            <b className="font-medium text-ink">Everyone&apos;s in</b>
+          )
         )}
       </p>
     </div>
