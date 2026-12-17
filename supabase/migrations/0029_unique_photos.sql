@@ -13,7 +13,7 @@ from (values
   ('spa-day-for-two-nyc', '7031704'),
   ('spa-morning-for-one-nyc', '3855607'),
   ('ride-and-asado-for-two', '3854860'),
-  ('blend-your-wine-for-two', '38711089'),
+  ('blend-your-wine-for-two', '5732740'),
   ('winery-day-and-night-mendoza', '34574574'),
   ('wine-and-empanadas-class-for-two', '10791765'),
   ('spa-day-for-two-buenos-aires', '7598373')
