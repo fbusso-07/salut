@@ -10,6 +10,8 @@ import { formatBooking } from "@/lib/booking";
 import { claimState } from "@/lib/claim";
 import ClaimBox from "./ClaimBox";
 import ShareMoment from "@/components/social/ShareMoment";
+import ReviewForm from "./ReviewForm";
+import { canShareMomentNow } from "@/lib/socialData";
 import { maskEmail } from "@/lib/gifts";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canChoosePeople, formatUSD, peopleLabel } from "@/lib/catalog";
@@ -105,6 +107,9 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
   if (!s) notFound();
   const { gift, item, voucher, friends } = s;
   const claim = await claimState(token, voucher.claim_hash);
+  const { data: existingReview } = claim === "mine"
+    ? await createAdminClient().from("reviews").select("rating, body").eq("voucher_id", voucher.id).maybeSingle()
+    : { data: null };
   const email = claim === "mine" ? null : await recipientEmail(gift.id);
   // First real visit (not the organizer's preview): remember it was opened, so the organizer sees "Opened ✓"
   if (!preview && !s.voucher.surprise_opened_at) {
@@ -359,6 +364,13 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
                 <div className="empty:hidden [&>form]:border-t-0 [&>form]:pt-0 border border-line bg-white p-6 md:p-9">
                   <ShareMoment token={token} voucher={voucher} />
                 </div>
+
+                {/* Verified review, same rule as Moments: only after the experience */}
+                {claim === "mine" && canShareMomentNow(voucher) && (
+                  <div className="border border-line bg-white p-6 md:p-9">
+                    <ReviewForm token={token} existing={existingReview} />
+                  </div>
+                )}
 
                 {canChange && !(isExperience && voucher.booking_at) && (
                   <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">

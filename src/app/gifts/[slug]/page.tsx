@@ -4,7 +4,7 @@ import Loading from "@/components/Loading";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import PhotoBox from "@/components/PhotoBox";
+import PhotoGallery from "@/components/catalog/PhotoGallery";
 import TierBadge from "@/components/TierBadge";
 import WishlistHeartSlot from "@/components/social/WishlistHeartSlot";
 import { createClient } from "@/lib/supabase/server";
@@ -112,9 +112,8 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-16 lg:gap-y-14">
         {/* Photo: full-bleed on phones */}
         <div className="-mx-5 md:mx-0 lg:col-start-1 lg:row-start-1">
-          <div className="relative aspect-[4/3] bg-sand md:aspect-[3/2] lg:aspect-[4/5]">
-            <PhotoBox src={item.photo_url} label={item.title} className="absolute inset-0 h-full" priority sizes="(min-width: 1024px) 60vw, 100vw" />
-          </div>
+          {/* Same name as the card's photo: the photo grows from the card into this spot when the gift is opened */}
+          <PhotoGallery photos={[item.photo_url, ...(item.gallery ?? [])]} title={item.title} transitionName={`photo-${item.slug}`} />
         </div>
 
         {/* Summary: tier, title, price, the one primary action, trust. Sticky beside the photo on desktop. */}
@@ -272,8 +271,37 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
               </li>
             </ul>
           </DetailSection>
+
+          <Suspense fallback={null}>
+            <Reviews itemId={item.id} />
+          </Suspense>
         </div>
       </div>
     </article>
+  );
+}
+
+// Verified reviews: written only by people who received and lived this gift (see leaveReview). Hidden when there are none.
+async function Reviews({ itemId }: { itemId: string }) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("reviews").select("id, rating, body, author_first, created_at").eq("item_id", itemId).order("created_at", { ascending: false }).limit(6);
+  const reviews = data ?? [];
+  if (reviews.length === 0) return null;
+  const avg = reviews.reduce((n, r) => n + r.rating, 0) / reviews.length;
+  return (
+    <DetailSection eyebrow="Verified reviews" title={`★ ${avg.toFixed(1)} · ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`}>
+      <p className="m-0 text-[14px] text-muted">Only people who received this gift and lived it can review it.</p>
+      <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
+        {reviews.map((r) => (
+          <li key={r.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-5">
+            <span className="text-gold" aria-label={`${r.rating} out of 5 stars`}>{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></span>
+            {r.body && <p className="m-0 text-[15px] leading-relaxed">“{r.body}”</p>}
+            <span className="text-[13px] text-muted">
+              {r.author_first} · {new Date(r.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </DetailSection>
   );
 }

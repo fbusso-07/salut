@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import PhotoBox from "@/components/PhotoBox";
 import PhotoUploader from "@/components/PhotoUploader";
+import GalleryThumbs from "./GalleryThumbs";
 import TierBadge from "@/components/TierBadge";
 import { formatUSD } from "@/lib/catalog";
 import { AddItemForm, EditItemForm, StatusToggle } from "../VenueForms";
@@ -73,6 +74,8 @@ async function Gifts() {
                   </div>
                   <div className="mt-4 flex flex-wrap items-start gap-3 border-t border-line pt-4">
                     <PhotoUploader itemId={item.id} />
+                    {(item.gallery ?? []).length < 4 && <PhotoUploader itemId={item.id} mode="gallery" />}
+                    <GalleryThumbs itemId={item.id} title={item.title} urls={item.gallery ?? []} />
                     <EditItemForm id={item.id} price={item.price_cents} description={item.description} active={item.active} perPerson={item.price_per_person_cents} maxGuests={item.max_guests} />
                   </div>
                 </li>

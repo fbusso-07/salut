@@ -3,6 +3,7 @@ import { TierDots } from "@/components/TierBadge";
 import GiftRow from "@/components/catalog/GiftRow";
 import GiftCard, { type HeartState } from "./GiftCard";
 import { createClient } from "@/lib/supabase/server";
+import { getItemStats } from "@/lib/itemStats";
 import { CATEGORIES, CITIES, ITEM_SELECT, OCCASIONS, TIERS, TIER_LABEL, type CatalogItem, type Category, type Tier } from "@/lib/catalog";
 
 // The live catalog: filter chips + cards, read from Supabase. Used by /gifts and the occasion / city pages.
@@ -80,7 +81,7 @@ export default async function Catalog({ filters, showFilters = true }: { filters
     const term = filters.q.replace(/[,()%*]/g, " ").trim();
     if (term) query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%,city.ilike.%${term}%`);
   }
-  const [{ data, error }, hearts] = await Promise.all([query.order("price_cents", { ascending: false }), getHearts()]);
+  const [{ data, error }, hearts, stats] = await Promise.all([query.order("price_cents", { ascending: false }), getHearts(), getItemStats()]);
   const items = (data ?? []) as unknown as CatalogItem[];
 
   return (
@@ -99,6 +100,14 @@ export default async function Catalog({ filters, showFilters = true }: { filters
               <Chip key={c.id} href={filterLink(filters, { type: c.id, kind: undefined })} active={filters.type === c.id}>{c.label}</Chip>
             ))}
           </FilterRow>
+          {/* Fewer chips at first (Airbnb shows gifts fast): Where and Level fold away until needed */}
+          <details open={Boolean(filters.city || filters.tier) || undefined} className="group/more flex flex-col gap-5 [&[open]>summary]:mb-5">
+            <summary className="label-caps inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-ink [&::-webkit-details-marker]:hidden">
+              <span className="group-open/more:hidden">More filters: city and level</span>
+              <span className="hidden group-open/more:inline">Fewer filters</span>
+              <span aria-hidden="true" className="text-gold transition-transform group-open/more:rotate-180">⌄</span>
+            </summary>
+            <div className="flex flex-col gap-5">
           <FilterRow label="Where">
             <Chip href={filterLink(filters, { city: undefined })} active={!filters.city}>Everywhere</Chip>
             {CITIES.map((c) => (
@@ -116,6 +125,8 @@ export default async function Catalog({ filters, showFilters = true }: { filters
               </Chip>
             ))}
           </FilterRow>
+            </div>
+          </details>
         </nav>
       )}
 
@@ -158,19 +169,19 @@ export default async function Catalog({ filters, showFilters = true }: { filters
             if (row.length === 0) return null;
             return (
               <GiftRow key={c.id} title={`Experiences in ${c.label}`} href={`/cities/${c.id}`}>
-                {row.map((item, i) => <GiftCard key={item.id} item={item} heart={hearts} compact eager={c.id === "new-york" && i < 2} />)}
+                {row.map((item, i) => <GiftCard key={item.id} item={item} heart={hearts} stat={stats[item.id]} compact eager={c.id === "new-york" && i < 2} />)}
               </GiftRow>
             );
           })}
           <GiftRow title="Pieces to keep" href={filterLink({}, { type: "keep" })}>
-            {items.filter((i) => i.kind === "product").map((item) => <GiftCard key={item.id} item={item} heart={hearts} compact />)}
+            {items.filter((i) => i.kind === "product").map((item) => <GiftCard key={item.id} item={item} heart={hearts} stat={stats[item.id]} compact />)}
           </GiftRow>
         </div>
       ) : (
         items.length > 0 && (
           <div className="grid grid-cols-1 gap-x-5 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-16">
             {items.map((item, i) => (
-              <GiftCard key={item.id} item={item} eager={i < 3} heart={hearts} />
+              <GiftCard key={item.id} item={item} eager={i < 3} heart={hearts} stat={stats[item.id]} />
             ))}
           </div>
         )

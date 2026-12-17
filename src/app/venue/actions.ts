@@ -128,3 +128,36 @@ export async function removePerk(form: FormData) {
   updateTag("catalog"); // Home and showcase pages show the new photo/price right away
   revalidatePath("/account");
 }
+
+// Main photo uploaded from the browser: refresh the cached Home/showcase photos right away
+export async function refreshCatalog() {
+  updateTag("catalog");
+}
+
+const STORAGE_PREFIX = "https://gdskslttxcxjptcrkadw.supabase.co/storage/v1/object/public/catalog-photos/";
+
+// Gallery: up to 4 extra photos. Row Level Security only lets the venue's owner update its items.
+export async function addGalleryPhoto(itemId: string, url: string) {
+  if (!url.startsWith(STORAGE_PREFIX)) return { error: "Invalid photo." };
+  const supabase = await createClient();
+  const { data: item } = await supabase.from("catalog_items").select("gallery").eq("id", itemId).single();
+  if (!item) return { error: "Gift not found." };
+  const gallery = (item.gallery as string[]) ?? [];
+  if (gallery.length >= 4) return { error: "Up to 4 extra photos." };
+  const { error } = await supabase.from("catalog_items").update({ gallery: [...gallery, url] }).eq("id", itemId);
+  if (error) return { error: "Couldn't save. Is this your venue?" };
+  revalidatePath("/venue", "layout");
+  updateTag("catalog");
+  return {};
+}
+
+export async function removeGalleryPhoto(itemId: string, url: string) {
+  const supabase = await createClient();
+  const { data: item } = await supabase.from("catalog_items").select("gallery").eq("id", itemId).single();
+  if (!item) return { error: "Gift not found." };
+  const { error } = await supabase.from("catalog_items").update({ gallery: ((item.gallery as string[]) ?? []).filter((u) => u !== url) }).eq("id", itemId);
+  if (error) return { error: "Couldn't remove it." };
+  revalidatePath("/venue", "layout");
+  updateTag("catalog");
+  return {};
+}

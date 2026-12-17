@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { addGalleryPhoto, refreshCatalog } from "@/app/venue/actions";
 
 // Lets a venue upload the photo of one of its items to Supabase Storage,
 // then saves the photo's public link on the item so it shows everywhere on the site.
-export default function PhotoUploader({ itemId }: { itemId: string }) {
+// mode "gallery" adds an extra photo to the gift page gallery instead of replacing the main photo.
+export default function PhotoUploader({ itemId, mode = "main" }: { itemId: string; mode?: "main" | "gallery" }) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "uploading" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -31,11 +33,21 @@ export default function PhotoUploader({ itemId }: { itemId: string }) {
       return;
     }
     const { data } = supabase.storage.from("catalog-photos").getPublicUrl(path);
-    const { error: dbErr } = await supabase.from("catalog_items").update({ photo_url: data.publicUrl }).eq("id", itemId);
-    if (dbErr) {
-      setStatus("error");
-      setMessage(dbErr.message);
-      return;
+    if (mode === "gallery") {
+      const r = await addGalleryPhoto(itemId, data.publicUrl);
+      if (r.error) {
+        setStatus("error");
+        setMessage(r.error);
+        return;
+      }
+    } else {
+      const { error: dbErr } = await supabase.from("catalog_items").update({ photo_url: data.publicUrl }).eq("id", itemId);
+      if (dbErr) {
+        setStatus("error");
+        setMessage(dbErr.message);
+        return;
+      }
+      await refreshCatalog();
     }
     setStatus("done");
     router.refresh(); // show the new photo right away
@@ -49,7 +61,7 @@ export default function PhotoUploader({ itemId }: { itemId: string }) {
           <circle cx="12" cy="13" r="3.5" />
           <path d="M8.5 6l1.5-2h4l1.5 2" />
         </svg>
-        {status === "uploading" ? "Uploading…" : "Upload photo"}
+        {status === "uploading" ? "Uploading…" : mode === "gallery" ? "Add a gallery photo" : "Upload photo"}
         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onFile} disabled={status === "uploading"} />
       </label>
       {status === "done" && <span className="text-[13px] text-forest" role="status">Saved. It&apos;s live on the site.</span>}

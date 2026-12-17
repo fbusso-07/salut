@@ -67,6 +67,13 @@ do $$ declare n int; begin
     raise exception 'FAIL 11: a stranger published under another venue';
   exception when insufficient_privilege then null;
   end;
+  -- 13) cannot write a fake review (only the server writes them, after checking the recipient lived the gift)
+  begin
+    insert into public.reviews (voucher_id, item_id, rating, author_first)
+    select v.id, v.item_id, 5, 'Fake' from public.vouchers v limit 1;
+    if found then raise exception 'FAIL 13: a stranger wrote a review'; end if;
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 reset role;
 

@@ -108,3 +108,26 @@ export async function verifyClaimCode(_prev: ActionState, form: FormData): Promi
   await db.from("vouchers").update({ claim_hash: hash, claimed_at: new Date().toISOString(), claim_code_hash: null, claim_code_expires_at: null, claim_attempts: 0 }).eq("id", v.id);
   redirect(`/surprise/${token}`);
 }
+
+// Verified review: only the recipient on the phone that claimed the gift, and only after the experience happened.
+// One per gift (a second submit updates it). Shown on the gift's page with their first name.
+export async function leaveReview(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const token = String(form.get("token") ?? "");
+  const rating = Math.round(Number(form.get("rating")));
+  const body = String(form.get("body") ?? "").trim().replace(/\s+/g, " ").slice(0, 400) || null;
+  const s = await getSurprise(token);
+  if (!s) return { error: "This gift link is not valid." };
+  if ((await claimState(token, s.voucher.claim_hash)) !== "mine") return { error: "Only the person who received this gift can review it." };
+  const { experienceHappened } = await import("@/lib/social");
+  if (!experienceHappened(s.voucher, Date.now())) return { error: "You can leave a review after you've enjoyed your gift." };
+  if (!(rating >= 1 && rating <= 5)) return { error: "Choose from 1 to 5 stars." };
+  const first = s.gift.recipient_name.trim().split(/\s+/)[0].slice(0, 40);
+  const { error } = await createAdminClient()
+    .from("reviews")
+    .upsert({ voucher_id: s.voucher.id, item_id: s.item.id, rating, body, author_first: first }, { onConflict: "voucher_id" });
+  if (error) return { error: "We couldn't save your review. Please try again." };
+  const { updateTag } = await import("next/cache");
+  updateTag("catalog");
+  revalidatePath(`/gifts/${s.item.slug}`);
+  return { ok: "Thank you! Your review helps the next group choose." };
+}

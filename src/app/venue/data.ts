@@ -9,7 +9,7 @@ export type VenueRow = {
   city: string;
   address: string | null;
   phone: string | null;
-  catalog_items: { id: string; title: string; description: string; active: boolean; price_per_person_cents: number | null; max_guests: number | null; tier: Tier; price_cents: number; photo_url: string | null }[];
+  catalog_items: { id: string; title: string; description: string; active: boolean; price_per_person_cents: number | null; max_guests: number | null; tier: Tier; price_cents: number; photo_url: string | null; gallery: string[] }[];
 };
 
 export type VoucherRow = {
@@ -32,7 +32,7 @@ export const getMyVenues = cache(async () => {
   if (!user) return { supabase, user: null, venues: [] as VenueRow[] };
   const { data } = await supabase
     .from("venues")
-    .select("id, name, city, address, phone, catalog_items(id, title, description, active, price_per_person_cents, max_guests, tier, price_cents, photo_url)")
+    .select("id, name, city, address, phone, catalog_items(id, title, description, active, price_per_person_cents, max_guests, tier, price_cents, photo_url, gallery)")
     .eq("owner_id", user.id)
     .order("name");
   return { supabase, user, venues: (data ?? []) as VenueRow[] };
