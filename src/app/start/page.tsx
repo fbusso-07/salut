@@ -47,6 +47,21 @@ function twoWeeksFromToday() {
 
 type Row = { id: string; slug: string; title: string; city: string; country: string; tier: Tier; kind: string; price_cents: number; guests: number; price_per_person_cents: number | null; min_guests: number; max_guests: number | null; photo_url: string | null };
 
+// ?friends=8 (from the gift page's friends selector) and ?occasion=wedding (from an occasion page) prefill the form
+const OCCASION_LABEL: Record<string, string> = {
+  birthday: "Birthday",
+  wedding: "Wedding",
+  anniversary: "Anniversary",
+  farewell: "Farewell",
+  baby: "Baby shower",
+  thanks: "Thank you",
+  team: "Team gift",
+};
+function friendsParam(v: string | string[] | undefined) {
+  const n = Number(typeof v === "string" ? v : NaN);
+  return Number.isInteger(n) && n >= 2 && n <= 50 ? n : 10;
+}
+
 async function Start({ searchParams }: { searchParams: PageProps<"/start">["searchParams"] }) {
   const sp = await searchParams;
   const itemSlug = typeof sp.item === "string" ? sp.item : "";
@@ -82,7 +97,7 @@ async function Start({ searchParams }: { searchParams: PageProps<"/start">["sear
         title="Sign in to start the gift"
         text="Only the organizer needs an account. Friends just open the link and chip in."
       >
-        <SignInButton next={`/start?item=${main.slug}`} label="Continue with Google" />
+        <SignInButton next={`/start?${new URLSearchParams({ item: main.slug, ...(typeof sp.friends === "string" ? { friends: sp.friends } : {}), ...(typeof sp.occasion === "string" ? { occasion: sp.occasion } : {}) }).toString()}`} label="Continue with Google" />
         <Link href={`/gifts/${main.slug}`} className="label-caps inline-flex min-h-11 items-center text-muted no-underline hover:text-ink">
           ← Back to the gift
         </Link>
@@ -116,6 +131,8 @@ async function Start({ searchParams }: { searchParams: PageProps<"/start">["sear
         main={main}
         alternatives={(alts ?? []) as Row[]}
         defaultDeadline={deadline}
+        defaultPeople={friendsParam(sp.friends)}
+        defaultOccasion={OCCASION_LABEL[typeof sp.occasion === "string" ? sp.occasion : ""] ?? "Birthday"}
       />
     </div>
   );

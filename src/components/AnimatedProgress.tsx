@@ -71,7 +71,19 @@ export default function AnimatedProgress({
         <div className={`h-full w-(--p) rounded-full bg-forest ${staticCls}`} style={style} />
       </div>
       <div className="text-sm text-muted">
-        <b className="font-medium text-ink tabular-nums">{paidCount}</b> of {people} friends in
+        {raised >= goal && goal > 0 ? (
+          <>
+            <b className="font-medium text-ink tabular-nums">{paidCount}</b> {paidCount === 1 ? "friend" : "friends"} made it happen
+          </>
+        ) : paidCount >= people ? (
+          <>
+            <b className="font-medium text-ink tabular-nums">{paidCount}</b> {paidCount === 1 ? "friend" : "friends"} in
+          </>
+        ) : (
+          <>
+            <b className="font-medium text-ink tabular-nums">{paidCount}</b> of {people} friends in
+          </>
+        )}
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import Loading from "@/components/Loading";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import SearchBox from "@/components/catalog/SearchBox";
+import RecentlyViewed from "@/components/catalog/RecentlyViewed";
 import Catalog, { parseFilters } from "./Catalog";
 
 // Catalog page: every experience and premium gift, read live from the Supabase database.
@@ -57,6 +58,7 @@ async function Live({ searchParams }: { searchParams: PageProps<"/gifts">["searc
       <div id="search">
         <SearchBox defaultValue={filters.q} autoFocus={sp.focus === "search"} />
       </div>
+      <RecentlyViewed className="pt-2" />
       <div>
         <Catalog filters={filters} />
       </div>

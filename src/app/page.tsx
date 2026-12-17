@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RecentlyViewed from "@/components/catalog/RecentlyViewed";
 import { Suspense } from "react";
 import MomentsStrip from "@/components/social/MomentsStrip";
 import { getPublicMoments } from "@/lib/socialData";
@@ -24,7 +25,7 @@ type Showcase = { slug: string; tier: Tier; title: string };
 const levels: Showcase[] = [
   { tier: "prestige", slug: "private-chef-dinner-at-home", title: "Private chef dinner" },
   { tier: "grand_cru", slug: "sunrise-balloon-flight", title: "Sunrise balloon flight" },
-  { tier: "reserve", slug: "spa-day-for-two-nyc", title: "Spa day for two" },
+  { tier: "reserve", slug: "spa-day-for-two-nyc", title: "Spa day" },
   { tier: "brut", slug: "tasting-menu-for-two-nyc", title: "Tasting menu" },
 ];
 
@@ -60,7 +61,7 @@ function GiftPhoneCard() {
         <span className="label-caps text-[10px] text-gold">Sofía&apos;s 30th</span>
         <span className="rounded-full bg-sand px-2 py-0.5 text-[10px] text-muted">Example</span>
       </div>
-      <div className="mt-2 font-serif text-[26px] leading-[1.05]">Spa day for two</div>
+      <div className="mt-2 font-serif text-[26px] leading-[1.05]">Spa day</div>
       <div className="mt-4 flex items-baseline justify-between">
         <span className="font-serif text-[30px] leading-none text-forest">US$344</span>
         <span className="text-[13px] text-muted">of US$420</span>
@@ -190,6 +191,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 2c. Recently viewed (this browser only; hidden for first-time visitors) */}
+      <RecentlyViewed className="section-wrap pt-10" />
+
       <div className="h-12 md:h-16" />
 
       {/* 3. How it works, shown with the real screens */}
@@ -245,7 +249,7 @@ export default function Home() {
                 <div className="flex h-full flex-col justify-center p-4">
                   <div className="rounded-xl border border-line bg-white p-3">
                     <div className="label-caps text-[8px] text-gold">Your ticket</div>
-                    <div className="mt-1 font-serif text-[18px] leading-tight">Spa day for two</div>
+                    <div className="mt-1 font-serif text-[18px] leading-tight">Spa day</div>
                     <div className="mt-1 text-[11px] text-muted">Sat 14 March · 11:00</div>
                     <div className="mt-3 border-t border-dashed border-line pt-2 font-mono text-[11px]">BK-7Q4M2D</div>
                     <div className="mt-2 inline-flex rounded-full bg-forest/10 px-2 py-0.5 text-[10px] font-medium text-forest">Booked</div>
@@ -284,7 +288,7 @@ export default function Home() {
             <Link href="/gifts?kind=experience" className="rounded-full border border-ink px-4 py-2 text-[13px] text-ink no-underline hover:bg-ink hover:text-ivory">
               Experiences
             </Link>
-            <Link href="/gifts?kind=product" className="rounded-full border border-line px-4 py-2 text-[13px] text-ink no-underline hover:border-ink">
+            <Link href="/gifts?type=keep" className="rounded-full border border-line px-4 py-2 text-[13px] text-ink no-underline hover:border-ink">
               Gifts to keep
             </Link>
           </div>

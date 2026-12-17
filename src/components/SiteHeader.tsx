@@ -35,9 +35,11 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       <div className="bg-forest text-ivory">
         <Link
           href="/how-it-works#guarantee"
-          className="mx-auto block max-w-[1240px] px-5 py-2.5 text-center text-[11px] leading-snug tracking-[0.08em] text-ivory no-underline hover:text-gold-light md:text-xs"
+          className="mx-auto block max-w-[1240px] truncate px-5 py-2 text-center text-[11px] sm:py-2.5 leading-snug tracking-[0.08em] text-ivory no-underline hover:text-gold-light md:text-xs"
         >
-          <b className="font-medium">Salut Guarantee:</b> if the gift doesn&apos;t happen, everyone gets their money back.
+          <b className="font-medium">Salut Guarantee:</b>{" "}
+          <span className="sm:hidden">money back if it doesn&apos;t happen</span>
+          <span className="hidden sm:inline">if the gift doesn&apos;t happen, everyone gets their money back.</span>
         </Link>
       </div>
       <HeaderShell overlay={overlay}>

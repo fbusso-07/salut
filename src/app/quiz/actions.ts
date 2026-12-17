@@ -26,8 +26,11 @@ const BUDGETS: Record<string, [number, number]> = {
 // The AI feature: the organizer answers a few questions, we send the answers + OUR real catalog
 // to OpenAI, and it returns the 3 best gifts with one sentence each. Anything not in the catalog is thrown away.
 export async function recommend(_prev: QuizState, form: FormData): Promise<QuizState> {
-  const name = String(form.get("name") ?? "").trim().slice(0, 40) || "the birthday person";
   const relation = String(form.get("relation") ?? "friend");
+  const OCCASION_TEXT: Record<string, string> = { birthday: "birthday", wedding: "wedding", anniversary: "anniversary", farewell: "farewell or retirement", baby: "baby shower", thanks: "thank-you gift", team: "gift from a work team", other: "just because" };
+  const occasionId = String(form.get("occasion") ?? "birthday");
+  const occasion = OCCASION_TEXT[occasionId] ?? "birthday";
+  const name = String(form.get("name") ?? "").trim().slice(0, 40) || (occasionId === "birthday" ? "the birthday person" : "them");
   const loves = form.getAll("loves").map(String).slice(0, 6);
   const details = String(form.get("details") ?? "").trim().slice(0, 300);
   const country = form.get("country") === "AR" ? "AR" : "US";
@@ -38,7 +41,7 @@ export async function recommend(_prev: QuizState, form: FormData): Promise<QuizS
   const supabase = await createClient();
   const { data: items } = await supabase
     .from("catalog_items")
-    .select("slug, kind, tier, title, description, includes, city, price_cents, guests, photo_url")
+    .select("slug, kind, tier, title, description, includes, city, price_cents, guests, photo_url, occasions")
     .eq("active", true)
     .eq("country", country);
   if (!items?.length) return { error: "No gifts available for that country yet." };
@@ -53,6 +56,7 @@ export async function recommend(_prev: QuizState, form: FormData): Promise<QuizS
     total_usd: i.price_cents / 100,
     per_person_usd: Math.ceil(i.price_cents / people / 100),
     for_people: i.guests,
+    good_for: i.occasions ?? [],
   }));
 
   // 2. Ask OpenAI for exactly 3 picks, as structured JSON
@@ -65,12 +69,12 @@ export async function recommend(_prev: QuizState, form: FormData): Promise<QuizS
         "You are Salut's gift concierge. Salut sells accessible-luxury experiences and premium gifts that a group of friends pays for together. " +
         "Choose the 3 best gifts ONLY from the catalog provided, using the exact slug. Respect the group's budget per person when possible " +
         "(if nothing fits, choose the closest). Write each reason in one warm, specific sentence (max 25 words) addressed to the organizer, " +
-        "mentioning the recipient's name and why it fits what they love. No prices in the text. English only. " +
+        "mentioning the recipient's name and why it fits what they love and the occasion (prefer items whose good_for includes it). No prices in the text. English only. " +
         "If the organizer asks for something Salut does not offer (for example a specific activity not in the catalog), be honest: " +
         "say so briefly in the intro (e.g. \"We don't offer skydiving yet, but these share the same thrill\") and put that wish, in 2-5 words, in unmet_wish. " +
         "Otherwise unmet_wish is an empty string.",
       input: JSON.stringify({
-        recipient: { name, relation_to_organizer: relation, loves, details },
+        recipient: { name, relation_to_organizer: relation, occasion, occasion_id: occasionId, loves, details },
         group: { people_chipping_in: people, budget_per_person_usd: { min: budget[0] / 100, max: budget[1] >= 1e9 ? null : budget[1] / 100 } },
         catalog,
       }),

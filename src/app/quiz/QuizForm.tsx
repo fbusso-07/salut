@@ -5,7 +5,7 @@ import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { recommend, type QuizState } from "./actions";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
-import { formatUSD } from "@/lib/catalog";
+import { OCCASIONS, formatUSD } from "@/lib/catalog";
 
 const LOVES = ["Food & wine", "Wellness & spa", "Adventure", "Nature", "Style & fashion", "Sport", "Time at home", "Travel", "Celebrating with friends"];
 const BUDGETS = [
@@ -23,19 +23,17 @@ const chip = (on: boolean) =>
     on ? "border-forest bg-forest text-ivory" : "border-line bg-white text-ink hover:border-ink"
   }`;
 
-// One numbered question: number + title on the left (desktop), answers on the right, hairline above
-function Step({ n, title, hint, children }: { n: string; title: string; hint?: string; children: React.ReactNode }) {
+const STEPS = ["Occasion", "Who", "Loves", "Group", "Budget"] as const;
+
+// One question per screen (like Typeform or Airbnb's flows). Every step stays in the form, hidden,
+// so the final submit sends all the answers.
+function Step({ active, title, hint, children }: { active: boolean; title: string; hint?: string; children: React.ReactNode }) {
   const id = useId();
   return (
-    <div
-      role="group"
-      aria-labelledby={id}
-      className="grid min-w-0 grid-cols-1 gap-5 border-t border-line pt-8 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] md:gap-12 md:pt-10"
-    >
+    <div role="group" aria-labelledby={id} hidden={!active} className="quiz-step flex min-w-0 flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <span aria-hidden="true" className="font-serif text-[22px] leading-none text-gold">{n}</span>
-        <h2 id={id} className="m-0 font-serif text-[28px] leading-[1.1] font-medium md:text-[32px]">{title}</h2>
-        {hint && <p className="m-0 text-[14px] text-muted">{hint}</p>}
+        <h2 id={id} tabIndex={-1} className="m-0 font-serif outline-none text-[34px] leading-[1.08] font-medium md:text-[44px]">{title}</h2>
+        {hint && <p className="m-0 text-[15px] text-muted">{hint}</p>}
       </div>
       <div className="flex min-w-0 flex-col gap-4">{children}</div>
     </div>
@@ -44,28 +42,94 @@ function Step({ n, title, hint, children }: { n: string; title: string; hint?: s
 
 export default function QuizForm() {
   const [state, action, pending] = useActionState<QuizState, FormData>(recommend, {});
+  const [step, setStep] = useState(0);
+  const [occasion, setOccasion] = useState("birthday");
+  const [name, setName] = useState("");
   const [loves, setLoves] = useState<string[]>([]);
+  const [people, setPeople] = useState(10);
   const [budget, setBudget] = useState("mid");
   const [country, setCountry] = useState("US");
   const results = useRef<HTMLElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const last = step === STEPS.length - 1;
+  const who = name.trim() || "them";
 
   // Bring the suggestions into view when they arrive
   useEffect(() => {
     if (state.picks) results.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [state.picks]);
 
+  function go(n: number) {
+    setStep(n);
+    // keep the question in view on phones, and move focus to it for screen readers
+    requestAnimationFrame(() => {
+      top.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      top.current?.querySelector<HTMLElement>(".quiz-step:not([hidden]) h2")?.focus();
+    });
+  }
+
+  const startQuery = (slug: string) => `/start?item=${slug}&friends=${people}${occasion !== "other" ? `&occasion=${occasion}` : ""}`;
+
   return (
     <div className="flex flex-col gap-20 md:gap-28">
-      <form action={action} className="flex flex-col gap-10 md:gap-12">
+      <form
+        action={action}
+        className="mx-auto flex w-full max-w-[680px] flex-col gap-10"
+        onKeyDown={(e) => {
+          // Enter moves to the next question instead of sending the quiz early
+          if (e.key === "Enter" && !last && (e.target as HTMLElement).tagName === "INPUT") {
+            e.preventDefault();
+            go(step + 1);
+          }
+        }}
+      >
         {loves.map((l) => <input key={l} type="hidden" name="loves" value={l} />)}
         <input type="hidden" name="budget" value={budget} />
         <input type="hidden" name="country" value={country} />
+        <input type="hidden" name="occasion" value={occasion} />
+        <input type="hidden" name="people" value={people} />
 
-        <Step n="01" title="Who is it for?">
+        {/* Progress */}
+        <div ref={top} className="flex scroll-mt-28 flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="label-caps text-gold">
+              Question {step + 1} of {STEPS.length}
+            </span>
+            {step > 0 && (
+              <button type="button" onClick={() => go(step - 1)} className={`label-caps inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent text-muted hover:text-ink ${focusRing}`}>
+                ← Back
+              </button>
+            )}
+          </div>
+          <div className="h-[3px] overflow-hidden rounded-full bg-line" aria-hidden="true">
+            <div className="h-full rounded-full bg-forest transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+          </div>
+        </div>
+
+        <Step active={step === 0} title="What's the occasion?">
+          <div className="flex flex-wrap gap-2">
+            {[...OCCASIONS.map((o) => [o.id, o.id === "team" ? "Team gift" : o.label] as const), ["other", "Just because"] as const].map(([v, l]) => (
+              <button
+                type="button"
+                key={v}
+                aria-pressed={occasion === v}
+                className={chip(occasion === v)}
+                onClick={() => {
+                  setOccasion(v);
+                  go(1);
+                }}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        </Step>
+
+        <Step active={step === 1} title="Who is it for?">
           <div className="grid gap-5 sm:grid-cols-2">
             <label className={fieldLabel}>
               Their name
-              <input name="name" maxLength={40} placeholder="Sofía" autoComplete="off" className={inputCls} />
+              <input name="name" maxLength={40} placeholder="Sofía" autoComplete="off" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
             </label>
             <label className={fieldLabel}>
               They are your…
@@ -80,7 +144,7 @@ export default function QuizForm() {
           </div>
         </Step>
 
-        <Step n="02" title="What do they love?" hint="Pick as many as you like.">
+        <Step active={step === 2} title={`What does ${who} love?`} hint="Pick as many as you like.">
           <div className="flex flex-wrap gap-2">
             {LOVES.map((l) => (
               <button
@@ -100,14 +164,22 @@ export default function QuizForm() {
           </label>
         </Step>
 
-        <Step n="03" title="The group">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <label className={fieldLabel}>
-              How many friends chip in?
-              <input name="people" type="number" inputMode="numeric" min={2} max={100} defaultValue={10} className={inputCls} />
-            </label>
+        <Step active={step === 3} title="Who's chipping in?">
+          <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <span className="text-[13px] font-medium" id="quiz-where">Where?</span>
+              <span className="text-[13px] font-medium" id="quiz-people">How many friends?</span>
+              <div className="flex items-center gap-4" role="group" aria-labelledby="quiz-people">
+                <button type="button" aria-label="One friend less" disabled={people <= 2} onClick={() => setPeople((n) => Math.max(2, n - 1))} className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-[20px] disabled:cursor-not-allowed disabled:opacity-35 ${focusRing}`}>
+                  −
+                </button>
+                <output className="min-w-10 text-center font-serif text-[36px] leading-none tabular-nums" aria-live="polite">{people}</output>
+                <button type="button" aria-label="One friend more" disabled={people >= 50} onClick={() => setPeople((n) => Math.min(50, n + 1))} className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-[20px] disabled:cursor-not-allowed disabled:opacity-35 ${focusRing}`}>
+                  +
+                </button>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-[13px] font-medium" id="quiz-where">Where will they enjoy it?</span>
               <div className="flex flex-wrap gap-2" role="group" aria-labelledby="quiz-where">
                 {[["US", "United States"], ["AR", "Argentina"]].map(([v, l]) => (
                   <button type="button" key={v} aria-pressed={country === v} className={chip(country === v)} onClick={() => setCountry(v)}>
@@ -119,7 +191,7 @@ export default function QuizForm() {
           </div>
         </Step>
 
-        <Step n="04" title="Budget per person" hint="What each friend would happily chip in.">
+        <Step active={step === 4} title="Budget per person" hint="What each friend would happily chip in.">
           <div className="flex flex-wrap gap-2">
             {BUDGETS.map(([v, l]) => (
               <button type="button" key={v} aria-pressed={budget === v} className={chip(budget === v)} onClick={() => setBudget(v)}>
@@ -129,19 +201,22 @@ export default function QuizForm() {
           </div>
         </Step>
 
-        <div className="flex flex-col gap-4 border-t border-line pt-8 md:grid md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] md:gap-12 md:pt-10">
-          <span aria-hidden="true" className="hidden md:block" />
-          <div className="flex flex-col items-stretch gap-4 sm:items-start">
+        <div className="flex flex-col items-stretch gap-4 border-t border-line pt-8 sm:items-start">
+          {last ? (
             <button type="submit" disabled={pending} className={`btn-primary cursor-pointer border-0 disabled:cursor-wait disabled:opacity-70 ${focusRing}`}>
               {pending ? "Finding the perfect gift…" : "Show me 3 ideas"}
             </button>
-            <p className="m-0 text-[13px] text-muted">Suggestions by AI, chosen only from Salut&apos;s real collection.</p>
-            {state.error && (
-              <p className="m-0 border-l-2 border-gold pl-4 text-[15px] text-ink" role="alert">
-                {state.error}
-              </p>
-            )}
-          </div>
+          ) : (
+            <button type="button" onClick={() => go(step + 1)} className={`btn-primary cursor-pointer border-0 ${focusRing}`}>
+              {step === 0 ? "Next" : "Continue"}
+            </button>
+          )}
+          <p className="m-0 text-[13px] text-muted">Suggestions by AI, chosen only from Salut&apos;s real collection.</p>
+          {state.error && (
+            <p className="m-0 border-l-2 border-gold pl-4 text-[15px] text-ink" role="alert">
+              {state.error}
+            </p>
+          )}
         </div>
       </form>
 
@@ -183,7 +258,7 @@ export default function QuizForm() {
                   <p className="m-0 grow border-l border-gold-light pl-4 font-serif text-[20px] leading-[1.4] text-ink italic">
                     &ldquo;{p.reason}&rdquo;
                   </p>
-                  <Link href={`/start?item=${p.slug}`} className="btn-outline mt-2 w-full">
+                  <Link href={startQuery(p.slug)} className="btn-outline mt-2 w-full">
                     Start a group gift
                   </Link>
                 </div>
@@ -191,7 +266,11 @@ export default function QuizForm() {
             ))}
           </div>
           <p className="m-0 text-[13px] text-muted">
-            None of these feel right? Change an answer above, or{" "}
+            None of these feel right?{" "}
+            <button type="button" onClick={() => go(0)} className="cursor-pointer border-0 bg-transparent p-0 text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+              Change the answers
+            </button>{" "}
+            or{" "}
             <Link href="/gifts" className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">browse the whole collection</Link>.
           </p>
         </section>

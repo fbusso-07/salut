@@ -33,13 +33,25 @@ function Section({ n, title, hint, children }: { n: string; title: string; hint?
   );
 }
 
-export default function StartForm({ main, alternatives, defaultDeadline }: { main: Option; alternatives: Option[]; defaultDeadline: string }) {
+export default function StartForm({
+  main,
+  alternatives,
+  defaultDeadline,
+  defaultPeople = 10,
+  defaultOccasion = "Birthday",
+}: {
+  main: Option;
+  alternatives: Option[];
+  defaultDeadline: string;
+  defaultPeople?: number;
+  defaultOccasion?: string;
+}) {
   const [state, action, pending] = useActionState<StartState, FormData>(createGift, {});
   const [recipient, setRecipient] = useState("");
   const [mode, setMode] = useState<"for_recipient" | "all_together">("for_recipient");
-  const [people, setPeople] = useState(10);
+  const [people, setPeople] = useState(defaultPeople);
   const [extra, setExtra] = useState<string[]>([]);
-  const [occasion, setOccasion] = useState("Birthday");
+  const [occasion, setOccasion] = useState(defaultOccasion);
   const [guests, setGuests] = useState(main.guests);
   const [email, setEmail] = useState("");
   const [email2, setEmail2] = useState("");
@@ -131,10 +143,13 @@ export default function StartForm({ main, alternatives, defaultDeadline }: { mai
             Occasion
             <select name={occasion === "other" ? undefined : "occasion"} className={`${inputCls} cursor-pointer`} value={occasion} onChange={(e) => setOccasion(e.target.value)}>
               <option>Birthday</option>
-              <option>Anniversary</option>
-              <option>Graduation</option>
               <option>Wedding</option>
+              <option>Anniversary</option>
               <option>Farewell</option>
+              <option>Baby shower</option>
+              <option>Thank you</option>
+              <option>Team gift</option>
+              <option>Graduation</option>
               <option>Just because</option>
               <option value="other">Other (write your own)</option>
             </select>

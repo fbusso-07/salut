@@ -6,9 +6,11 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PhotoGallery from "@/components/catalog/PhotoGallery";
 import TierBadge from "@/components/TierBadge";
+import PriceCard from "@/components/catalog/PriceCard";
+import TrackView from "@/components/catalog/TrackView";
 import WishlistHeartSlot from "@/components/social/WishlistHeartSlot";
 import { createClient } from "@/lib/supabase/server";
-import { COUNTRY_LABEL, ITEM_SELECT, canChoosePeople, formatUSD, peopleLabel, perPerson, type CatalogItem } from "@/lib/catalog";
+import { COUNTRY_LABEL, ITEM_SELECT, canChoosePeople, formatUSD, peopleLabel, type CatalogItem } from "@/lib/catalog";
 
 // Detail page of one gift: big photo, what's included, how the price works, and a summary card
 // (sticky on desktop) with the one primary action: start a group gift.
@@ -90,7 +92,6 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
     : flexible
       ? `Priced for ${peopleLabel(item.guests)}`
       : `For ${peopleLabel(item.guests)}`;
-  const each = perPerson(item.price_cents);
   const verified = Boolean(item.venues?.verified);
 
   return (
@@ -136,35 +137,8 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
             <p className="m-0 text-[16px] leading-[1.65] text-muted md:text-[17px]">{item.description}</p>
           </div>
 
-          <div className="flex flex-col gap-6 border border-line bg-white p-6 md:p-7">
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-              <div className="flex flex-col gap-1.5">
-                <span className="label-caps text-muted">All-inclusive</span>
-                <span className="font-serif text-[40px] leading-none">{formatUSD(item.price_cents)}</span>
-                <span className="text-[13px] text-muted">{forWhom}</span>
-              </div>
-              <div className="flex flex-col gap-1.5 sm:items-end sm:text-right">
-                <span className="label-caps text-muted">With 10 friends</span>
-                <span className="font-serif text-[30px] leading-none text-forest">
-                  {each} <span className="font-sans text-[13px] text-muted">each</span>
-                </span>
-              </div>
-            </div>
-            <Link href={`/start?item=${item.slug}`} className="btn-primary w-full">
-              Start a group gift
-            </Link>
-            {/* Phone: price + the main action always in reach (like Airbnb's Reserve bar) */}
-            <div data-pay-bar className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-4 border-t border-line bg-ivory/95 px-5 py-3 backdrop-blur-md lg:hidden">
-              <div className="flex flex-col leading-tight">
-                <span className="font-serif text-[22px] text-forest">{each} <span className="font-sans text-[12px] text-muted">each</span></span>
-                <span className="text-[12px] text-muted">with 10 friends · {formatUSD(item.price_cents)} total</span>
-              </div>
-              <Link href={`/start?item=${item.slug}`} className="btn-primary shrink-0 px-6">
-                Start a group gift
-              </Link>
-            </div>
-            <p className="m-0 -mt-2 text-center text-[13px] text-muted">Takes a minute. Only you need an account.</p>
-          </div>
+          <PriceCard slug={item.slug} title={item.title} priceCents={item.price_cents} forWhom={forWhom} />
+          <TrackView slug={item.slug} title={item.title} photo={item.photo_url} cents={item.price_cents} />
 
           <ul className="m-0 flex list-none flex-col p-0 text-[14px] leading-snug">
             <li className="flex items-start gap-3 border-b border-line py-4 first:pt-0">
@@ -213,21 +187,6 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
           )}
 
           <DetailSection eyebrow="The price" title="How the price works">
-            {/* Total ÷ friends = each */}
-            <div className="grid grid-cols-3 border-y border-line text-center">
-              <div className="flex flex-col gap-1.5 px-2 py-5">
-                <span className="label-caps text-[10px] text-muted">Total</span>
-                <span className="font-serif text-[20px] leading-none sm:text-[24px] md:text-[30px]">{formatUSD(item.price_cents)}</span>
-              </div>
-              <div className="flex flex-col gap-1.5 border-x border-line px-2 py-5">
-                <span className="label-caps text-[10px] text-muted">Friends</span>
-                <span className="font-serif text-[20px] leading-none sm:text-[24px] md:text-[30px]">10</span>
-              </div>
-              <div className="flex flex-col gap-1.5 px-2 py-5">
-                <span className="label-caps text-[10px] text-muted">Each</span>
-                <span className="font-serif text-[20px] leading-none sm:text-[24px] text-forest md:text-[30px]">{each}</span>
-              </div>
-            </div>
             <ul className="m-0 flex list-none flex-col gap-3 p-0 text-[15px] leading-relaxed text-muted">
               <li className="flex gap-4">
                 <span className="text-gold" aria-hidden="true">—</span>
@@ -265,8 +224,8 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
               <li className="flex gap-4">
                 <span className="text-gold" aria-hidden="true">—</span>
                 <span>
-                  <b className="font-medium text-ink">Split it your way.</b> The amount each is a guide for 10 friends; with more friends it
-                  goes down, and anyone can give more or less.
+                  <b className="font-medium text-ink">Split it your way.</b> The amount each is a guide: change the number of friends above
+                  and it updates. Anyone can give more or less, and amounts stay private.
                 </span>
               </li>
             </ul>
@@ -275,10 +234,42 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
           <Suspense fallback={null}>
             <Reviews itemId={item.id} />
           </Suspense>
+
+          <DetailSection eyebrow="Good to know" title="Questions people ask">
+            <div className="flex flex-col border-t border-line">
+              {faqFor(isExperience).map(([q, a]) => (
+                <details key={q} className="group border-b border-line">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] font-medium [&::-webkit-details-marker]:hidden">
+                    {q}
+                    <span aria-hidden="true" className="text-[20px] leading-none text-gold transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="m-0 pb-5 text-[15px] leading-relaxed text-muted">{a}</p>
+                </details>
+              ))}
+            </div>
+            <Link href="/how-it-works#faq" className="label-caps inline-flex min-h-11 items-center self-start text-ink underline decoration-line underline-offset-[6px] hover:text-gold">
+              More answers
+            </Link>
+          </DetailSection>
         </div>
       </div>
     </article>
   );
+}
+
+// The doubts people have right before starting a gift, answered where they decide.
+function faqFor(isExperience: boolean): [string, string][] {
+  return [
+    ["What if not everyone pays?", "The gift goes ahead when the total is reached. If the deadline comes and it isn't, everyone gets their money back with the Salut Guarantee. The organizer can also cover the rest."],
+    ["Do my friends need an account?", "No. They open the link, choose an amount and pay with card, Apple Pay or Google Pay. Only the organizer signs in."],
+    ["Can anyone see how much I gave?", "No. The birthday person sees every name and note, never the amounts."],
+    isExperience
+      ? ["Who picks the date?", "The person you're giving it to. They open their surprise page, choose a date that works and get a ticket with a booking code."]
+      : ["How is it delivered?", "Gift-wrapped, with every friend's name on the card. The house arranges delivery directly with the recipient."],
+    isExperience
+      ? ["What if it isn't quite right for them?", "They can change the number of people or pick something else at the same venue. If it costs more, they pay the difference; if less, the rest stays as credit there."]
+      : ["What if it isn't quite right for them?", "They can choose another piece from the same house. Any difference stays as credit."],
+  ];
 }
 
 // Verified reviews: written only by people who received and lived this gift (see leaveReview). Hidden when there are none.
