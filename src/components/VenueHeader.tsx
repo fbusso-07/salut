@@ -1,21 +1,21 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { getAdmin } from "@/lib/admin";
 
 // "Salut for Venues": the business side has its own dark header, like Airbnb Host or Uber Eats Manager,
 // so a venue always knows it is in its workspace and not in the shop.
 const link = "inline-flex min-h-[44px] items-center text-[13px] tracking-[0.04em] text-ivory/80 no-underline transition-colors hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light";
 
 async function SignOut() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user, isAdmin } = await getAdmin();
   if (!user) return null;
   return (
+    <>
+    {isAdmin && <Link href="/admin" className={link}>Team</Link>}
     <form action="/auth/signout" method="post">
       <button type="submit" className={`${link} cursor-pointer border-0 bg-transparent p-0`}>Sign out</button>
     </form>
+    </>
   );
 }
 

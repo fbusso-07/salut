@@ -86,6 +86,30 @@ export default function Venues() {
           </ol>
         </section>
 
+        {/* Two ways to join */}
+        <section className="reveal border-t border-line bg-sand">
+          <div className="section-wrap section-pad">
+            <div className="mb-12 flex flex-col gap-4 md:mb-16">
+              <div className="label-caps text-gold">Joining Salut</div>
+              <h2 className="m-0 font-serif text-[36px] leading-[1.05] font-medium md:text-[52px]">Two ways in.</h2>
+            </div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div className="flex flex-col gap-4 bg-white p-7 md:p-10">
+                <span className="label-caps text-gold">You found us</span>
+                <h3 className="m-0 font-serif text-[30px] leading-[1.1] font-medium">Apply in two minutes</h3>
+                <p className="m-0 text-[15px] leading-relaxed text-muted">Tell us about your venue. We review every application by hand and reply by email. Once approved, your panel is ready.</p>
+                <Link href={APPLY} className="btn-primary mt-2 w-fit">Apply to list your venue</Link>
+              </div>
+              <div className="flex flex-col gap-4 bg-forest p-7 text-ivory md:p-10">
+                <span className="label-caps text-gold-light">We found you</span>
+                <h3 className="m-0 font-serif text-[30px] leading-[1.1] font-medium">Got an invite?</h3>
+                <p className="m-0 text-[15px] leading-relaxed text-ivory/80">We invite venues guests keep asking for. Your personal link opens your panel with one tap on Google. No forms.</p>
+                <p className="m-0 text-[14px] text-ivory/70">Open the link we sent you on WhatsApp or by email.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* CTA */}
         <section className="reveal bg-forest text-ivory">
           <div className="section-wrap section-pad flex flex-col items-center gap-8 text-center">
