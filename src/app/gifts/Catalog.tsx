@@ -1,34 +1,17 @@
 import Link from "next/link";
-import { TierDots } from "@/components/TierBadge";
 import GiftRow from "@/components/catalog/GiftRow";
 import GiftCard, { type HeartState } from "./GiftCard";
 import { createClient } from "@/lib/supabase/server";
 import { getItemStats } from "@/lib/itemStats";
-import { CATEGORIES, CITIES, ITEM_SELECT, OCCASIONS, TIERS, TIER_LABEL, type CatalogItem, type Category, type Tier } from "@/lib/catalog";
+import { CATEGORIES, CITIES, ITEM_SELECT, OCCASIONS, type CatalogItem } from "@/lib/catalog";
+import { filterLink, isFiltered, matches, parseFilters, type Filters } from "@/lib/filters";
+import FilterPanel, { RecentSearches } from "@/components/catalog/FilterPanel";
 
 // The live catalog: filter chips + cards, read from Supabase. Used by /gifts and the occasion / city pages.
 // Every filter travels in the link (?occasion=wedding&city=new-york&type=spa&tier=reserve&q=wine) so any view can be shared.
 
-export type Filters = { type?: Category; occasion?: string; city?: string; tier?: Tier; kind?: "experience" | "product"; q?: string };
-
-export function parseFilters(sp: Record<string, string | string[] | undefined>): Filters {
-  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
-  const q = one("q")?.trim().slice(0, 60);
-  return {
-    type: CATEGORIES.some((c) => c.id === one("type")) ? (one("type") as Category) : undefined,
-    occasion: OCCASIONS.some((o) => o.id === one("occasion")) ? one("occasion") : undefined,
-    city: CITIES.some((c) => c.id === one("city")) ? one("city") : undefined,
-    tier: TIERS.includes(one("tier") as Tier) ? (one("tier") as Tier) : undefined,
-    kind: one("kind") === "experience" || one("kind") === "product" ? (one("kind") as "experience" | "product") : undefined,
-    q: q || undefined,
-  };
-}
-
-export function filterLink(current: Filters, change: Partial<Record<keyof Filters, string | undefined>>) {
-  const next = { ...current, ...change } as Record<string, string | undefined>;
-  const qs = new URLSearchParams(Object.entries(next).filter(([, v]) => v) as [string, string][]).toString();
-  return qs ? `/gifts?${qs}` : "/gifts";
-}
+export type { Filters };
+export { parseFilters, filterLink };
 
 function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
@@ -67,27 +50,23 @@ async function getHearts(): Promise<HeartState> {
 }
 
 export default async function Catalog({ filters, showFilters = true }: { filters: Filters; showFilters?: boolean }) {
-  const filtered = Boolean(filters.type || filters.occasion || filters.city || filters.tier || filters.kind || filters.q);
+  const filtered = isFiltered(filters);
 
+  // The whole active collection is small, so it's read once and filtered here with the same rules the panel uses
   const supabase = await createClient();
-  let query = supabase.from("catalog_items").select(ITEM_SELECT).eq("active", true);
-  if (filters.type) query = query.eq("category", filters.type);
-  if (filters.kind) query = query.eq("kind", filters.kind);
-  if (filters.tier) query = query.eq("tier", filters.tier);
-  if (filters.occasion) query = query.contains("occasions", [filters.occasion]);
-  if (filters.city) query = query.in("city", CITIES.find((c) => c.id === filters.city)!.cities);
-  if (filters.q) {
-    // Search words in the title, description or city (commas/parentheses removed so they can't break the filter)
-    const term = filters.q.replace(/[,()%*]/g, " ").trim();
-    if (term) query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%,city.ilike.%${term}%`);
-  }
+  const query = supabase.from("catalog_items").select(ITEM_SELECT).eq("active", true);
   const [{ data, error }, hearts, stats] = await Promise.all([query.order("price_cents", { ascending: false }), getHearts(), getItemStats()]);
-  const items = (data ?? []) as unknown as CatalogItem[];
+  const all = (data ?? []) as unknown as CatalogItem[];
+  const items = all.filter((i) => matches(i, filters));
 
   return (
     <>
       {showFilters && (
         <nav aria-label="Filter the collection" className="flex flex-col gap-5 border-y border-line py-6 md:py-7">
+          <div className="flex flex-wrap items-center gap-3">
+            <FilterPanel filters={filters} items={all} />
+            <RecentSearches current={filters.q} />
+          </div>
           <FilterRow label="Occasion">
             <Chip href={filterLink(filters, { occasion: undefined })} active={!filters.occasion}>Any</Chip>
             {OCCASIONS.map((o) => (
@@ -100,33 +79,6 @@ export default async function Catalog({ filters, showFilters = true }: { filters
               <Chip key={c.id} href={filterLink(filters, { type: c.id, kind: undefined })} active={filters.type === c.id}>{c.label}</Chip>
             ))}
           </FilterRow>
-          {/* Fewer chips at first (Airbnb shows gifts fast): Where and Level fold away until needed */}
-          <details open={Boolean(filters.city || filters.tier) || undefined} className="group/more flex flex-col gap-5 [&[open]>summary]:mb-5">
-            <summary className="label-caps inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-ink [&::-webkit-details-marker]:hidden">
-              <span className="group-open/more:hidden">More filters: city and level</span>
-              <span className="hidden group-open/more:inline">Fewer filters</span>
-              <span aria-hidden="true" className="text-gold transition-transform group-open/more:rotate-180">⌄</span>
-            </summary>
-            <div className="flex flex-col gap-5">
-          <FilterRow label="Where">
-            <Chip href={filterLink(filters, { city: undefined })} active={!filters.city}>Everywhere</Chip>
-            {CITIES.map((c) => (
-              <Chip key={c.id} href={filterLink(filters, { city: c.id })} active={filters.city === c.id}>{c.label}</Chip>
-            ))}
-          </FilterRow>
-          <FilterRow label="Level">
-            <Chip href={filterLink(filters, { tier: undefined })} active={!filters.tier}>All levels</Chip>
-            {TIERS.map((t) => (
-              <Chip key={t} href={filterLink(filters, { tier: t })} active={filters.tier === t}>
-                <span className="inline-flex items-center gap-2.5">
-                  {TIER_LABEL[t]}
-                  <TierDots tier={t} className={filters.tier === t ? "text-gold-light" : "text-gold"} />
-                </span>
-              </Chip>
-            ))}
-          </FilterRow>
-            </div>
-          </details>
         </nav>
       )}
 
