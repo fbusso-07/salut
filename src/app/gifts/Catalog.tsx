@@ -76,7 +76,7 @@ export default async function Catalog({ filters, showFilters = true }: { filters
           <FilterRow label="Type">
             <Chip href={filterLink(filters, { type: undefined, kind: undefined })} active={!filters.type && !filters.kind}>Everything</Chip>
             {CATEGORIES.map((c) => (
-              <Chip key={c.id} href={filterLink(filters, { type: c.id, kind: undefined })} active={filters.type === c.id}>{c.label}</Chip>
+              <Chip key={c.id} href={filterLink(filters, { type: c.id, kind: undefined })} active={filters.type === c.id || (c.id === "keep" && filters.kind === "product" && !filters.type)}>{c.label}</Chip>
             ))}
           </FilterRow>
         </nav>
