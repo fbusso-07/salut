@@ -61,7 +61,7 @@ const linkClass = "text-[15px] text-muted no-underline transition-colors hover:t
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-line bg-sand">
+    <footer className="cv-auto mt-auto border-t border-line bg-sand">
       <div className="section-wrap pt-16 pb-10 md:pt-24">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_2.6fr]">
           <div className="flex flex-col gap-4">

@@ -293,3 +293,10 @@ html {
     animation: none !important;
   }
 }
+
+/* Below-the-fold sections: the browser skips their layout and paint until they get close to the screen
+   (faster first load on phones). The reserved height keeps the scrollbar stable. */
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}

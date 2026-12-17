@@ -197,7 +197,7 @@ export default function Home() {
       <div className="h-12 md:h-16" />
 
       {/* 3. How it works, shown with the real screens */}
-      <section id="how" className="bg-forest text-ivory">
+      <section id="how" className="cv-auto bg-forest text-ivory">
         <div className="reveal section-wrap section-pad">
           <div className="mx-auto mb-14 flex max-w-[640px] flex-col items-center gap-4 text-center">
             <div className="label-caps text-gold-light">How it works</div>
@@ -267,7 +267,7 @@ export default function Home() {
       </section>
 
       {/* 4. Full-bleed photo band */}
-      <section className="relative isolate flex h-[420px] items-end overflow-hidden md:h-[560px]">
+      <section className="cv-auto relative isolate flex h-[420px] items-end overflow-hidden md:h-[560px]">
         <PhotoBox src={PHOTO.band} label="Friends toasting by candlelight" className="absolute inset-0 -z-10 h-full" loading="lazy" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-ink/75 via-ink/20 to-transparent" />
         <div className="section-wrap pb-12 md:pb-16">
@@ -278,7 +278,7 @@ export default function Home() {
       </section>
 
       {/* 5. Four levels, one card each, real prices */}
-      <section id="tiers" className="reveal section-wrap section-pad">
+      <section id="tiers" className="cv-auto reveal section-wrap section-pad">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5 md:mb-12">
           <div className="flex flex-col gap-3">
             <div className="label-caps text-gold">The collection</div>
@@ -323,7 +323,7 @@ export default function Home() {
       </section>
 
       {/* 6. The reveal */}
-      <section className="border-t border-line">
+      <section className="cv-auto border-t border-line">
         <div className="reveal section-wrap section-pad grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <div aria-hidden="true" className="order-2 mx-auto lg:order-1">
             <div className="h-[520px] w-[270px] overflow-hidden rounded-[40px] border-[8px] border-ink bg-ink shadow-[0_40px_80px_-30px_rgba(20,20,20,0.5)]">
@@ -362,7 +362,7 @@ export default function Home() {
       </Suspense>
 
       {/* 7. Wishlist + profile */}
-      <section id="wishlist" className="bg-sand">
+      <section id="wishlist" className="cv-auto bg-sand">
         <div className="reveal section-wrap section-pad grid grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
           <div className="flex flex-col gap-5">
             <div className="label-caps text-gold">Your Salut profile</div>
@@ -409,7 +409,7 @@ export default function Home() {
       </section>
 
       {/* 8. Concierge (OpenAI) */}
-      <section className="section-wrap py-16 md:py-20">
+      <section className="cv-auto section-wrap py-16 md:py-20">
         <div className="flex flex-wrap items-center justify-between gap-6 rounded-[28px] border border-line bg-white px-7 py-8 md:px-12 md:py-10">
           <div className="flex flex-col gap-2">
             <div className="label-caps text-gold">The Salut concierge</div>

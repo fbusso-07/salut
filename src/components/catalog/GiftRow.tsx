@@ -13,7 +13,7 @@ export default function GiftRow({ title, href, linkLabel = "See all", children }
   };
   const arrow = "hidden h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:border-ink md:inline-flex";
   return (
-    <section className="flex flex-col gap-5" aria-label={title}>
+    <section className="cv-auto flex flex-col gap-5 [contain-intrinsic-size:auto_520px]" aria-label={title}>
       <div className="flex items-end justify-between gap-4">
         <h2 className="m-0 font-serif text-[28px] leading-[1.1] font-medium md:text-[34px]">
           {href ? (
