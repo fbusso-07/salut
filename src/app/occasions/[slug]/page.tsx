@@ -23,7 +23,7 @@ export default async function OccasionPage(props: PageProps<"/occasions/[slug]">
       title={o.title}
       text={o.text}
       filters={{ occasion: o.id }}
-      siblings={OCCASIONS.map((x) => ({ href: `/occasions/${x.id}`, label: x.label, active: x.id === o.id }))}
+      siblings={OCCASIONS.map((x) => ({ href: x.id === "team" ? "/teams" : `/occasions/${x.id}`, label: x.label, active: x.id === o.id }))}
     />
   );
 }

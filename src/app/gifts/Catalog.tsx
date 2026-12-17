@@ -132,10 +132,10 @@ export default async function Catalog({ filters, showFilters = true }: { filters
 
       {!error && items.length > 0 && (
         <div className="flex items-center justify-between gap-4 pt-6 pb-8 md:pt-8 md:pb-10">
-          <p className="label-caps m-0 text-muted" aria-live="polite">
+          <h2 className="label-caps m-0 font-sans font-normal text-muted" aria-live="polite">
             {items.length} {items.length === 1 ? "gift" : "gifts"}
             {filters.q && <> for “{filters.q}”</>}
-          </p>
+          </h2>
           {filtered && showFilters && (
             <Link href="/gifts" scroll={false} className="label-caps inline-flex min-h-11 items-center text-ink underline decoration-line underline-offset-[6px] hover:text-gold">
               Clear filters
