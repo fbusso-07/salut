@@ -7,7 +7,7 @@ import HeaderShell from "@/components/HeaderShell";
 
 const LEFT = [
   { href: "/gifts?kind=experience", label: "Experiences" },
-  { href: "/gifts?type=keep", label: "Gifts" },
+  { href: "/gifts?kind=product", label: "To keep" },
   { href: "/occasions", label: "Occasions" },
   { href: "/teams", label: "For teams" },
 ];

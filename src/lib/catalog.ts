@@ -98,13 +98,14 @@ export function peopleLabel(n: number) {
 }
 
 // Browse by type, occasion and city (like Virgin Experience Gifts / Airbnb)
-export type Category = "spa" | "dining" | "wine" | "sky" | "outdoors" | "keep";
+export type Category = "spa" | "dining" | "wine" | "sky" | "outdoors" | "classes" | "keep";
 export const CATEGORIES: { id: Category; label: string }[] = [
   { id: "spa", label: "Spa" },
   { id: "dining", label: "Dining" },
   { id: "wine", label: "Wine" },
   { id: "sky", label: "In the sky" },
   { id: "outdoors", label: "Outdoors" },
+  { id: "classes", label: "Classes" },
   { id: "keep", label: "To keep" },
 ];
 
@@ -132,6 +133,7 @@ export function guessCategory(kind: "experience" | "product", title: string): Ca
   if (/spa|massage/i.test(title)) return "spa";
   if (/balloon/i.test(title)) return "sky";
   if (/wine|malbec|winery/i.test(title)) return "wine";
+  if (/class|atelier|lesson|workshop|make your own/i.test(title)) return "classes";
   if (/polo|horse/i.test(title)) return "outdoors";
   return "dining";
 }
@@ -143,5 +145,6 @@ export const CATEGORY_OCCASIONS: Record<Category, string[]> = {
   wine: ["birthday", "wedding", "farewell", "thanks", "team"],
   sky: ["birthday", "anniversary", "wedding"],
   outdoors: ["birthday", "wedding", "farewell", "team"],
+  classes: ["birthday", "anniversary", "farewell", "thanks", "team"],
   keep: ["birthday", "wedding", "anniversary", "farewell", "thanks", "team"],
 };

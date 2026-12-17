@@ -125,7 +125,7 @@ export default async function Catalog({ filters, showFilters = true }: { filters
               </GiftRow>
             );
           })}
-          <GiftRow title="Pieces to keep" href={filterLink({}, { type: "keep" })}>
+          <GiftRow title="Pieces to keep" href={filterLink({}, { kind: "product" })}>
             {items.filter((i) => i.kind === "product").map((item) => <GiftCard key={item.id} item={item} heart={hearts} stat={stats[item.id]} compact />)}
           </GiftRow>
         </div>

@@ -288,7 +288,7 @@ export default function Home() {
             <Link href="/gifts?kind=experience" className="rounded-full border border-ink px-4 py-2 text-[13px] text-ink no-underline hover:bg-ink hover:text-ivory">
               Experiences
             </Link>
-            <Link href="/gifts?type=keep" className="rounded-full border border-line px-4 py-2 text-[13px] text-ink no-underline hover:border-ink">
+            <Link href="/gifts?kind=product" className="rounded-full border border-line px-4 py-2 text-[13px] text-ink no-underline hover:border-ink">
               Gifts to keep
             </Link>
           </div>

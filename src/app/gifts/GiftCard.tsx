@@ -51,7 +51,7 @@ export default function GiftCard({ item, eager = false, heart, compact = false, 
           <p className="m-0 mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px]">
             <span className="font-medium text-forest">{perPerson(item.price_cents)} each</span>
             <span aria-hidden="true" className="text-gold">·</span>
-            <span className="text-muted">{formatUSD(item.price_cents)} with 10 friends</span>
+            <span className="text-muted">{formatUSD(item.price_cents)} split 10 ways</span>
           </p>
         </div>
       </Link>
