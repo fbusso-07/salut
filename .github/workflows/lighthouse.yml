@@ -18,6 +18,7 @@ jobs:
             https://salut-beta.vercel.app/how-it-works
             https://salut-beta.vercel.app/occasions/birthday
             https://salut-beta.vercel.app/teams
+            https://salut-beta.vercel.app/quiz
           runs: 1
           uploadArtifacts: true
           temporaryPublicStorage: true
