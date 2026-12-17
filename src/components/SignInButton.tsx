@@ -1,12 +1,12 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
 
 // "Continue with Google": sends the visitor to Google, then back to /auth/callback
 export default function SignInButton({ next = "/", label = "Sign in with Google", className }: { next?: string; label?: string; className?: string }) {
   async function signIn() {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
+    // Loaded on tap: keeps the Supabase library (≈250 KB) out of every page's first load
+    const { createClient } = await import("@/lib/supabase/client");
+    await createClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
     });

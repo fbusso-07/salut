@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { usePathname } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { toggleWishlist } from "./actions";
 import { toast } from "@/lib/toast";
 
@@ -15,6 +14,8 @@ export default function WishlistHeart({ itemId, initialSaved, signedIn, title }:
   const [pending, startTransition] = useTransition();
 
   async function signIn() {
+    // Loaded on tap: keeps the Supabase library (≈250 KB) out of every page's first load
+    const { createClient } = await import("@/lib/supabase/client");
     await createClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(pathname || "/")}` },
