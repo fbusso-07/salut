@@ -6,7 +6,7 @@ test("Home shows the promise, the guarantee and real prices", async ({ page }) =
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Not a gift card. A date." })).toBeVisible();
   await expect(page.getByText("Salut Guarantee").first()).toBeVisible();
-  await expect(page.getByText(/From US\$[0-9,]+/).first()).toBeAttached();
+  await expect(page.getByText(/US\$[0-9,]+ each/).first()).toBeAttached();
 });
 
 test("Navigation: phone tab bar or desktop account menu", async ({ page }, info) => {
@@ -27,7 +27,8 @@ test("Catalog → gift detail → start a group gift asks to sign in", async ({ 
   const first = page.locator('a[href^="/gifts/"]').first();
   await first.click();
   await expect(page.getByText(/US\$[0-9,]+ each/).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /Start a group gift/ }).or(page.getByRole("button", { name: /Start a group gift/ }))).toBeVisible();
+  // Phones show it twice (card + sticky bar): one visible is enough
+  await expect(page.getByRole("link", { name: /Start a group gift/ }).filter({ visible: true }).first()).toBeVisible();
 });
 
 test("Group gift page: friends can chip in without an account (stops at Stripe)", async ({ page }) => {
