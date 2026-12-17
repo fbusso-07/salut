@@ -1,7 +1,7 @@
 import Link from "next/link";
 import DeliveryForm from "./DeliveryForm";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendNewLink } from "./actions";
+import { confirmRecipient, rejectRecipient, sendNewLink } from "./actions";
 import { formatBookingDate } from "@/lib/booking";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -13,7 +13,7 @@ import SignInButton from "@/components/SignInButton";
 import RecipientPhotoUploader from "@/components/RecipientPhotoUploader";
 import { createClient } from "@/lib/supabase/server";
 import { formatUSD } from "@/lib/catalog";
-import { siteUrl, suggestedCents, whatsappShareUrl } from "@/lib/gifts";
+import { maskEmail, siteUrl, suggestedCents, whatsappShareUrl } from "@/lib/gifts";
 import { formatDeadline, getGiftBySlug } from "@/lib/giftData";
 
 // Screen 8: organizer panel. Share the link, see who paid (amounts private to the organizer), send reminders.
@@ -138,7 +138,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
     .eq("gift_id", gift.id)
     .maybeSingle();
   // The recipient's email is private: only the server reads it, and only after checking this is the organizer (above)
-  const { data: photoRow } = await createAdminClient().from("group_gifts").select("recipient_photo_url, recipient_email, reveal_on, contact_flags").eq("id", gift.id).single();
+  const { data: photoRow } = await createAdminClient().from("group_gifts").select("recipient_photo_url, recipient_email, reveal_on, contact_flags, pending_email, pending_at").eq("id", gift.id).single();
   const recipientPhoto = photoRow?.recipient_photo_url as string | null;
 
   const link = `${siteUrl()}/g/${gift.slug}`;
@@ -331,10 +331,32 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
                   ) : photoRow?.recipient_email ? (
                     <>Salut will email it to <b className="font-medium text-ink">{photoRow.recipient_email}</b>{photoRow.reveal_on ? ` on ${formatDeadline(photoRow.reveal_on)}` : " now"}.</>
                   ) : (
-                    <>Add {gift.recipient_name}&apos;s email so Salut can send it, and so only they can claim it.</>
+                    <>Give {gift.recipient_name} the link yourself: send it on WhatsApp or print the card. They add their own email, and you confirm it&apos;s them. Or add their email below and Salut sends it.</>
                   )}
                 </p>
               </div>
+              {photoRow?.pending_at && photoRow.pending_email && !voucher.claimed_at && (
+                <div className="flex flex-col gap-4 border border-gold bg-gold-light/30 p-5" role="alert">
+                  <div className="flex flex-col gap-1">
+                    <span className="label-caps text-gold">Please confirm</span>
+                    <span className="font-serif text-[24px] leading-tight">Is this {gift.recipient_name}?</span>
+                    <span className="text-[15px] text-muted">
+                      Someone opened the surprise and confirmed the email <b className="font-medium break-all text-ink">{maskEmail(photoRow.pending_email)}</b>. The gift unlocks only when you say yes.
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <form action={confirmRecipient}>
+                      <input type="hidden" name="gift_id" value={gift.id} />
+                      <button type="submit" className={btnPrimary}>Yes, it&apos;s {gift.recipient_name.split(" ")[0]}</button>
+                    </form>
+                    <form action={rejectRecipient}>
+                      <input type="hidden" name="gift_id" value={gift.id} />
+                      <button type="submit" className={btnOutline}>No, block it</button>
+                    </form>
+                  </div>
+                  <span className="text-[13px] text-muted">“No” changes the link, so whoever had it can&apos;t open it again. Then send {gift.recipient_name} the new one.</span>
+                </div>
+              )}
               {flags > 0 && !voucher.claimed_at && (
                 <Notice>{flags} {flags === 1 ? "friend says" : "friends say"} this email may be wrong. Please check it.</Notice>
               )}
@@ -350,6 +372,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
                 >
                   <WhatsAppIcon /> Send the surprise on WhatsApp
                 </a>
+                <Link href={`/g/${gift.slug}/manage/card`} className={btnOutline}>Print a card with QR</Link>
                 <Link href={`/surprise/${voucher.reveal_token}?preview=1`} className={btnOutline}>Preview it</Link>
               </div>
               {(voucher.surprise_sent_at || voucher.claimed_at) && (
@@ -423,7 +446,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/g/[slug]/m
             <p className="m-0 text-sm leading-relaxed text-muted">
               {photoRow?.recipient_email
                 ? <>When everyone has paid, Salut emails it to <b className="font-medium text-ink">{photoRow.recipient_email}</b>{photoRow.reveal_on ? ` on ${formatDeadline(photoRow.reveal_on)}` : " right away"}. Only that email can claim it.</>
-                : <>Add {gift.recipient_name}&apos;s email: Salut sends the surprise there, and only that email can claim it.</>}
+                : <>No email yet: when everyone has paid you&apos;ll get {gift.recipient_name}&apos;s link and a printable card with a QR code to give them yourself. Or add their email and Salut sends it.</>}
             </p>
           </div>
           {flags > 0 && <Notice>{flags} {flags === 1 ? "friend says" : "friends say"} this email may be wrong. Please check it.</Notice>}

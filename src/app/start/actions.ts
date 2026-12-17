@@ -20,12 +20,16 @@ export async function createGift(_prev: StartState, form: FormData): Promise<Sta
   const people = Number(form.get("people") ?? 10);
   const optionIds = form.getAll("options").map(String).filter(Boolean).slice(0, 3);
 
-  const recipientEmail = String(form.get("recipient_email") ?? "").trim().toLowerCase() || null;
+  // "I'll give them the link myself": no email now; the recipient adds their own and the organizer confirms it
+  const handDeliver = form.get("hand_deliver") === "1";
+  const recipientEmail = handDeliver ? null : String(form.get("recipient_email") ?? "").trim().toLowerCase() || null;
   const revealOn = String(form.get("reveal_on") ?? "") || null;
   if (!recipient) return { error: "Who is the gift for?" };
   const confirmEmail = String(form.get("recipient_email_confirm") ?? "").trim().toLowerCase();
-  if (!recipientEmail || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recipientEmail)) return { error: "Add the email where Salut will send the surprise." };
-  if (recipientEmail !== confirmEmail) return { error: "The two emails don't match." };
+  if (!handDeliver) {
+    if (!recipientEmail || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recipientEmail)) return { error: "Add the email where Salut will send the surprise." };
+    if (recipientEmail !== confirmEmail) return { error: "The two emails don't match." };
+  }
   if (!deadline || new Date(deadline) < new Date(new Date().toDateString())) return { error: "Pick a date in the future." };
   if (!Number.isInteger(people) || people < 2 || people > 100) return { error: "Friends must be between 2 and 100." };
   if (optionIds.length === 0) return { error: "Choose at least one gift." };
@@ -41,7 +45,7 @@ export async function createGift(_prev: StartState, form: FormData): Promise<Sta
   const slug = newGiftSlug();
   const { data: gift, error } = await supabase
     .from("group_gifts")
-    .insert({ slug, organizer_id: user.id, recipient_name: recipient, occasion, mode, deadline, goal_cents: goal, expected_people: people, guests, recipient_email: recipientEmail, reveal_on: revealOn })
+    .insert({ slug, organizer_id: user.id, recipient_name: recipient, occasion, mode, deadline, goal_cents: goal, expected_people: people, guests, recipient_email: recipientEmail, reveal_on: handDeliver ? null : revealOn })
     .select("id")
     .single();
   if (error || !gift) return { error: "We couldn't create the gift. Please try again." };

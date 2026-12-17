@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { sendClaimCode, verifyClaimCode, type ActionState } from "./actions";
+import { proposeEmail, sendClaimCode, verifyClaimCode, type ActionState } from "./actions";
 
 function LockIcon({ className = "" }: { className?: string }) {
   return (
@@ -22,7 +22,12 @@ function MailIcon({ className = "" }: { className?: string }) {
 }
 
 // Step 1: "Send my code" -> Salut emails a 6-digit code. Step 2: type it -> this phone owns the gift.
-export default function ClaimBox({ token, name, masked, claimedElsewhere }: { token: string; name: string; masked: string | null; claimedElsewhere: boolean }) {
+// With no email on file (the organizer gave the link by hand), step 1 asks for the recipient's own email,
+// and after the code the gift waits for the organizer to confirm it's really them.
+export default function ClaimBox({ token, name, masked: knownMasked, claimedElsewhere, pending = null }: { token: string; name: string; masked: string | null; claimedElsewhere: boolean; pending?: "mine" | "other" | null }) {
+  const [typed, setTyped] = useState("");
+  const [masked, setMasked] = useState(knownMasked);
+  const askEmail = !knownMasked;
   const [sent, setSent] = useState(false);
   const [resent, setResent] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -36,25 +41,29 @@ export default function ClaimBox({ token, name, masked, claimedElsewhere }: { to
     setResent(false);
     const again = sent;
     startSending(async () => {
-      const r = await sendClaimCode(token);
+      const r = askEmail ? await proposeEmail(token, typed) : await sendClaimCode(token);
       if (r.error) setSendError(r.error);
       else {
+        const m = (r as { masked?: string }).masked;
+        if (m) setMasked(m);
         setSent(true);
         if (again) setResent(true);
       }
     });
   }
 
-  if (!masked) {
+  if (pending) {
     return (
-      <div className="flex flex-col gap-3 border border-line bg-white p-6 md:p-9">
+      <div className="flex flex-col gap-3 border border-line bg-white p-6 md:p-9" role="status">
         <div className="label-caps flex items-center gap-2 text-gold">
           <LockIcon className="text-gold" />
-          Claim your gift
+          {pending === "mine" ? "Almost there" : "Waiting for the organizer"}
         </div>
-        <p className="m-0 font-serif text-[28px] leading-[1.15]">One small step first</p>
+        <p className="m-0 font-serif text-[28px] leading-[1.15]">{pending === "mine" ? "Your email is confirmed" : "Someone is already claiming this gift"}</p>
         <p className="m-0 text-[15px] leading-relaxed text-muted">
-          To keep this gift safe, we send a private code to your email. The organizer still needs to add your email in their Salut panel. Ask them, and come back to this link.
+          {pending === "mine"
+            ? "The organizer just needs to confirm it's you. We'll email you the moment your gift unlocks; this phone is already remembered."
+            : `If that wasn't you, ${first}, ask the organizer: they'll say no and send you a new link.`}
         </p>
       </div>
     );
@@ -71,11 +80,40 @@ export default function ClaimBox({ token, name, masked, claimedElsewhere }: { to
         <p className="m-0 text-[15px] leading-relaxed text-muted">
           {claimedElsewhere
             ? "This gift was claimed on another phone. If that was you, confirm with a code to use it on this phone."
-            : "Confirm it's you to see your gift code, book your date and download your ticket."}
+            : askEmail
+              ? "Add your email to open it. It keeps the gift safe, so only you can book it and get the ticket."
+              : "Confirm it's you to see your gift code, book your date and download your ticket."}
         </p>
       </div>
 
-      {!sent ? (
+      {!sent && askEmail ? (
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
+        >
+          <label htmlFor="claim-email" className="flex flex-col gap-1 text-[15px]">
+            <span className="font-medium">Your email</span>
+            <span className="text-muted">We&apos;ll send you a 6-digit code. The organizer confirms it&apos;s you, and the gift is yours.</span>
+          </label>
+          <input
+            id="claim-email"
+            type="email"
+            required
+            maxLength={120}
+            autoComplete="email"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder="you@email.com"
+            className="h-14 w-full max-w-[420px] rounded-[4px] border border-line bg-ivory px-4 text-[16px] focus:border-forest focus:outline-2 focus:outline-offset-2 focus:outline-forest"
+          />
+          <button type="submit" disabled={sending} className="btn-primary w-full cursor-pointer border-0 disabled:cursor-default disabled:opacity-60 sm:w-fit">
+            {sending ? "Sending…" : "Send my code"}
+          </button>
+        </form>
+      ) : !sent ? (
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3 border border-line bg-ivory px-4 py-3.5 text-[15px]">
             <MailIcon className="text-muted" />
@@ -142,7 +180,9 @@ export default function ClaimBox({ token, name, masked, claimedElsewhere }: { to
           <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />
           <path d="M8.5 12l2.5 2.5 4.5-5" />
         </svg>
-        Only {first} can claim this gift: the code goes to their own email, and this phone is remembered once it&apos;s confirmed.
+        {askEmail
+          ? <>Only {first} can claim this gift: the code proves the email is yours, and the organizer confirms it&apos;s you.</>
+          : <>Only {first} can claim this gift: the code goes to their own email, and this phone is remembered once it&apos;s confirmed.</>}
       </p>
     </div>
   );

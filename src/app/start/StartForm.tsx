@@ -55,6 +55,7 @@ export default function StartForm({
   const [guests, setGuests] = useState(main.guests);
   const [email, setEmail] = useState("");
   const [email2, setEmail2] = useState("");
+  const [handDeliver, setHandDeliver] = useState(false);
 
   const name = recipient.trim() || "them";
   const total = priceForGuests(main, guests);
@@ -239,39 +240,57 @@ export default function StartForm({
         <Section
           n="04"
           title="The surprise"
-          hint={<>When everyone has paid, Salut sends the surprise straight to {name}, on the day you choose.</>}
+          hint={handDeliver ? <>When everyone has paid, you get {name === "them" ? "their" : `${name}'s`} link and a card to print or send.</> : <>When everyone has paid, Salut sends the surprise straight to {name}, on the day you choose.</>}
         >
+          <label className="flex cursor-pointer items-start gap-3 text-[15px]">
+            <input
+              type="checkbox"
+              name="hand_deliver"
+              value="1"
+              checked={handDeliver}
+              onChange={(e) => setHandDeliver(e.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0 accent-forest"
+            />
+            <span className="flex flex-col gap-1">
+              <span className="font-medium">I don&apos;t know their email, I&apos;ll give them the link myself</span>
+              <span className="text-[14px] text-muted">You get a link and a printable card with a QR code. {name === "them" ? "They type" : `${name} types`} their own email to open it, and you confirm it&apos;s really them.</span>
+            </span>
+          </label>
+          {!handDeliver && (
+            <>
           <p className="m-0 border-l-2 border-gold-light pl-4 text-[14px] leading-relaxed text-muted">
-            To use it, {name} confirms a code sent to this email, so nobody else can take it.
-          </p>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <label className={labelCls}>
-              {name === "them" ? "Their" : `${name}'s`} email
-              <input name="recipient_email" type="email" required maxLength={120} placeholder="sofia@email.com" autoComplete="off" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} />
-            </label>
-            <label className={labelCls}>
-              Type it again
-              <input
-                name="recipient_email_confirm"
-                type="email"
-                required
-                maxLength={120}
-                placeholder="sofia@email.com"
-                autoComplete="off"
-                aria-invalid={emailsDiffer || undefined}
-                className={`${inputCls} ${emailsDiffer ? "border-gold" : ""}`}
-                value={email2}
-                onChange={(e) => setEmail2(e.target.value)}
-                onPaste={(e) => e.preventDefault()}
-              />
-              {emailsDiffer && <span className="text-[13px] font-normal text-gold" role="alert">The two emails don&apos;t match.</span>}
-            </label>
-            <label className={labelCls}>
-              Send it on <span className="font-normal text-muted">(optional)</span>
-              <input name="reveal_on" type="date" className={inputCls} />
-              <span className={helpCls}>Leave empty to send it as soon as the gift is complete.</span>
-            </label>
-          </div>
+              To use it, {name} confirms a code sent to this email, so nobody else can take it.
+            </p>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className={labelCls}>
+                {name === "them" ? "Their" : `${name}'s`} email
+                <input name="recipient_email" type="email" required maxLength={120} placeholder="sofia@email.com" autoComplete="off" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} />
+              </label>
+              <label className={labelCls}>
+                Type it again
+                <input
+                  name="recipient_email_confirm"
+                  type="email"
+                  required
+                  maxLength={120}
+                  placeholder="sofia@email.com"
+                  autoComplete="off"
+                  aria-invalid={emailsDiffer || undefined}
+                  className={`${inputCls} ${emailsDiffer ? "border-gold" : ""}`}
+                  value={email2}
+                  onChange={(e) => setEmail2(e.target.value)}
+                  onPaste={(e) => e.preventDefault()}
+                />
+                {emailsDiffer && <span className="text-[13px] font-normal text-gold" role="alert">The two emails don&apos;t match.</span>}
+              </label>
+              <label className={labelCls}>
+                Send it on <span className="font-normal text-muted">(optional)</span>
+                <input name="reveal_on" type="date" className={inputCls} />
+                <span className={helpCls}>Leave empty to send it as soon as the gift is complete.</span>
+              </label>
+            </div>
+            </>
+          )}
         </Section>
 
         {priced.length > 0 && (

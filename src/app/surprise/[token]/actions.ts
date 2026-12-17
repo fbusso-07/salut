@@ -8,6 +8,8 @@ import { getStripe } from "@/lib/stripe";
 import { getSameVenueOptions, getSurprise, giftPeople, recipientEmail } from "@/lib/surprise";
 import { claimState, hashCode, newClaimCode, newClaimSecret } from "@/lib/claim";
 import { emailLayout, sendEmail } from "@/lib/email";
+import { maskEmail, siteUrl } from "@/lib/gifts";
+import { organizerEmail } from "@/lib/surpriseDelivery";
 import { newBookingRef, wallTimeToIso } from "@/lib/booking";
 import { clampGuests, peopleLabel, priceForGuests } from "@/lib/catalog";
 
@@ -90,6 +92,33 @@ export async function sendClaimCode(token: string): Promise<ActionState> {
   return { ok: "sent" };
 }
 
+// "I'll give them the link myself": the organizer didn't know the email, so the recipient types their own.
+// Step 1 (here): a code goes to that email. Step 2 (verifyClaimCode): the right code proves they own it.
+// Step 3 (organizer panel): the organizer confirms "Is this Sofía? s•••a@gmail.com" before the gift unlocks.
+export async function proposeEmail(token: string, rawEmail: string): Promise<ActionState & { masked?: string }> {
+  const s = await getSurprise(token);
+  if (!s) return { error: "This gift link is not valid." };
+  const email = rawEmail.trim().toLowerCase().slice(0, 120);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "That email doesn't look right." };
+  const db = createAdminClient();
+  const { data: g } = await db.from("group_gifts").select("recipient_email, pending_email, pending_at").eq("id", s.gift.id).single();
+  if (!g) return { error: "This gift link is not valid." };
+  if (g.recipient_email) return { error: "This gift already has an email. Use “Send my code”." };
+  if (g.pending_at) return { error: "Someone already confirmed an email for this gift. The organizer is checking it." };
+  // At most one code per minute, and only to the email already asked for during that minute
+  const fresh = s.voucher.claim_code_expires_at && new Date(s.voucher.claim_code_expires_at).getTime() - 9 * 60 * 1000 > Date.now();
+  if (fresh) return g.pending_email === email ? { ok: "sent", masked: maskEmail(email) } : { error: "Please wait a minute before trying another email." };
+  const code = newClaimCode();
+  await db.from("group_gifts").update({ pending_email: email }).eq("id", s.gift.id);
+  await db
+    .from("vouchers")
+    .update({ claim_code_hash: hashCode(s.voucher.id, code), claim_code_expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(), claim_attempts: 0 })
+    .eq("id", s.voucher.id);
+  const r = await sendEmail(email, `Your Salut code: ${code}`, emailLayout(`Your code is ${code}`, [`Type it on your surprise page to open your gift from ${s.friends.map((f) => f.name).slice(0, 3).join(", ") || "your friends"}.`, "It expires in 10 minutes. If you didn't ask for it, you can ignore this email."]));
+  if (!r.ok) return { error: "We couldn't send the code right now. Please try again in a minute." };
+  return { ok: "sent", masked: maskEmail(email) };
+}
+
 export async function verifyClaimCode(_prev: ActionState, form: FormData): Promise<ActionState> {
   const token = String(form.get("token") ?? "");
   const code = String(form.get("code") ?? "").replace(/\D/g, "");
@@ -103,7 +132,22 @@ export async function verifyClaimCode(_prev: ActionState, form: FormData): Promi
     await db.from("vouchers").update({ claim_attempts: v.claim_attempts + 1 }).eq("id", v.id);
     return { error: `That code isn't right. ${4 - v.claim_attempts} tries left.` };
   }
-  // Right code: this phone becomes the gift's owner (moves it if it was claimed on another phone)
+  // Right code. If the organizer didn't know the email, the gift waits for them to confirm it's really the recipient.
+  const { data: g } = await db.from("group_gifts").select("slug, organizer_id, recipient_email, pending_email").eq("id", s.gift.id).single();
+  if (g && !g.recipient_email && g.pending_email) {
+    const pendingHash = await newClaimSecret(token);
+    await db.from("group_gifts").update({ pending_claim_hash: pendingHash, pending_at: new Date().toISOString() }).eq("id", s.gift.id);
+    await db.from("vouchers").update({ claim_code_hash: null, claim_code_expires_at: null, claim_attempts: 0 }).eq("id", v.id);
+    const to = await organizerEmail(db, g.organizer_id);
+    if (to)
+      await sendEmail(
+        to,
+        `Is this ${s.gift.recipient_name}? Confirm to unlock the gift`,
+        emailLayout(`Is this ${s.gift.recipient_name}?`, [`Someone opened ${s.gift.recipient_name}'s surprise and confirmed the email ${maskEmail(g.pending_email)}.`, "If it's them, confirm it and the gift unlocks. If not, say no and the link stops working."], { label: "Confirm in my gift panel", url: `${siteUrl()}/g/${g.slug}/manage` }),
+      );
+    redirect(`/surprise/${token}`);
+  }
+  // This phone becomes the gift's owner (moves it if it was claimed on another phone)
   const hash = await newClaimSecret(token);
   await db.from("vouchers").update({ claim_hash: hash, claimed_at: new Date().toISOString(), claim_code_hash: null, claim_code_expires_at: null, claim_attempts: 0 }).eq("id", v.id);
   redirect(`/surprise/${token}`);

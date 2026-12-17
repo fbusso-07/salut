@@ -12,7 +12,7 @@ const whatsappSurprise = (name: string, token: string) =>
 const prettyDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 
 // The organizer's email, or null if they turned off Salut's emails in Settings (profiles.notify_emails).
-async function organizerEmail(db: Admin, organizerId: string) {
+export async function organizerEmail(db: Admin, organizerId: string) {
   const { data: profile } = await db.from("profiles").select("notify_emails").eq("id", organizerId).maybeSingle();
   if (profile?.notify_emails === false) return null;
   const { data } = await db.auth.admin.getUserById(organizerId);
@@ -28,7 +28,7 @@ export async function onGiftFunded(db: Admin, giftId: string) {
   if (to) {
     const plan = g.recipient_email
       ? `Salut will email ${g.recipient_name} the surprise on ${prettyDate(g.reveal_on!)}, and remind you that day to send it on WhatsApp too. You don't need to do anything now.`
-      : `Send ${g.recipient_name} the surprise from your gift panel with one tap on WhatsApp.`;
+      : `Give ${g.recipient_name} the surprise yourself: send the link on WhatsApp or print the card with its QR code, both in your gift panel. ${g.recipient_name} adds their own email and you confirm it's them.`;
     await sendEmail(to, `It's funded! ${g.recipient_name}'s gift is ready 🥂`, emailLayout(`${g.recipient_name}'s gift is fully funded`, ["Everyone chipped in and the voucher is ready.", plan], { label: "Open my gift panel", url: `${siteUrl()}/g/${g.slug}/manage` }));
   }
   await deliverDueSurprises(db, giftId);

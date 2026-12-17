@@ -111,6 +111,11 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
     ? await createAdminClient().from("reviews").select("rating, body").eq("voucher_id", voucher.id).maybeSingle()
     : { data: null };
   const email = claim === "mine" ? null : await recipientEmail(gift.id);
+  // No email yet (the organizer gives the link by hand): is someone already waiting for the organizer's OK?
+  const { data: pendingRow } = !email && claim !== "mine"
+    ? await createAdminClient().from("group_gifts").select("pending_at, pending_claim_hash").eq("id", gift.id).single()
+    : { data: null };
+  const pending = pendingRow?.pending_at ? await claimState(token, pendingRow.pending_claim_hash) : null;
   // First real visit (not the organizer's preview): remember it was opened, so the organizer sees "Opened ✓"
   if (!preview && !s.voucher.surprise_opened_at) {
     await createAdminClient().from("vouchers").update({ surprise_opened_at: new Date().toISOString() }).eq("id", voucher.id).is("surprise_opened_at", null);
@@ -391,7 +396,7 @@ async function SurpriseView({ params, searchParams }: { params: PageProps<"/surp
                 </p>
               </div>
             ) : (
-              <ClaimBox token={token} name={gift.recipient_name} masked={email ? maskEmail(email) : null} claimedElsewhere={claim === "other"} />
+              <ClaimBox token={token} name={gift.recipient_name} masked={email ? maskEmail(email) : null} claimedElsewhere={claim === "other"} pending={pending === "mine" ? "mine" : pending ? "other" : null} />
             )}
           </div>
         </div>
