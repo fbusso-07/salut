@@ -103,9 +103,9 @@ export const OCCASIONS: Occasion[] = [
 
 export type CityGroup = { id: string; label: string; cities: string[]; country: Country; text: string };
 export const CITIES: CityGroup[] = [
-  { id: "new-york", label: "New York", cities: ["New York", "Hudson Valley"], country: "US", text: "Spa suites, tasting menus and sunrise balloon flights over the Hudson Valley." },
-  { id: "buenos-aires", label: "Buenos Aires", cities: ["Buenos Aires", "Buenos Aires province"], country: "AR", text: "Malbec dinners, spa days and polo at an estancia an hour from the city." },
-  { id: "mendoza", label: "Mendoza", cities: ["Mendoza"], country: "AR", text: "Winery days under the Andes, and a night at the finca." },
+  { id: "new-york", label: "New York", cities: ["New York", "Hudson Valley"], country: "US", text: "Omakase counters, jazz suppers, sunset sails on the Hudson and sunrise balloon flights." },
+  { id: "buenos-aires", label: "Buenos Aires", cities: ["Buenos Aires", "Buenos Aires province"], country: "AR", text: "Tango and milongas, asado classes, closed-door dinners and a day on the Tigre Delta." },
+  { id: "mendoza", label: "Mendoza", cities: ["Mendoza"], country: "AR", text: "Winery days, fire cooking among the vines and horseback rides into the Andes." },
 ];
 
 // Guess the type of a new gift from its title, same rules as migration 0025 (the venue doesn't have to choose)
