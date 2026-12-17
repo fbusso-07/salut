@@ -23,7 +23,7 @@ const PHONE_LINKS = [
   { href: "/how-it-works#guarantee", label: "The Salut Guarantee" },
 ];
 
-const navLink = "label-caps no-underline opacity-100 transition-opacity hover:opacity-60";
+const navLink = "whitespace-nowrap label-caps no-underline opacity-100 transition-opacity hover:opacity-60";
 
 // Forest guarantee bar, then a sticky header with the SALUT wordmark centered.
 // Desktop (lg+): shop links left; How it works + the account pill right.
@@ -50,7 +50,7 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 <MobileAccountLinks />
               </Suspense>
             </MobileMenu>
-            <nav aria-label="Shop" className="hidden items-center gap-8 lg:flex">
+            <nav aria-label="Shop" className="hidden items-center gap-6 xl:gap-8 lg:flex">
               {LEFT.map((l) => (
                 <Link key={l.href} href={l.href} className={navLink}>
                   {l.label}
