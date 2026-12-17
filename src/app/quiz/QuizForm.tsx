@@ -5,7 +5,7 @@ import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { recommend, type QuizState } from "./actions";
 import PhotoBox from "@/components/PhotoBox";
 import TierBadge from "@/components/TierBadge";
-import { OCCASIONS, formatUSD } from "@/lib/catalog";
+import { CITIES, OCCASIONS, formatUSD } from "@/lib/catalog";
 
 const LOVES = ["Food & wine", "Wellness & spa", "Adventure", "Nature", "Style & fashion", "Sport", "Time at home", "Travel", "Celebrating with friends"];
 const BUDGETS = [
@@ -48,7 +48,7 @@ export default function QuizForm() {
   const [loves, setLoves] = useState<string[]>([]);
   const [people, setPeople] = useState(10);
   const [budget, setBudget] = useState("mid");
-  const [country, setCountry] = useState("US");
+  const [region, setRegion] = useState("new-york");
   const results = useRef<HTMLElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const last = step === STEPS.length - 1;
@@ -85,7 +85,7 @@ export default function QuizForm() {
       >
         {loves.map((l) => <input key={l} type="hidden" name="loves" value={l} />)}
         <input type="hidden" name="budget" value={budget} />
-        <input type="hidden" name="country" value={country} />
+        <input type="hidden" name="region" value={region} />
         <input type="hidden" name="occasion" value={occasion} />
         <input type="hidden" name="people" value={people} />
 
@@ -181,8 +181,8 @@ export default function QuizForm() {
             <div className="flex flex-col gap-2">
               <span className="text-[13px] font-medium" id="quiz-where">Where will they enjoy it?</span>
               <div className="flex flex-wrap gap-2" role="group" aria-labelledby="quiz-where">
-                {[["US", "United States"], ["AR", "Argentina"]].map(([v, l]) => (
-                  <button type="button" key={v} aria-pressed={country === v} className={chip(country === v)} onClick={() => setCountry(v)}>
+                {CITIES.map(({ id: v, label: l }) => (
+                  <button type="button" key={v} aria-pressed={region === v} className={chip(region === v)} onClick={() => setRegion(v)}>
                     {l}
                   </button>
                 ))}

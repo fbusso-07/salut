@@ -1,5 +1,6 @@
 "use server";
 
+import { niceName } from "@/lib/social";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { newGiftSlug } from "@/lib/gifts";
@@ -13,7 +14,7 @@ export async function createGift(_prev: StartState, form: FormData): Promise<Sta
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Please sign in first." };
 
-  const recipient = String(form.get("recipient") ?? "").trim();
+  const recipient = niceName(String(form.get("recipient") ?? "").trim());
   const occasion = String(form.get("occasion") ?? "").trim() || null;
   const mode = form.get("mode") === "all_together" ? "all_together" : "for_recipient";
   const deadline = String(form.get("deadline") ?? "");

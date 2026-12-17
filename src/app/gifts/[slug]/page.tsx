@@ -326,7 +326,7 @@ function VenueBlock({ item }: { item: DetailItem }) {
   const place = v.address ? (v.address.includes(city) ? v.address : `${v.address}, ${city}`) : city;
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name}, ${place}`)}`;
   return (
-    <DetailSection eyebrow={isExperience ? "Where it happens" : "Who makes it"} title={v.name}>
+    <DetailSection eyebrow={isExperience ? "Where it happens" : "Who it's from"} title={v.name}>
       <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 md:p-6">
         <div className="flex flex-wrap items-center gap-2">
           {v.verified && (
@@ -334,7 +334,7 @@ function VenueBlock({ item }: { item: DetailItem }) {
               <SealIcon /> Verified by Salut
             </span>
           )}
-          <span className="label-caps rounded-full bg-sand px-3 py-1.5 text-[10px] text-ink">{item.details?.area ?? item.city}</span>
+          {isExperience && <span className="label-caps rounded-full bg-sand px-3 py-1.5 text-[10px] text-ink">{item.details?.area ?? item.city}</span>}
         </div>
         {v.description && <p className="m-0 text-[15px] leading-relaxed text-muted">{v.description}</p>}
         {isExperience && place && (
@@ -359,15 +359,15 @@ function GoodToKnow({ item }: { item: DetailItem }) {
   const isExperience = item.kind === "experience";
   const rows: [string, string | undefined][] = isExperience
     ? [
+        // Duration is already in the highlights row at the top
         ["Best for", d.best_for],
-        ["Duration", d.duration],
         ["What to wear", d.dress],
         ["Date", "The recipient picks it on their surprise page, then gets a ticket with a booking code."],
         ["Changes", "They can change the number of people or choose something else at the same venue. Date changes go through the venue, ideally 48 hours ahead."],
       ]
     : [
+        // What it's made of is already in the highlights row at the top
         ["Best for", d.best_for],
-        ["Made", d.made],
         ["Delivery", "Gift-wrapped, arranged directly with the recipient."],
         ["Changes", "They can choose another piece from the same house; any difference stays as credit."],
       ];

@@ -1,5 +1,6 @@
 "use server";
 
+import { niceName } from "@/lib/social";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
@@ -12,7 +13,7 @@ export type PayState = { error?: string };
 // and the webhook marks it "paid" once Stripe confirms the card was charged.
 export async function startPayment(_prev: PayState, form: FormData): Promise<PayState> {
   const slug = String(form.get("slug") ?? "");
-  const name = String(form.get("name") ?? "").trim().slice(0, 60);
+  const name = niceName(String(form.get("name") ?? "").trim().slice(0, 60));
   const note = String(form.get("note") ?? "").trim().slice(0, 280) || null;
   const amountCents = Math.round(Number(form.get("amount") ?? 0) * 100);
   const optionId = String(form.get("option") ?? "") || null;

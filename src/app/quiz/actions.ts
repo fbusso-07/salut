@@ -1,5 +1,7 @@
 "use server";
 
+import { CITIES, placeLabel } from "@/lib/catalog";
+
 import { createClient } from "@/lib/supabase/server";
 import { getOpenAI, OPENAI_MODEL } from "@/lib/openai";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -33,7 +35,9 @@ export async function recommend(_prev: QuizState, form: FormData): Promise<QuizS
   const name = String(form.get("name") ?? "").trim().slice(0, 40) || (occasionId === "birthday" ? "the birthday person" : "them");
   const loves = form.getAll("loves").map(String).slice(0, 6);
   const details = String(form.get("details") ?? "").trim().slice(0, 300);
-  const country = form.get("country") === "AR" ? "AR" : "US";
+  // Where they'll enjoy it: experiences must be in that area; pieces to keep ship countrywide.
+  const region = CITIES.find((c) => c.id === form.get("region")) ?? CITIES[0];
+  const country = region.country;
   const people = Math.min(Math.max(Number(form.get("people") ?? 10), 2), 100);
   const budget = BUDGETS[String(form.get("budget"))] ?? BUDGETS.mid;
 
@@ -44,9 +48,10 @@ export async function recommend(_prev: QuizState, form: FormData): Promise<QuizS
     .select("slug, kind, tier, title, description, includes, city, price_cents, guests, photo_url, occasions")
     .eq("active", true)
     .eq("country", country);
-  if (!items?.length) return { error: "No gifts available for that country yet." };
+  const nearby = (items ?? []).filter((i) => i.kind === "product" || region.cities.includes(i.city));
+  if (!nearby.length) return { error: "No gifts available there yet." };
 
-  const catalog = items.map((i) => ({
+  const catalog = nearby.map((i) => ({
     slug: i.slug,
     kind: i.kind,
     title: i.title,
@@ -123,14 +128,14 @@ export async function recommend(_prev: QuizState, form: FormData): Promise<QuizS
   }
 
   // 3. Safety check: keep only real catalog items, no duplicates
-  const bySlug = new Map(items.map((i) => [i.slug, i]));
+  const bySlug = new Map(nearby.map((i) => [i.slug, i]));
   const seen = new Set<string>();
   const picks: Pick[] = [];
   for (const p of parsed.picks ?? []) {
     const item = bySlug.get(p.slug);
     if (!item || seen.has(p.slug)) continue;
     seen.add(p.slug);
-    picks.push({ slug: item.slug, title: item.title, city: item.city, tier: item.tier as Tier, price_cents: item.price_cents, photo_url: item.photo_url, reason: p.reason });
+    picks.push({ slug: item.slug, title: item.title, city: item.kind === "product" ? placeLabel({ kind: item.kind, city: item.city, country }) : item.city, tier: item.tier as Tier, price_cents: item.price_cents, photo_url: item.photo_url, reason: p.reason });
   }
   if (picks.length === 0) return { error: "We couldn't find a good match. Try changing the answers." };
   return { picks, intro: parsed.intro };
