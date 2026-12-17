@@ -203,11 +203,11 @@ export default function QuizForm() {
 
         <div className="flex flex-col items-stretch gap-4 border-t border-line pt-8 sm:items-start">
           {last ? (
-            <button type="submit" disabled={pending} className={`btn-primary cursor-pointer border-0 disabled:cursor-wait disabled:opacity-70 ${focusRing}`}>
+            <button key="submit" type="submit" disabled={pending} className={`btn-primary cursor-pointer border-0 disabled:cursor-wait disabled:opacity-70 ${focusRing}`}>
               {pending ? "Finding the perfect gift…" : "Show me 3 ideas"}
             </button>
           ) : (
-            <button type="button" onClick={() => go(step + 1)} className={`btn-primary cursor-pointer border-0 ${focusRing}`}>
+            <button key="next" type="button" onClick={() => go(step + 1)} className={`btn-primary cursor-pointer border-0 ${focusRing}`}>
               {step === 0 ? "Next" : "Continue"}
             </button>
           )}
