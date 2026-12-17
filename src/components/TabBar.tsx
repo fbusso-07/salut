@@ -1,9 +1,9 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 // Phone-only bottom tab bar (hidden from lg up), like the big travel and shopping apps.
 // Must be rendered inside <Suspense> (usePathname). Hidden on the venue panel and the recipient's surprise page.
@@ -52,6 +52,9 @@ export function hidesTabBar(pathname: string) {
 
 export default function TabBar({ avatar, initial }: { avatar?: string | null; initial?: string | null }) {
   const pathname = usePathname() ?? "/";
+  // The tab you tap lights up at once, before the next page has loaded (only while still on this page).
+  const [tapped, setTapped] = useState<{ href: string; from: string } | null>(null);
+  const pendingHref = tapped && tapped.from === pathname ? tapped.href : null;
   if (hidesTabBar(pathname)) return null;
 
   const profileIcon = avatar ? (
@@ -86,18 +89,26 @@ export default function TabBar({ avatar, initial }: { avatar?: string | null; in
       >
         <ul className="m-0 grid h-16 list-none grid-cols-5 p-0">
           {tabs.map((t) => {
-            const active = t.match(pathname);
+            const active = pendingHref ? pendingHref === t.href : t.match(pathname);
             return (
               <li key={t.href} className="min-w-0">
                 <Link
                   href={t.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex h-full flex-col items-center justify-center gap-1 no-underline transition-colors ${
+                  onClick={() => setTapped({ href: t.href, from: pathname })}
+                  className={`tab-press flex h-full flex-col items-center justify-center gap-1 no-underline transition-colors ${
                     active ? "text-forest" : "text-muted hover:text-ink"
                   }`}
                 >
-                  <span className="flex h-6 items-center justify-center">{t.icon}</span>
-                  <span className={`truncate text-[10px] leading-none tracking-[0.04em] ${active ? "font-semibold" : "font-medium"}`}>{t.label}</span>
+                  <span
+                    className={`flex h-7 w-14 items-center justify-center rounded-full transition-[background-color,transform] duration-200 ${
+                      active ? "bg-forest/12" : "bg-transparent"
+                    }`}
+                  >
+                    {t.icon}
+                  </span>
+                  <span className={`truncate text-[10px] leading-none tracking-[0.04em] ${active ? "font-semibold text-ink" : "font-medium"}`}>{t.label}</span>
+                  <TabPending />
                 </Link>
               </li>
             );
@@ -106,4 +117,10 @@ export default function TabBar({ avatar, initial }: { avatar?: string | null; in
       </nav>
     </>
   );
+}
+
+// A tiny gold dot under the tab while its page is still loading.
+function TabPending() {
+  const { pending } = useLinkStatus();
+  return <span aria-hidden="true" className={`h-1 w-1 rounded-full bg-gold transition-opacity ${pending ? "animate-pulse opacity-100" : "opacity-0"}`} />;
 }

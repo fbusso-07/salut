@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense, ViewTransition } from "react";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import TabBar from "@/components/TabBar";
+import NavProgress from "@/components/NavProgress";
 import Toaster from "@/components/Toaster";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import { Analytics } from "@vercel/analytics/next";
@@ -52,6 +53,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${cormorant.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
         {/* Quiet crossfade between pages where the browser supports View Transitions */}
         <ViewTransition>{children}</ViewTransition>
         <Suspense fallback={null}>

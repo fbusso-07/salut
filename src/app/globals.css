@@ -300,3 +300,70 @@ html {
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
 }
+
+/* ------------------------------------------------------------------
+   Touch feedback: every tap shows it landed (phones have no hover)
+   ------------------------------------------------------------------ */
+@layer components {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Buttons, chips and pills sink a little while pressed */
+  button:not(:disabled),
+  .btn-primary,
+  .btn-outline,
+  .tab-press,
+  [role="tab"],
+  label:has(input[type="radio"]),
+  label:has(input[type="checkbox"]),
+  a.rounded-full {
+    transition-property: transform, background-color, border-color, color, opacity;
+    transition-duration: 160ms;
+  }
+  button:not(:disabled):active,
+  .btn-primary:active,
+  .btn-outline:active,
+  [role="tab"]:active,
+  label:has(input[type="radio"]):active,
+  label:has(input[type="checkbox"]):active,
+  a.rounded-full:active {
+    transform: scale(0.96);
+  }
+  .tab-press:active > span:first-child {
+    transform: scale(0.88);
+    background-color: color-mix(in srgb, var(--color-forest) 14%, transparent);
+  }
+  /* Other links (cards, rows) dim slightly while pressed */
+  a:not(.btn-primary):not(.btn-outline):not(.tab-press):not(.rounded-full):active {
+    opacity: 0.7;
+  }
+
+  /* Gold loading bar at the very top while the next page opens */
+  .nav-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: 2px;
+    background: var(--color-gold);
+    transform-origin: left;
+    transform: scaleX(0);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .nav-progress.is-loading {
+    opacity: 1;
+    animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+  }
+}
+@keyframes nav-progress {
+  0% { transform: scaleX(0); }
+  10% { transform: scaleX(0.35); }
+  100% { transform: scaleX(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active, .btn-primary:active, .btn-outline:active, a.rounded-full:active,
+  label:has(input[type="radio"]):active, label:has(input[type="checkbox"]):active, .tab-press:active > span:first-child {
+    transform: none;
+  }
+  .nav-progress.is-loading { animation: none; transform: scaleX(0.6); }
+}
