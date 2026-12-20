@@ -48,6 +48,16 @@ test("Group gift page: a friend chips in without an account and reaches Stripe's
   else await expect(page.frameLocator('iframe[src*="stripe.com"][src*="embedded"]').first().getByText(/\$5\.00/).first()).toBeVisible({ timeout: 20_000 });
 });
 
+test("Search suggests gifts, places and occasions while typing", async ({ page }) => {
+  await page.goto("/gifts");
+  await page.getByRole("combobox", { name: "Search gifts" }).fill("buenos");
+  const list = page.getByRole("listbox", { name: "Suggestions" });
+  await expect(list).toBeVisible();
+  await expect(list.getByRole("option").first()).toContainText("Buenos Aires");
+  await list.getByRole("option").first().click();
+  await expect(page).toHaveURL(/\/cities\/buenos-aires/);
+});
+
 test("Moments, How it works and For venues load", async ({ page }) => {
   for (const path of ["/moments", "/how-it-works", "/venues"]) {
     const res = await page.goto(path);
