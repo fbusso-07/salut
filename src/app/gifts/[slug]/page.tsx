@@ -157,11 +157,12 @@ async function Detail({ params }: { params: PageProps<"/gifts/[slug]">["params"]
             <li className="flex items-start gap-3 border-b border-line py-4">
               <span className="mt-px text-forest"><SealIcon /></span>
               <span>
-                <span className="font-medium">{verified ? "Verified venue" : isExperience ? "Booked by Salut" : "From a trusted house"}</span>
+                <Link href="/standard" className="font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+                  Meets the Salut Standard
+                </Link>
                 <span className="block text-muted">
-                  {item.venues
-                    ? `${item.venues.name}${verified ? ", checked and approved by Salut." : ", a Salut partner."}`
-                    : "Selected, booked and followed up by our team."}
+                  {isExperience ? "Private, all-inclusive, reviewed before it's listed." : "Made to last, nothing generic, delivered to their door."}
+                  {item.venues && verified ? ` ${item.venues.name} is verified by Salut.` : ""}
                 </span>
               </span>
             </li>

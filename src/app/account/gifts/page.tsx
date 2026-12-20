@@ -76,6 +76,7 @@ async function List() {
     .from("group_gifts")
     .select("id, slug, recipient_name, occasion, deadline, goal_cents, expected_people, status, gift_options(position, catalog_items(title, photo_url)), vouchers(status, surprise_sent_at, claimed_at)")
     .eq("organizer_id", user.id)
+    .neq("slug", "robot-test") // the purchase robot's test gift stays out of My gifts
     .order("created_at", { ascending: false });
   const gifts = (data ?? []) as unknown as GiftRow[];
 

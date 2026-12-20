@@ -27,6 +27,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { href: "/how-it-works", label: "How it works" },
       { href: "/how-it-works#guarantee", label: "Salut Guarantee" },
+      { href: "/standard", label: "The Salut Standard" },
       { href: "/quiz", label: "Concierge" },
       { href: "/redeem", label: "Got a Salut gift?" },
     ],

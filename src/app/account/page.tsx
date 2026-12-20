@@ -41,7 +41,7 @@ async function MyProfile() {
 
   const [{ data }, { count: active }, stats, chipped, wishlist, moments, perks] = await Promise.all([
     supabase.from("profiles").select("full_name, avatar_url, handle, bio, city, birth_month, birth_day, profile_public").eq("id", user.id).maybeSingle(),
-    supabase.from("group_gifts").select("id", { count: "exact", head: true }).eq("organizer_id", user.id).eq("status", "collecting"),
+    supabase.from("group_gifts").select("id", { count: "exact", head: true }).eq("organizer_id", user.id).eq("status", "collecting").neq("slug", "robot-test"),
     getProfileStats(user.id),
     giftsChippedIn(user.email),
     getWishlist(user.id),

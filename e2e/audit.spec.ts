@@ -8,7 +8,7 @@ const STATIC = [
   "/", "/gifts", "/gifts?kind=experience", "/gifts?type=keep", "/gifts?city=buenos-aires&price=u75", "/gifts?q=wine",
   "/occasions", "/occasions/birthday", "/occasions/wedding", "/occasions/anniversary", "/occasions/farewell", "/occasions/baby", "/occasions/thanks", "/occasions/team",
   "/cities/new-york", "/cities/buenos-aires", "/cities/mendoza",
-  "/teams", "/how-it-works", "/venues", "/venues/apply", "/quiz", "/redeem", "/contact", "/moments", "/privacy", "/terms",
+  "/teams", "/how-it-works", "/standard", "/venues", "/venues/apply", "/quiz", "/redeem", "/contact", "/moments", "/privacy", "/terms",
 ];
 
 async function giftSlugs(page: Page) {
