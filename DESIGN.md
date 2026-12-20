@@ -23,20 +23,25 @@ When friends want to give someone something special, like a spa day, a chef's ta
 |---|---|---|
 | **Organizer** (the friend who starts the gift) | Pick something special, share one link, stop chasing people | Nothing |
 | **Contributors** (the friends) | Chip in quickly from their phone, without creating an account | Their part of the gift |
-| **Recipient** (the birthday person) | A real experience on a date that works for them, with the option to change it | Nothing |
+| **Recipient** (the person being celebrated) | A real experience on a date that works for them, with the option to change it | Nothing |
 | **Venues** (spas, restaurants, wineries, experiences) | New groups of customers with prepaid bookings | A commission per gift sold |
 
 Market: people 22–45 in the US and Argentina who celebrate birthdays, weddings, farewells and team milestones in groups. Salut is **accessible luxury**: a US$300 spa day is only about US$30 each when 10 friends chip in. As a reference, Bigbox sold about 320,000 experiences a year in Argentina, all to single payers.
 
 ## 3. What Salut does
 
+**What makes it different.** Group-collection apps collect money but buy nothing; experience companies sell the gift but only to one payer. Salut joins both: friends pool money for **one concrete luxury experience with a real date**, vote while they pay, and the money is protected by the **Salut Guarantee** (automatic refund if the gift doesn't happen). I didn't find another product that combines all of this.
+
+**Only luxury: the Salut Standard.** Every gift passes the same rules before it's listed (page `/standard`): experiences are private, all-inclusive, reviewed before listing and the recipient picks the date; pieces to keep are handmade or from a named house and delivered to the door. No gift cards, crowded tours or mass-market products. Luxury in quality, accessible because friends give it together. The catalog has 43 gifts in New York, Buenos Aires and Mendoza, 11 of them in the top level, Prestige.
+
 **For the organizer**
-1. Choose a gift from the catalog (four levels: Brut, Réserve, Grand Cru, Prestige), or ask the **AI Concierge**.
+1. Choose a gift from the catalog (four levels: Brut, Réserve, Grand Cru, Prestige), search it (suggestions appear while typing), filter it (city, type, occasion, price per person, people), or ask the **AI Concierge**.
 2. Pick how many people will enjoy it (the price adjusts per person) and up to two alternatives for friends to vote on.
-3. Share one link on WhatsApp. Salut sends the reminders.
+3. Set a deadline (60 days at most, so friends' money isn't held for long) and share one link on WhatsApp. Salut sends the reminders.
+4. Don't know the recipient's email? Choose "I'll give it to them": Salut makes a printable card with a QR code, the recipient types their own email, and the organizer confirms it before the gift unlocks.
 
 **For friends who chip in**
-- Open the link, see the gift and the progress bar, choose an amount (suggested, or any amount from half of it), vote, and pay with Stripe. **No account needed.**
+- Open the link, see the gift and the progress bar, choose an amount (suggested, or any amount from half of it), vote, and pay with Stripe without leaving the page (Stripe's secure form opens inside the gift page). **No account needed.**
 
 **When the goal is reached**
 - Salut issues a voucher with the winning option. Any extra money becomes credit at the same venue.
@@ -62,17 +67,18 @@ The **Concierge** quiz asks about the person (who they are to you, what they lov
 | Requirement | How |
 |---|---|
 | Next.js | Next.js 16, App Router, server actions, route handlers |
-| Supabase database | Postgres with 24 migrations; Row Level Security on every table |
+| Supabase database | Postgres with 42 migrations; Row Level Security on every table |
 | Supabase Storage | Venue photos, recipient photos, Moments photos |
 | Google OAuth | Supabase Auth with Google (organizers, venues, profiles) |
-| Stripe (test mode) | Stripe Checkout for contributions and upgrades; signed webhook closes the gift |
+| Stripe (test mode) | Embedded Stripe Checkout for contributions, Checkout for upgrades, automatic refunds (Salut Guarantee); a signed webhook closes the gift |
 | OpenAI | AI Concierge with structured output limited to the real catalog |
 | Vercel | Auto-deploy from GitHub, daily Cron job, Web Analytics |
 | GitHub | Repository with CI |
 
 **Quality and security, the way larger companies work, using only free tools:**
 - **Security:** prices are always recalculated on the server; Stripe webhooks are signature-checked; secret keys live only in Vercel; the recipient's email is hidden from the public API; claim codes and cookies are stored only as hashes.
-- **Tests:** 27 automatic unit tests (money rules, levels, birthdays), 13 database security checks, and a Playwright robot that walks the live site on desktop and phone every day and never pays.
+- **Tests:** 32 automatic unit tests (money rules, filters, levels, birthdays, occasion texts), 13 database security checks, and a Playwright robot that every day opens all 71 public pages on desktop and phone (errors, broken images, broken links, layout) and walks the key flows up to Stripe's payment form, without paying.
+- **Speed and accessibility (Lighthouse, mobile):** performance 90–99, accessibility 100, best practices 100.
 - **CI:** GitHub Actions runs type checks, lint, tests and a production build on every push.
 - **Monitoring:** every server error is saved (with secret links masked) and emailed at most once an hour.
 - **Feature agents:** each part of the app has its own AI agent with its own rules (`.claude/agents/`: design, catalog, payments, surprise, venue, concierge, social).
@@ -84,7 +90,7 @@ The **Concierge** quiz asks about the person (who they are to you, what they lov
 3. **Salut Pro for venues** (from month 3): US$49 a month in the US, US$29 in Argentina, for featured placement, demand insights from the AI and member-perk campaigns. The basic tools stay free forever, so venues keep using the panel.
 4. **Extra value with no extra cost to Salut:** member perks are paid by venues, and leftover credit brings customers back to the same venue.
 
-**Why it can grow without paid ads:** every gift reaches 10 or more people who see the product working ("el lazo"). Wishlists and birthday reminders turn contributors into future organizers. In my 6-month simulation (Monte Carlo, no salaries), Salut was profitable in 100% of runs, with a median of about US$16,000 in Argentina and US$27,000 in the US. These results are based on my own assumptions.
+**Why it can grow without paid ads:** every gift reaches 10 or more people who see the product working ("el lazo"). Wishlists and birthday reminders turn contributors into future organizers. I re-ran my 6-month simulation (Monte Carlo, 1,000 runs, no salaries) with the real app: the real catalog prices, Stripe fees and real fixed costs. Salut was profitable in 100% of runs, with a median of about **US$16,500 in the US** (US$9,700–24,500) and **US$6,300 in Argentina** (US$3,600–9,600). Argentina is lower because prices there are lower. These results depend on my own assumptions.
 
 ## 6. Future plans
 
@@ -92,7 +98,8 @@ The **Concierge** quiz asks about the person (who they are to you, what they lov
 2. **Salut for Companies.** HR teams pay for team gifts, farewells and work anniversaries with one invoice. Bigger tickets, and recurring.
 3. **Mobile app** with push notifications for reminders and "your gift is funded", plus Apple and Google Pay.
 4. **Spanish version and more cities** (Spanish for Argentina first, then Mexico, Spain and Miami).
-5. **Running it as a real business:** own email domain (maisonsalut.com), legal terms reviewed by a lawyer, a separate staging database, and real verified venues. These cost money, so they were left out of the class project.
+5. **Real social proof:** photos of real people enjoying each gift and verified reviews (the review system is built: only people who lived the gift can write one), which need real customers.
+6. **Running it as a real business:** own email domain (maisonsalut.com), legal terms reviewed by a lawyer, a separate staging database, and real verified venues. These cost money, so they were left out of the class project.
 
 ## 7. Known limits of this version
 
