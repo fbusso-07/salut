@@ -98,7 +98,7 @@ export default function SearchBox({ defaultValue = "", autoFocus = false, index 
                 {s.photo ? (
                   // Small thumbnail through Next's image optimizer (same small file for every photo host)
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/_next/image?url=${encodeURIComponent(s.photo)}&w=96&q=70`} alt="" className="h-10 w-10 shrink-0 rounded-[8px] object-cover" />
+                  <img src={`/_next/image?url=${encodeURIComponent(s.photo)}&w=96&q=75`} alt="" className="h-10 w-10 shrink-0 rounded-[8px] object-cover" />
                 ) : (
                   <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] bg-sand font-serif text-[18px] text-gold">{s.label[0]}</span>
                 )}
