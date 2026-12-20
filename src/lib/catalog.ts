@@ -132,7 +132,7 @@ export const OCCASIONS: Occasion[] = [
 export type CityGroup = { id: string; label: string; cities: string[]; country: Country; text: string };
 export const CITIES: CityGroup[] = [
   { id: "new-york", label: "New York", cities: ["New York", "Hudson Valley"], country: "US", text: "Omakase counters, jazz suppers, sunset sails on the Hudson and sunrise balloon flights." },
-  { id: "buenos-aires", label: "Buenos Aires", cities: ["Buenos Aires", "Buenos Aires province"], country: "AR", text: "Tango and milongas, asado classes, closed-door dinners and a day on the Tigre Delta." },
+  { id: "buenos-aires", label: "Buenos Aires", cities: ["Buenos Aires", "Buenos Aires province"], country: "AR", text: "Private tango nights, asado with a master parrillero, closed-door dinners and a day on the Tigre Delta." },
   { id: "mendoza", label: "Mendoza", cities: ["Mendoza"], country: "AR", text: "Winery days, fire cooking among the vines and horseback rides into the Andes." },
 ];
 
