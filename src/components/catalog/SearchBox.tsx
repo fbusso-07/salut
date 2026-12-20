@@ -90,6 +90,7 @@ export default function SearchBox({ defaultValue = "", autoFocus = false, index 
               <button
                 type="button"
                 tabIndex={-1}
+                onMouseDown={(e) => e.preventDefault()} // keep focus in the box (Safari), so the list stays open for the click
                 onMouseEnter={() => setActive(i)}
                 onClick={() => go(s)}
                 className={`flex w-full cursor-pointer items-center gap-3 rounded-[12px] border-0 px-3 py-2.5 text-left ${i === active ? "bg-sand" : "bg-transparent"}`}
