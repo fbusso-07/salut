@@ -61,7 +61,7 @@ npm run dev
 ```
 
 Environment variables (set in Vercel, never committed):
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY`, `RESEND_API_KEY` (emails), `CRON_SECRET` (daily job) (optional `OPENAI_MODEL`, `NEXT_PUBLIC_SITE_URL`, `EMAIL_FROM`).
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY`, `RESEND_API_KEY` (emails), `CRON_SECRET` (daily job), `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (pk_test_..., opens the Stripe form inside the gift page) (optional `OPENAI_MODEL`, `NEXT_PUBLIC_SITE_URL`, `EMAIL_FROM`).
 The public Supabase URL and publishable key are in `src/lib/config.ts`.
 
 ## Tests
