@@ -3,6 +3,10 @@
 import { useActionState, useState } from "react";
 import { startPayment, type PayState } from "./actions";
 import { formatUSD } from "@/lib/catalog";
+import dynamic from "next/dynamic";
+
+// Stripe's in-page card form: its code loads only after a friend taps Pay
+const EmbeddedPay = dynamic(() => import("./EmbeddedPay"), { ssr: false });
 
 type Option = { id: string; title: string; photo?: string | null; city?: string; votes?: number };
 
@@ -31,9 +35,13 @@ export default function PayForm({ slug, chips, minCents, options, notePlaceholde
   const [otherText, setOtherText] = useState("");
   const [option, setOption] = useState(options.length > 1 ? "" : options[0]?.id ?? "");
   const voting = options.length > 1;
+  const [closed, setClosed] = useState<string | null>(null); // "Change amount" closes Stripe's form
+  const paying = Boolean(state.clientSecret && state.clientSecret !== closed);
 
   return (
-    <form action={action} className="flex flex-col gap-7">
+    <>
+    {paying && <EmbeddedPay clientSecret={state.clientSecret!} onBack={() => setClosed(state.clientSecret!)} />}
+    <form action={action} className={`flex flex-col gap-7 ${paying ? "hidden" : ""}`}>
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="amount" value={amount} />
       {voting && <input type="hidden" name="option" value={option} />}
@@ -155,5 +163,6 @@ export default function PayForm({ slug, chips, minCents, options, notePlaceholde
       </button>
       {voting && !option && <p className="-mt-4 text-center text-xs text-muted">Pick your favorite above to continue.</p>}
     </form>
+    </>
   );
 }

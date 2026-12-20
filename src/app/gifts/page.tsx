@@ -6,6 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import SearchBox from "@/components/catalog/SearchBox";
 import RecentlyViewed from "@/components/catalog/RecentlyViewed";
 import Catalog, { parseFilters } from "./Catalog";
+import { getSearchIndex } from "@/lib/publicCatalog";
 
 // Catalog page: every experience and premium gift, read live from the Supabase database.
 // Browse by occasion, type, city and level, or search. Unfiltered it shows Airbnb-style rows by city.
@@ -53,10 +54,11 @@ export default function GiftsPage(props: PageProps<"/gifts">) {
 async function Live({ searchParams }: { searchParams: PageProps<"/gifts">["searchParams"] }) {
   const sp = await searchParams;
   const filters = parseFilters(sp);
+  const index = await getSearchIndex();
   return (
     <div className="flex flex-col gap-6">
       <div id="search">
-        <SearchBox defaultValue={filters.q} autoFocus={sp.focus === "search"} />
+        <SearchBox defaultValue={filters.q} autoFocus={sp.focus === "search"} index={index} />
       </div>
       <RecentlyViewed className="pt-2" />
       <div>

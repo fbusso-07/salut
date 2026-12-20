@@ -41,9 +41,11 @@ test("Group gift page: a friend chips in without an account and reaches Stripe's
   await page.getByLabel("Your amount in US dollars").fill("5");
   await page.locator("input[name=name]").filter({ visible: true }).first().fill("Salut Robot");
   await page.getByRole("button", { name: /^Pay US\$5/ }).filter({ visible: true }).first().click();
-  // Stripe's own page, with the right amount. The robot never pays: Stripe protects real checkouts from bots.
-  await page.waitForURL(/checkout\.stripe\.com/, { timeout: 30_000 });
-  await expect(page.getByText(/\$5\.00/).first()).toBeVisible({ timeout: 20_000 });
+  // Stripe's secure form: inside the gift page (embedded) or on Stripe's own page. The robot never pays.
+  const inPage = page.locator('iframe[src*="stripe.com"][src*="embedded"]').first();
+  await Promise.race([page.waitForURL(/checkout\.stripe\.com/, { timeout: 30_000 }).catch(() => {}), inPage.waitFor({ timeout: 30_000 }).catch(() => {})]);
+  if (page.url().includes("checkout.stripe.com")) await expect(page.getByText(/\$5\.00/).first()).toBeVisible({ timeout: 20_000 });
+  else await expect(page.frameLocator('iframe[src*="stripe.com"][src*="embedded"]').first().getByText(/\$5\.00/).first()).toBeVisible({ timeout: 20_000 });
 });
 
 test("Moments, How it works and For venues load", async ({ page }) => {

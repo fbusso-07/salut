@@ -7,7 +7,7 @@ import { getStripe } from "@/lib/stripe";
 import { minContributionCents, siteUrl } from "@/lib/gifts";
 import { emailLayout, sendEmail } from "@/lib/email";
 
-export type PayState = { error?: string };
+export type PayState = { error?: string; clientSecret?: string };
 
 // A friend chips in: we save a "pending" contribution, open Stripe Checkout,
 // and the webhook marks it "paid" once Stripe confirms the card was charged.
@@ -72,15 +72,18 @@ export async function startPayment(_prev: PayState, form: FormData): Promise<Pay
     line_items.push({ quantity: 1, price_data: { currency: "usd", unit_amount: tipCents, product_data: { name: "Tip for Salut", description: "Thank you for supporting Salut" } } });
   }
 
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    line_items,
-    metadata: { contribution_id: contribution.id, gift_id: gift.id },
-    success_url: `${origin}/g/${gift.slug}?paid=${contribution.id}`,
-    cancel_url: `${origin}/g/${gift.slug}`,
-  });
+  const back = `${origin}/g/${gift.slug}?paid=${contribution.id}`;
+  // With the publishable key set, Stripe's form opens INSIDE the gift page (embedded Checkout), like the big apps.
+  // Without it, the friend goes to Stripe's own page and comes back (same webhook either way).
+  const embedded = Boolean(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+  const session = await stripe.checkout.sessions.create(
+    embedded
+      ? { mode: "payment", ui_mode: "embedded_page", line_items, metadata: { contribution_id: contribution.id, gift_id: gift.id }, return_url: back }
+      : { mode: "payment", line_items, metadata: { contribution_id: contribution.id, gift_id: gift.id }, success_url: back, cancel_url: `${origin}/g/${gift.slug}` },
+  );
 
   await db.from("contributions").update({ stripe_session_id: session.id }).eq("id", contribution.id);
+  if (embedded && session.client_secret) return { clientSecret: session.client_secret };
   redirect(session.url!);
 }
 
