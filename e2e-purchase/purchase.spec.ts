@@ -31,6 +31,12 @@ test("a friend pays with a card and the gift page shows it", async ({ page }) =>
   // 2. Stripe Checkout (Stripe's own page) with the test card
   await page.waitForURL(/checkout\.stripe\.com/, { timeout: 30_000 });
   console.log("AUDIT reached Stripe Checkout");
+  await page.waitForLoadState("networkidle").catch(() => {});
+  if (!(await page.locator("#cardNumber").isVisible().catch(() => false))) {
+    // Stripe changes its page now and then: print what it shows so the robot can be updated
+    console.log("AUDIT frames: " + page.frames().map((f) => f.url().slice(0, 80)).join(" | "));
+    console.log((await page.locator("body").ariaSnapshot()).split("\n").slice(0, 80).map((l) => "AUDIT " + l).join("\n"));
+  }
   const email = page.locator("#email");
   if (await email.isVisible().catch(() => false)) await email.fill("robot@example.com");
   const cardTab = page.locator('[data-testid="card-accordion-item-button"]');
