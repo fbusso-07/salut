@@ -1,6 +1,6 @@
--- A permanent TEST group gift used only by the "Purchase robot" workflow (manual run).
--- The robot chips in US$5 with Stripe's test card, so the real payment path is checked end to end.
--- Goal US$1,000 (about 200 robot runs) so it doesn't fill; deadline far away so the guarantee cron never refunds it.
+-- A permanent TEST group gift used by the E2E robot (e2e/site.spec.ts, E2E_OPEN_GIFT).
+-- The robot fills the pay form for US$5 and stops at Stripe's page (never pays).
+-- Goal US$1,000 and deadline 2099 so it stays open and the guarantee cron never touches it.
 insert into public.group_gifts (slug, organizer_id, recipient_name, occasion, deadline, goal_cents, expected_people, status)
 select 'robot-test', p.id, 'Salut Robot (test)', 'just because', '2099-12-31', 100000, 100, 'collecting'
 from public.profiles p where p.id = 'f407f0c5-fc83-4d80-9ec8-0c3975cc7c5c'

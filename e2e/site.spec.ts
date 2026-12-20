@@ -31,11 +31,19 @@ test("Catalog → gift detail → start a group gift asks to sign in", async ({ 
   await expect(page.getByRole("link", { name: /Start a group gift/ }).filter({ visible: true }).first()).toBeVisible();
 });
 
-test("Group gift page: friends can chip in without an account (stops at Stripe)", async ({ page }) => {
-  const slug = process.env.E2E_OPEN_GIFT; // an open gift; skipped when none is configured
-  test.skip(!slug, "Set E2E_OPEN_GIFT to an open gift's slug to test the pay flow");
+test("Group gift page: a friend chips in without an account and reaches Stripe's secure page", async ({ page }, info) => {
+  // E2E_OPEN_GIFT = the robot's test gift (/g/robot-test). Desktop only, so each run adds one unpaid try.
+  const slug = process.env.E2E_OPEN_GIFT;
+  test.skip(!slug || info.project.name !== "desktop", "Runs on desktop when E2E_OPEN_GIFT is set");
   await page.goto(`/g/${slug}`);
   await expect(page.getByRole("progressbar", { name: "Money raised" })).toBeVisible();
+  await page.getByRole("button", { name: "Other amount" }).filter({ visible: true }).first().click();
+  await page.getByLabel("Your amount in US dollars").fill("5");
+  await page.locator("input[name=name]").filter({ visible: true }).first().fill("Salut Robot");
+  await page.getByRole("button", { name: /^Pay US\$5/ }).filter({ visible: true }).first().click();
+  // Stripe's own page, with the right amount. The robot never pays: Stripe protects real checkouts from bots.
+  await page.waitForURL(/checkout\.stripe\.com/, { timeout: 30_000 });
+  await expect(page.getByText(/\$5\.00/).first()).toBeVisible({ timeout: 20_000 });
 });
 
 test("Moments, How it works and For venues load", async ({ page }) => {
