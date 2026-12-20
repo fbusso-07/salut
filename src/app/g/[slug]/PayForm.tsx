@@ -24,7 +24,7 @@ function Step({ n, children }: { n?: string; children: React.ReactNode }) {
 }
 
 // One form, one tap: amount + (vote) + name -> Stripe Checkout
-export default function PayForm({ slug, chips, minCents, options }: { slug: string; chips: number[]; minCents: number; options: Option[] }) {
+export default function PayForm({ slug, chips, minCents, options, notePlaceholder }: { slug: string; chips: number[]; minCents: number; options: Option[]; notePlaceholder: string }) {
   const [state, action, pending] = useActionState<PayState, FormData>(startPayment, {});
   const [amount, setAmount] = useState(chips[0] / 100);
   const [other, setOther] = useState(false);
@@ -130,7 +130,7 @@ export default function PayForm({ slug, chips, minCents, options }: { slug: stri
           <span>
             A message for the card <span className="font-normal text-muted">(optional)</span>
           </span>
-          <textarea name="note" maxLength={280} rows={3} placeholder="Happy birthday! See you there." className={`${inputCls} resize-none`} />
+          <textarea name="note" maxLength={280} rows={3} placeholder={notePlaceholder} className={`${inputCls} resize-none`} />
         </label>
         <label className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-line pt-4 text-sm text-muted">
           <input type="checkbox" name="tip" className="h-5 w-5 shrink-0 cursor-pointer accent-forest" />

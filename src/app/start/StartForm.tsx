@@ -37,12 +37,16 @@ export default function StartForm({
   main,
   alternatives,
   defaultDeadline,
+  today,
+  maxDeadline,
   defaultPeople = 10,
   defaultOccasion = "Birthday",
 }: {
   main: Option;
   alternatives: Option[];
   defaultDeadline: string;
+  today: string;
+  maxDeadline: string;
   defaultPeople?: number;
   defaultOccasion?: string;
 }) {
@@ -243,8 +247,8 @@ export default function StartForm({
             </div>
             <label className={labelCls}>
               Collect until
-              <input name="deadline" type="date" required defaultValue={defaultDeadline} className={inputCls} />
-              <span className={helpCls}>Salut sends the reminders, not you.</span>
+              <input name="deadline" type="date" required min={today} max={maxDeadline} defaultValue={defaultDeadline} className={inputCls} />
+              <span className={helpCls}>Up to 60 days. Salut sends the reminders, not you.</span>
             </label>
           </div>
         </Section>
@@ -297,7 +301,7 @@ export default function StartForm({
               </label>
               <label className={labelCls}>
                 Send it on <span className="font-normal text-muted">(optional)</span>
-                <input name="reveal_on" type="date" className={inputCls} />
+                <input name="reveal_on" type="date" min={today} className={inputCls} />
                 <span className={helpCls}>Leave empty to send it as soon as the gift is complete.</span>
               </label>
             </div>

@@ -1,3 +1,4 @@
+import { MAX_COLLECT_DAYS } from "@/lib/gifts";
 import Link from "next/link";
 import { Suspense } from "react";
 import Loading from "@/components/Loading";
@@ -38,10 +39,10 @@ function Gate({ eyebrow, title, text, children }: { eyebrow: string; title: stri
   );
 }
 
-// Default deadline: two weeks from today
-function twoWeeksFromToday() {
+// Dates for the form: today, the default deadline (two weeks) and the latest one allowed (MAX_COLLECT_DAYS)
+function daysFromToday(n: number) {
   const d = new Date();
-  d.setDate(d.getDate() + 14);
+  d.setDate(d.getDate() + n);
   return d.toISOString().slice(0, 10);
 }
 
@@ -116,7 +117,7 @@ async function Start({ searchParams }: { searchParams: PageProps<"/start">["sear
     .neq("id", main.id)
     .order("price_cents");
 
-  const deadline = twoWeeksFromToday();
+  const deadline = daysFromToday(14);
 
   return (
     <div className="flex flex-col gap-12 md:gap-16">
@@ -131,6 +132,8 @@ async function Start({ searchParams }: { searchParams: PageProps<"/start">["sear
         main={main}
         alternatives={(alts ?? []) as Row[]}
         defaultDeadline={deadline}
+        today={daysFromToday(0)}
+        maxDeadline={daysFromToday(MAX_COLLECT_DAYS)}
         defaultPeople={friendsParam(sp.friends) ?? suggestedFriends(main.price_cents)}
         defaultOccasion={OCCASION_LABEL[typeof sp.occasion === "string" ? sp.occasion : ""] ?? "Birthday"}
       />

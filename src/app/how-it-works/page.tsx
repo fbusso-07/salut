@@ -12,19 +12,19 @@ export const metadata: Metadata = {
 const steps = [
   { n: "01", title: "Pick the gift", text: "A real experience with a real date, or a premium piece to keep. Not sure? Our concierge suggests the one that fits the group." },
   { n: "02", title: "Share one link", text: "Friends open it, pay their part and vote for their favorite option. No account, no app, no chasing anyone for money." },
-  { n: "03", title: "Salut sends the surprise", text: "The birthday person gets a beautiful gift page and a code by email. Only they can claim it." },
+  { n: "03", title: "Salut sends the surprise", text: "The person you're celebrating gets a beautiful gift page and a code by email. Only they can claim it." },
   { n: "04", title: "Book and enjoy", text: "For an experience, they pick a date and get a PDF ticket to show at the door with their ID. A piece to keep is delivered to them." },
 ];
 
 const guarantee = [
   { title: "Money back if it doesn't happen", text: "If the group doesn't reach the goal or the venue can't honor the gift, everyone is refunded in full." },
-  { title: "Amounts stay private", text: "Each friend's contribution is visible only to the organizer. The birthday person sees the gift, never the numbers." },
-  { title: "Nothing is wasted", text: "If the group gives more than the gift costs, the extra becomes credit at the same venue, for the birthday person to enjoy." },
+  { title: "Amounts stay private", text: "Each friend's contribution is visible only to the organizer. The person you're celebrating sees the gift, never the numbers." },
+  { title: "Nothing is wasted", text: "If the group gives more than the gift costs, the extra becomes credit at the same venue, for the person you're celebrating to enjoy." },
 ];
 
 const safety = [
   { title: "A secret link", text: "Each group gift has its own private link. Only people the organizer shares it with can see it." },
-  { title: "A code by email", text: "The birthday person claims the gift with a code sent to their own inbox, so no one else can take it." },
+  { title: "A code by email", text: "The person you're celebrating claims the gift with a code sent to their own inbox, so no one else can take it." },
   { title: "A one-time code at the venue", text: "The ticket carries a single-use code the venue checks at the door, along with an ID." },
 ];
 
@@ -32,9 +32,9 @@ const faq = [
   { q: "Do my friends need an account to chip in?", a: "No. They open the link, choose how much to give, pay by card, Apple Pay or Google Pay, and leave a message. That's all." },
   { q: "How much does each person pay?", a: "Whatever they choose. The page shows a suggested amount per person, but every contribution counts towards the goal." },
   { q: "What happens if we don't reach the goal?", a: "The Salut Guarantee applies: if the gift doesn't happen, everyone gets their money back." },
-  { q: "Can the birthday person see how much I gave?", a: "No. Amounts are private. Only the organizer sees who gave what; the birthday person sees the gift and your messages." },
-  { q: "How does the birthday person receive the gift?", a: "We email them a code and a link to their gift page. Once they claim it, they book a date and receive a PDF ticket." },
-  { q: "What if we raise more than the gift costs?", a: "The extra becomes credit at the same venue, so the birthday person can add something special on the day." },
+  { q: "Can the person we're celebrating see how much I gave?", a: "No. Amounts are private. Only the organizer sees who gave what; the person you're celebrating sees the gift and your messages." },
+  { q: "How does the person we're celebrating receive the gift?", a: "We email them a code and a link to their gift page. Once they claim it, they book a date and receive a PDF ticket." },
+  { q: "What if we raise more than the gift costs?", a: "The extra becomes credit at the same venue, so the person you're celebrating can add something special on the day." },
   { q: "Can we choose between several options?", a: "Yes. The organizer can add a few options and friends vote for their favorite while they chip in." },
   { q: "Which currency do you use?", a: "All prices are in US dollars. Payments are handled securely by Stripe." },
 ];

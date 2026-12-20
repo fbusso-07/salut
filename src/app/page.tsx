@@ -203,7 +203,7 @@ export default function Home() {
             <div className="label-caps text-gold-light">How it works</div>
             <h2 className="m-0 font-serif text-[40px] leading-[1.05] font-medium md:text-[58px]">Three taps. Nobody chases anybody.</h2>
             <p className="m-0 text-[16px] leading-relaxed text-ivory/80">
-              The organizer picks, friends pay from one link, the birthday person opens a page made for them.
+              The organizer picks, friends pay from one link, the person you&apos;re celebrating opens a page made for them.
             </p>
           </div>
           <ol className="m-0 grid list-none grid-cols-1 gap-14 p-0 md:grid-cols-3 md:gap-8">
@@ -259,7 +259,7 @@ export default function Home() {
               <div className="flex flex-col gap-2 text-center">
                 <span className="font-serif text-[28px] leading-none text-gold-light">III</span>
                 <span className="font-serif text-[26px] leading-[1.1]">They pick the date. Salut!</span>
-                <span className="text-[15px] leading-relaxed text-ivory/75">The birthday person opens a surprise page, picks the date and gets the ticket.</span>
+                <span className="text-[15px] leading-relaxed text-ivory/75">The person you&apos;re celebrating opens a surprise page, picks the date and gets the ticket.</span>
               </div>
             </li>
           </ol>
@@ -344,7 +344,7 @@ export default function Home() {
               Not a gift card. <em className="text-forest">A reveal.</em>
             </h2>
             <p className="m-0 max-w-[480px] text-[17px] leading-relaxed text-muted">
-              On the day, the birthday person gets a page made for them: their photo, every friend&apos;s name and note, and a button to pick the date.
+              On the day, the person you&apos;re celebrating gets a page made for them: their photo, every friend&apos;s name and note, and a button to pick the date.
               What each friend gave stays private, always.
             </p>
             <div className="pt-2">

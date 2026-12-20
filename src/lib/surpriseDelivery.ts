@@ -1,4 +1,5 @@
 import "server-only";
+import { occasionPhrase } from "@/lib/occasionText";
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { emailLayout, sendEmail } from "@/lib/email";
 import { siteUrl, whatsappShareUrl } from "@/lib/gifts";
@@ -38,7 +39,7 @@ export async function onGiftFunded(db: Admin, giftId: string) {
 export async function deliverDueSurprises(db: Admin, onlyGiftId?: string) {
   let q = db
     .from("vouchers")
-    .select("id, reveal_token, gift_id, group_gifts!inner(slug, organizer_id, recipient_name, recipient_email, reveal_on, occasion)")
+    .select("id, reveal_token, gift_id, catalog_items(kind), group_gifts!inner(slug, organizer_id, recipient_name, recipient_email, reveal_on, occasion)")
     .is("surprise_sent_at", null)
     .not("group_gifts.recipient_email", "is", null);
   if (onlyGiftId) q = q.eq("gift_id", onlyGiftId);
@@ -50,7 +51,12 @@ export async function deliverDueSurprises(db: Admin, onlyGiftId?: string) {
     const r = await sendEmail(
       g.recipient_email,
       `${g.recipient_name}, your friends have a surprise for you 🥂`,
-      emailLayout(`${g.recipient_name}, you have a surprise`, [`Your friends got together to give you something special${g.occasion ? ` for your ${g.occasion.toLowerCase()}` : ""}.`, "Open it to see what it is, who it's from, and to choose your date."], { label: "Open my surprise", url: `${siteUrl()}/surprise/${v.reveal_token}` }),
+      emailLayout(`${g.recipient_name}, you have a surprise`, [
+        `Your friends got together to give you something special${occasionPhrase(g.occasion)}.`,
+        (v.catalog_items as unknown as { kind: string } | null)?.kind === "product"
+          ? "Open it to see what it is, who it's from, and what's on its way to you."
+          : "Open it to see what it is, who it's from, and to choose your date.",
+      ], { label: "Open my surprise", url: `${siteUrl()}/surprise/${v.reveal_token}` }),
     );
     if (r.ok) {
       await db.from("vouchers").update({ surprise_sent_at: new Date().toISOString() }).eq("id", v.id);

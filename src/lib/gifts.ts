@@ -1,3 +1,6 @@
+// Friends' money is collected for at most this many days (the Salut Guarantee refunds after the deadline)
+export const MAX_COLLECT_DAYS = 60;
+
 // Helpers for group gifts ("Regalos grupales")
 
 export type GiftMode = "for_recipient" | "all_together";

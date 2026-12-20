@@ -3,7 +3,7 @@
 import { niceName } from "@/lib/social";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { newGiftSlug } from "@/lib/gifts";
+import { MAX_COLLECT_DAYS, newGiftSlug } from "@/lib/gifts";
 import { clampGuests, priceForGuests } from "@/lib/catalog";
 
 export type StartState = { error?: string };
@@ -32,6 +32,8 @@ export async function createGift(_prev: StartState, form: FormData): Promise<Sta
     if (recipientEmail !== confirmEmail) return { error: "The two emails don't match." };
   }
   if (!deadline || new Date(deadline) < new Date(new Date().toDateString())) return { error: "Pick a date in the future." };
+  if (new Date(deadline).getTime() > Date.now() + MAX_COLLECT_DAYS * 86_400_000) return { error: `Collect for ${MAX_COLLECT_DAYS} days at most, so friends' money isn't held for long.` };
+  if (revealOn && new Date(revealOn) < new Date(new Date().toDateString())) return { error: "The surprise date can't be in the past." };
   if (!Number.isInteger(people) || people < 2 || people > 100) return { error: "Friends must be between 2 and 100." };
   if (optionIds.length === 0) return { error: "Choose at least one gift." };
 

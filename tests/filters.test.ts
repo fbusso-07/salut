@@ -31,3 +31,13 @@ test("suggested friends: about US$40 each, between 3 and 10", () => {
   assert.equal(suggestedFriends(24000), 6); // US$240
   assert.equal(suggestedFriends(160000), 10); // balloon US$1,600
 });
+
+import { notePlaceholder, occasionPhrase } from "../src/lib/occasionText";
+test("occasion words read naturally", () => {
+  assert.equal(occasionPhrase("Thank you"), " to say thank you");
+  assert.equal(occasionPhrase("Birthday"), " for your birthday");
+  assert.equal(occasionPhrase("Just because"), ", just because");
+  assert.equal(occasionPhrase(null), "");
+  assert.equal(notePlaceholder("Wedding", false), "Congrats, you two!");
+  assert.equal(notePlaceholder("Birthday", true), "Happy birthday! See you there.");
+});

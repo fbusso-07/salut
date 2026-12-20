@@ -1,3 +1,4 @@
+import { notePlaceholder } from "@/lib/occasionText";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -319,6 +320,7 @@ async function GiftView({ params, searchParams }: { params: PageProps<"/g/[slug]
                       slug={gift.slug}
                       chips={chips}
                       minCents={minCents}
+                      notePlaceholder={notePlaceholder(gift.occasion, together)}
                       options={gift.gift_options.map((o) => ({
                         id: o.id,
                         title: o.catalog_items.title,
