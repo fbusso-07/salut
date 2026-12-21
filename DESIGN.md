@@ -41,7 +41,7 @@ Market: people 22–45 in the US and Argentina who celebrate birthdays, weddings
 4. Don't know the recipient's email? Choose "I'll give it to them": Salut makes a printable card with a QR code, the recipient types their own email, and the organizer confirms it before the gift unlocks.
 
 **For friends who chip in**
-- Open the link, see the gift and the progress bar, choose an amount (suggested, or any amount from half of it), vote, and pay with Stripe without leaving the page (Stripe's secure form opens inside the gift page). **No account needed.**
+- Open the link, see the gift and the progress bar, choose an amount (suggested, or any amount from half of it), vote, and pay on Stripe's secure checkout page, then come back to the gift page with a thank-you (an embedded version that keeps Stripe's form inside the gift page is already built and turns on with one setting). **No account needed.**
 
 **When the goal is reached**
 - Salut issues a voucher with the winning option. Any extra money becomes credit at the same venue.
@@ -70,7 +70,7 @@ The **Concierge** quiz asks about the person (who they are to you, what they lov
 | Supabase database | Postgres with 42 migrations; Row Level Security on every table |
 | Supabase Storage | Venue photos, recipient photos, Moments photos |
 | Google OAuth | Supabase Auth with Google (organizers, venues, profiles) |
-| Stripe (test mode) | Embedded Stripe Checkout for contributions, Checkout for upgrades, automatic refunds (Salut Guarantee); a signed webhook closes the gift |
+| Stripe (test mode) | Stripe Checkout for contributions and upgrades (embedded mode built in, off by default), automatic refunds (Salut Guarantee); a signed webhook closes the gift |
 | OpenAI | AI Concierge with structured output limited to the real catalog |
 | Vercel | Auto-deploy from GitHub, daily Cron job, Web Analytics |
 | GitHub | Repository with CI |
